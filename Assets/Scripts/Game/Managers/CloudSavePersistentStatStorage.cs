@@ -3,44 +3,33 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.CloudSave;
+using Unity.Services.CloudSave.Models.Data.Player;
 using Unity.Services.Core;
 using UnityEngine;
 
-public sealed class CloudSavePersistentStatStorage : PersistentStatStorage
+public sealed class CloudSavePersistentStatStorage : PlayerDataStorage<PersistentStat>
 {
     private const string DataKey = "persistentStats";
 
-    public override async Task<PersistentStatData> LoadAsync(string playerId)
+    public override async Task<PersistentStat> LoadAsync(string playerId)
     {
         ValidatePlayer(playerId);
 
-        var items = await CloudSaveService.Instance.Data.Player.LoadAsync(new HashSet<string> { DataKey });
+        var items = await CloudSaveService.Instance.Data.Player.LoadAsync(
+            new HashSet<string> { DataKey }, new LoadOptions(new ProtectedReadAccessClassOptions()));
         if (!items.TryGetValue(DataKey, out var item))
-            return new PersistentStatData();
+            throw new InvalidOperationException("The protected Cloud Save persistentStats key is missing. Provision the player first.");
 
         // JsonUtility preserves the data class's private serialized fields.
-        string json = item.Value.GetAs<string>();
-        if (string.IsNullOrWhiteSpace(json))
-            throw new InvalidOperationException("Cloud Save persistent stats contain empty data.");
-
-        PersistentStatData data = JsonUtility.FromJson<PersistentStatData>(json);
-        if (data == null)
-            throw new InvalidOperationException("Cloud Save persistent stats could not be deserialized.");
-
-        return data;
-    }
-
-    public override async Task SaveAsync(string playerId, PersistentStatData data)
-    {
-        ValidatePlayer(playerId);
-        if (data == null)
-            throw new ArgumentNullException(nameof(data));
-
-        var items = new Dictionary<string, object>
+        var levels = item.Value.GetAs<Dictionary<string, int>>();
+        if (levels == null)
+            throw new InvalidOperationException("Cloud Save persistent stats must be an object of integer levels.");
+        foreach (int level in levels.Values)
         {
-            { DataKey, JsonUtility.ToJson(data) }
-        };
-        await CloudSaveService.Instance.Data.Player.SaveAsync(items);
+            if (level < 0)
+                throw new InvalidOperationException("Cloud Save persistent stat levels cannot be negative.");
+        }
+        return JsonUtility.FromJson<PersistentStat>(item.Value.GetAsString());
     }
 
     private static void ValidatePlayer(string playerId)

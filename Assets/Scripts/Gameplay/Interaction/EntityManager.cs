@@ -76,6 +76,14 @@ public class EntityManager : MonoBehaviour
         }
     }
 
+    public void AddPersistentStat(Controller controller, PersistentStat persistentStat)
+    {
+        if (controller == null || controller.entity == null || persistentStat == null)
+            return;
+
+        controller.entity.AddStatModifier(persistentStat);
+    }
+
     public void AddEquipment(Controller controller, Equipment equipment)
     {
         if (controller == null || controller.entity == null || equipment == null)

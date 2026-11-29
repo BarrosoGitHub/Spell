@@ -12747,7 +12747,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bcaf152908d4cae979cb6cc44f2a024, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PersistentStatManager
-  profile: {fileID: 11400000, guid: 8fb897a7d2d0a41fd8740703dda3b96b, type: 2}
   storage: {fileID: 969947718}
 --- !u!1001 &971466287
 PrefabInstance:

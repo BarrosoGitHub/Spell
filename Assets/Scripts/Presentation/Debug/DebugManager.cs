@@ -7,7 +7,9 @@ public sealed class DebugManager : MonoBehaviour
     [SerializeField] private bool showEnemyLevels = true;
     [SerializeField] private bool showPlayerStats = true;
     [SerializeField] private bool showPersistentStatLevels;
-    [SerializeField] private PersistentStatManager persistentStatManager;
+    [SerializeField] private PlayerPersistentStatManager persistentStatManager;
+    [SerializeField] private bool showEssenceBalance;
+    [SerializeField] private CloudSaveCurrencyStorage currencyStorage;
     [SerializeField] private bool showAttackRange = true;
     [SerializeField] private bool showDamageNumbers = true;
     [SerializeField] private bool showHoldHighlights;
@@ -27,6 +29,7 @@ public sealed class DebugManager : MonoBehaviour
     private readonly EnemyLabelsDebugModule enemyLabels = new EnemyLabelsDebugModule();
     private readonly PlayerStatsDebugModule playerStats = new PlayerStatsDebugModule();
     private readonly PersistentStatLevelsDebugModule persistentStatLevels = new PersistentStatLevelsDebugModule();
+    private readonly EssenceBalanceDebugModule essenceBalance = new EssenceBalanceDebugModule();
     private readonly TraversalDebugModule traversal = new TraversalDebugModule();
     private PlayerController player;
     private Camera viewCamera;
@@ -39,6 +42,7 @@ public sealed class DebugManager : MonoBehaviour
 
     private void Update()
     {
+        if (!showEssenceBalance) essenceBalance.Clear();
         // Debug discovery is scheduled, including while the game is paused.
         if (Time.unscaledTime >= nextDiscovery)
         {
@@ -62,12 +66,16 @@ public sealed class DebugManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (showEssenceBalance)
+        {
+            GameManager game = GameManager.Instance;
+            essenceBalance.Draw(currencyStorage, game != null ? game.Authentication : null);
+        }
         if (showPersistentStatLevels)
         {
             GameManager game = GameManager.Instance;
             persistentStatLevels.Draw(persistentStatManager,
-                game != null ? game.Authentication : null,
-                player != null ? player.entity : null);
+                game != null ? game.Authentication : null);
         }
         if (showPlayerStats) playerStats.Draw();
         if (showPursuitIndicators || showEnemyLevels)
@@ -76,6 +84,7 @@ public sealed class DebugManager : MonoBehaviour
 
     private void OnDisable()
     {
+        essenceBalance.Clear();
         damageNumbers.Clear();
         attackRange.Clear();
         logging.Clear();

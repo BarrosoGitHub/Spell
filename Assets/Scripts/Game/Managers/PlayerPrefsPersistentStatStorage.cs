@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public sealed class PlayerPrefsPersistentStatStorage : PersistentStatStorage
+public sealed class PlayerPrefsPersistentStatStorage : PlayerDataStorage<PersistentStatData>
 {
     [SerializeField] private string keyPrefix = "PersistentStats.";
 
@@ -14,17 +14,6 @@ public sealed class PlayerPrefsPersistentStatStorage : PersistentStatStorage
             ? new PersistentStatData()
             : JsonUtility.FromJson<PersistentStatData>(json);
         return Task.FromResult(data ?? new PersistentStatData());
-    }
-
-    public override Task SaveAsync(string playerId, PersistentStatData data)
-    {
-        ValidatePlayerId(playerId);
-        if (data == null)
-            throw new ArgumentNullException(nameof(data));
-
-        PlayerPrefs.SetString(keyPrefix + playerId, JsonUtility.ToJson(data));
-        PlayerPrefs.Save();
-        return Task.CompletedTask;
     }
 
     private static void ValidatePlayerId(string playerId)
