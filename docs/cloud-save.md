@@ -1,33 +1,34 @@
-# Cloud Save persistent stats
+# Cloud-owned persistent stats
 
-CloudSavePersistentStatStorage implements the existing PersistentStatStorage contract using Unity Cloud Save Player Data (default access class). The authenticated player can read and write their levels. This remains client-authoritative prototype storage. The separate [cloud transaction path](transactions.md) uses protected data for currency, skill levels, and a separate persistent integer values collection; it does not yet migrate or validate these persistent stat levels.
+PersistentStat contains saved levels and the final gameplay Stats modifier. It has no profile, GetLevel method, level mutation API, or bonus calculation. The debug panel reads its level properties directly. Controller, Entity, and StatModifier are unchanged.
 
-## Setup and usage
+CloudSavePersistentStatStorage reads two Protected Player Data objects:
 
-1. Let Unity resolve `com.unity.services.cloudsave` 3.4.0 and regenerate the package lock file. Confirm scripts compile.
-2. Add CloudSavePersistentStatStorage to the object containing PersistentStatManager, and assign it to the manager's Storage field. Assign a PersistentStatProfile as usual. No existing scene or prefab currently references PersistentStatManager, so there is no existing storage assignment to replace automatically.
-3. At your player setup boundary, authenticate and load the player's entity:
+- persistentStats: integer levels, such as `{ "maxHealth": 2 }`.
+- persistentStatBonuses: all thirteen computed numeric bonuses: maxHealth, baseDamage, attackSpeed, movementSpeed, defense, criticalChance, criticalDamage, multishotChance, range, maxHealthPerc, baseDamagePerc, attackSpeedPerc, defensePerc.
+
+The provider decodes levels with JsonUtility and final bonuses with the Cloud Save SDK's Stats deserializer. It performs no multiplication or progression calculation. Missing/invalid records are errors rather than a local fallback. It inherits PlayerDataStorage<PersistentStat>, alongside read-only currency storage under the same abstract contract.
 
 ```csharp
-var authentication = GameManager.Instance.Authentication;
 await authentication.SignInAsync();
-await persistentStatManager.LoadAsync(authentication.PlayerId, playerEntity);
+await persistentStatManager.LoadPersistentStatsAsync(); // loads the signed-in player
+PersistentStat snapshot = persistentStatManager.PersistentStat;
 ```
 
-Call these APIs on Unity's main thread. The storage provider checks that services are initialized, a player is signed in, and the requested ID matches the signed-in player. It does not sign in or discover GameManager itself.
+Assign only the storage reference on PersistentStatManager. The Unity PersistentStatProfile script/asset and scene reference have been removed. EntityManager has one ApplyPersistentStats(controller, persistentStat) method that adds directly through the existing Entity API.
 
-Updates continue through `await persistentStatManager.SetLevelAsync(stat, level)`. The manager applies an upgrade and emits its notification only after the save succeeds. ResetAsync saves zero levels in one request before applying them. Completed requests do not apply modifiers if the manager or target has been destroyed; SDK requests themselves are not cancelled.
+## Server configuration and migration
 
-For the test panel, enable **Show Persistent Stat Levels** on DebugManager and assign its **Persistent Stat Manager** field. The single PersistentStatLevelsDebugModule draws all 13 levels with plus/minus controls and a reset button. If levels are not loaded, use **Load player levels** to authenticate and load the current player. Each click writes through the assigned storage provider, including Cloud Save. Controls are disabled during a pending request; levels cannot go below zero or overflow. Disabling the toggle or DebugManager hides the panel; an already submitted request finishes and remains tracked if the panel is shown again. No test UI GameObjects or subscriptions are retained.
+Upload CloudCode/persistentStatGains.json as Private Custom Data key persistentStatGains under custom ID transactionRules. It preserves the gains from the removed Unity asset. Pricing stays in persistentStatUpgrades.
 
-## Data and failure behavior
+The transaction endpoint calculates every bonus from the cloud levels and gains, mapping percentage-level keys to Stats's *Perc names. It atomically saves currencies, persistentStats, and persistentStatBonuses, with write locks on all three. Responses include LevelsJson and BonusesJson. Prices, increments, and bonuses are server-owned; TransactionManager.SubmitPersistentStatLevelUpAsync validates and decodes the confirmed levels and bonuses into PersistentStat. The stat manager's LevelUpPersistentStatAsync assigns this result to its PersistentStat property, raises OnPersistentStatChanged, and returns the same object. It does not perform another cloud read. Rejections throw with the cloud code, leaving the previous value unchanged. Late replies do not update a disabled/destroyed manager or a different signed-in account; callers must guard their own UI after awaiting.
 
-The `persistentStats` key holds one JSON string produced by JsonUtility, preserving PersistentStatData's private serialized integer fields. Only a missing key returns new zero levels. Empty data, deserialization errors, authentication failures and service errors propagate to the caller; they do not trigger a local fallback or reset the cloud record. PlayerPrefs records are not migrated automatically.
+Before using the new client, deploy the endpoint and provision/backfill persistentStatBonuses for existing accounts on the server using current levels and gains. All thirteen bonus fields are required. A fresh zero-level account has thirteen zero bonuses; do not seed existing positive-level accounts with zero bonuses. Rebuild existing bonus records when changing gains; level-ups recalculate them as well. The client does not generate missing bonuses.
 
-Writes replace the whole record without write locks: the last completed write wins. Await each upgrade before starting the next; simultaneous sessions or overlapping requests can overwrite progress. There is no background autosave, automatic retry, or offline queue. The provider does not hold subscriptions or modify scene objects after requests finish.
+Default-access and PlayerPrefs records remain legacy level snapshots. They are not automatically migrated and cannot supply authoritative gameplay bonuses without cloud migration.
 
 ## Verification
 
-Diff/static checks have been performed. Unity compilation and live Cloud Save round trips remain unverified. In Unity, test a fresh player (zero levels), save several different stats, restart and reload the same cached account, and verify all levels survive. Confirm an incorrect player ID is rejected, an offline save leaves the manager's levels unchanged, and malformed existing data reports a failure. Check scene teardown during pending operations before adding automatic scene startup loading.
+Backend tests cover cloud gain calculations, percentage mapping, invalid gains, and atomic conflicts on all three keys. Standalone C# compilation checks runtime sources. Live Unity/hosted service checks and server provisioning remain required.
 
-Reference: [Unity Cloud Save SDK tutorial](https://docs.unity.com/en-us/cloud-save/tutorials/unity-sdk).
+All player storage providers now expose LoadAsync() without a player ID. Cloud Save uses the authenticated token; the shared storage boundary checks sign-in first. Legacy PlayerPrefs reads use the authenticated player ID for their existing key prefix. Authentication is still performed once by the caller before loading.

@@ -152,19 +152,21 @@ public abstract class Controller : MonoBehaviour
             OnHit?.Invoke(other, result);
     }
 
-    public bool AddBuff(BuffDefinition definition)
+    public int AddBuff(BuffDefinition definition)
     {
         if (definition == null || !isActiveAndEnabled || entity == null ||
-            entity.CurrentHealth <= 0f) return false;
+            entity.CurrentHealth <= 0f) return 0;
         foreach (Buff activeBuff in buffs.Keys)
-            if (activeBuff.Definition == definition) return false;
+        {
+            if (activeBuff.Definition != definition) continue;
+            if (!definition.IsStackable) return activeBuff.StackCount;
+            activeBuff.AddStack();
+            StartCoroutine(ResetBuffExpiry(activeBuff).ExecuteActions());
+            return activeBuff.StackCount;
+        }
 
         Buff buff = new Buff(definition);
-        Sequence expiry = new Sequence()
-            .AppendInterval(buff.Duration)
-            .AppendCallback(() => RemoveBuff(buff));
-
-        buffs.Add(buff, expiry);
+        Sequence expiry = ResetBuffExpiry(buff);
         entity.AddStatModifier(buff);
         OnBuffStarted?.Invoke(buff);
 
@@ -172,7 +174,17 @@ public abstract class Controller : MonoBehaviour
         if (buffs.TryGetValue(buff, out Sequence current) && current == expiry)
             StartCoroutine(expiry.ExecuteActions());
 
-        return true;
+        return buff.StackCount;
+    }
+
+    private Sequence ResetBuffExpiry(Buff buff)
+    {
+        if (buffs.TryGetValue(buff, out Sequence previous)) previous.Cancel();
+        Sequence expiry = new Sequence()
+            .AppendInterval(buff.Duration)
+            .AppendCallback(() => RemoveBuff(buff));
+        buffs[buff] = expiry;
+        return expiry;
     }
 
     public void RemoveBuff(Buff buff)
