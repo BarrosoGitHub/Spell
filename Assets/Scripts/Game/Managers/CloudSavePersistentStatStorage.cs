@@ -1,22 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.Services.Authentication;
 using Unity.Services.CloudSave;
 using Unity.Services.CloudSave.Models.Data.Player;
-using Unity.Services.Core;
 using UnityEngine;
 
 public sealed class CloudSavePersistentStatStorage : PlayerDataStorage<PersistentStat>
 {
     private const string DataKey = "persistentStats";
+    private const string BonusesKey = "persistentStatBonuses";
 
-    public override async Task<PersistentStat> LoadAsync(string playerId)
+    public override async Task<PersistentStat> LoadAsync()
     {
-        ValidatePlayer(playerId);
+        GetAuthenticatedPlayerId();
 
         var items = await CloudSaveService.Instance.Data.Player.LoadAsync(
-            new HashSet<string> { DataKey }, new LoadOptions(new ProtectedReadAccessClassOptions()));
+            new HashSet<string> { DataKey, BonusesKey }, new LoadOptions(new ProtectedReadAccessClassOptions()));
         if (!items.TryGetValue(DataKey, out var item))
             throw new InvalidOperationException("The protected Cloud Save persistentStats key is missing. Provision the player first.");
 
@@ -29,17 +28,21 @@ public sealed class CloudSavePersistentStatStorage : PlayerDataStorage<Persisten
             if (level < 0)
                 throw new InvalidOperationException("Cloud Save persistent stat levels cannot be negative.");
         }
-        return JsonUtility.FromJson<PersistentStat>(item.Value.GetAsString());
+        if (!items.TryGetValue(BonusesKey, out var bonusItem))
+            throw new InvalidOperationException("Generate the protected persistentStatBonuses record in the cloud first.");
+        var bonuses = bonusItem.Value.GetAs<Dictionary<string, float>>();
+        if (bonuses == null || bonuses.Count != 13)
+            throw new InvalidOperationException("Cloud persistent stat bonuses must contain numeric values.");
+        foreach (float value in bonuses.Values)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value))
+                throw new InvalidOperationException("Cloud persistent stat bonuses must be finite.");
+        }
+
+        PersistentStat stat = JsonUtility.FromJson<PersistentStat>(item.Value.GetAsString());
+        stat.Name = "Persistent Stats";
+        stat.Stats = bonusItem.Value.GetAs<Stats>();
+        return stat;
     }
 
-    private static void ValidatePlayer(string playerId)
-    {
-        if (string.IsNullOrWhiteSpace(playerId))
-            throw new ArgumentException("A player ID is required.", nameof(playerId));
-        if (UnityServices.State != ServicesInitializationState.Initialized ||
-            !AuthenticationService.Instance.IsSignedIn)
-            throw new InvalidOperationException("Sign in before accessing Cloud Save persistent stats.");
-        if (!string.Equals(playerId, AuthenticationService.Instance.PlayerId, StringComparison.Ordinal))
-            throw new ArgumentException("The player ID must match the authenticated player.", nameof(playerId));
-    }
 }

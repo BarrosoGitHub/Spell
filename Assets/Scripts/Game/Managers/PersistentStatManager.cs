@@ -1,79 +1,56 @@
 using System;
 using System.Threading.Tasks;
+using Unity.Services.Authentication;
 using UnityEngine;
 
-public sealed class PersistentStatManager : MonoBehaviour
+public sealed class PlayerPersistentStatManager : MonoBehaviour
 {
-    [SerializeField] private PersistentStatProfile profile;
-    [SerializeField] private PersistentStatStorage storage;
+    [SerializeField] private CloudSavePersistentStatStorage storage;
 
-    private string playerId;
-    private Entity entity;
-    private PersistentStat modifier;
-
-    public PersistentStatData Levels { get; private set; }
-    public bool IsLoaded => Levels != null;
-
-    public event Action<PersistentStatData> OnLevelsChanged;
-
-    public async Task LoadAsync(string id, Entity target)
+    public Action<PersistentStat> OnPersistentStatChanged;
+    private PersistentStat persistentStat;
+    public PersistentStat PersistentStat
     {
-        if (profile == null || storage == null)
-            throw new InvalidOperationException("Assign a profile and storage provider.");
-        if (target == null)
-            throw new ArgumentNullException(nameof(target));
+        get => persistentStat;
+        private set
+        {
+            persistentStat = value;
+            OnPersistentStatChanged?.Invoke(persistentStat);
+            EntityManager.Instance.ApplyPersistentStats(playerController, persistentStat);
+        }
+    }
+    private PlayerController playerController;
+    public bool IsPending { get; private set; }
 
-        PersistentStatData loadedLevels = await storage.LoadAsync(id);
-        if (this == null || target == null)
-            return;
-        playerId = id;
-        ApplyLevels(loadedLevels ?? new PersistentStatData(), target);
+    public async void InitializeAsync(PlayerController controller)
+    {
+        playerController = controller;
+        await LoadPersistentStatsAsync();
     }
 
-    public async Task SetLevelAsync(PersistentStatType stat, int level)
+    public async Task LoadPersistentStatsAsync()
     {
-        if (!IsLoaded)
-            throw new InvalidOperationException("Load the player's persistent stats first.");
-
-        PersistentStatData updatedLevels = Levels.WithLevel(stat, level);
-        await storage.SaveAsync(playerId, updatedLevels);
-
-        if (this == null || entity == null)
-            return;
-        ApplyLevels(updatedLevels, entity);
+        PersistentStat = await storage.LoadAsync();
     }
 
-    public async Task ResetAsync()
+    public async Task<PersistentStat> LevelUpPersistentStatAsync(PersistentStatType stat)
     {
-        if (!IsLoaded)
-            throw new InvalidOperationException("Load the player's persistent stats first.");
+        string playerId = AuthenticationService.Instance.PlayerId;
+        string statName = stat.ToString();
+        string statKey = char.ToLowerInvariant(statName[0]) + statName.Substring(1);
+        var transactions = new TransactionManager();
 
-        PersistentStatData resetLevels = new PersistentStatData();
-        await storage.SaveAsync(playerId, resetLevels);
-        if (this == null || entity == null)
-            return;
-        ApplyLevels(resetLevels, entity);
-    }
-
-    private void ApplyLevels(PersistentStatData levels, Entity target)
-    {
-        RemoveModifier();
-        entity = target;
-        Levels = levels;
-        modifier = new PersistentStat(profile, Levels);
-        entity.AddStatModifier(modifier);
-        OnLevelsChanged?.Invoke(Levels);
-    }
-
-    private void RemoveModifier()
-    {
-        if (entity != null && modifier != null)
-            entity.RemoveStatModifier(modifier);
-        modifier = null;
-    }
-
-    private void OnDestroy()
-    {
-        RemoveModifier();
+        IsPending = true;
+        try
+        {
+            PersistentStat updated = await transactions.SubmitPersistentStatLevelUpAsync(statKey);
+            if (this != null && isActiveAndEnabled && AuthenticationService.Instance.PlayerId == playerId)
+                PersistentStat = updated;
+            return updated;
+        }
+        finally
+        {
+            IsPending = false;
+        }
     }
 }

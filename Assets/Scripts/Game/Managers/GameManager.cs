@@ -72,4 +72,18 @@ public class GameManager : MonoBehaviour
             playerController = playerObject.GetComponent<PlayerController>();
         }
     }
+
+    private void InitializePersistentStatManager()
+    {
+        if (playerController != null)
+        {
+            PlayerPersistentStatManager persistentStatManager = gameObject.AddComponent<PlayerPersistentStatManager>();
+            persistentStatManager.InitializeAsync(playerController);
+        }
+    }
+
+    private void InitializeRewardsManager()
+    {
+        
+    }
 }

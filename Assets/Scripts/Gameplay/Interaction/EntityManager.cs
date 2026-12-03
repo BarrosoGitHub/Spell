@@ -53,14 +53,15 @@ public class EntityManager : MonoBehaviour
         switch (context.Type)
         {
             case InteractionType.Attack:
-                DamageResult damageResult = context.DamageOverride.HasValue
-                    ? new DamageResult { Damage = ApplyDamage(source, target, Mathf.Max(0f, context.DamageOverride.Value)), IsCritical = false }
-                    : Attack(source, target);
+                if (target.entity.CurrentHealth <= 0f) return false;
+
+                DamageResult damageResult = Attack(source, target, context);
                 result = new InteractionContext
                 {
+                    Source = source,
                     Type = InteractionType.Attack,
                     Value = damageResult.Damage,
-                    IsCritical = damageResult.IsCritical
+                    IsCritical = damageResult.IsCritical,
                 };
                 OnInteraction?.Invoke(source, target, result);
                 return true;
@@ -76,10 +77,12 @@ public class EntityManager : MonoBehaviour
         }
     }
 
-    public void AddPersistentStat(Controller controller, PersistentStat persistentStat)
+    public void ApplyPersistentStats(Controller controller, PersistentStat persistentStat)
     {
-        if (controller == null || controller.entity == null || persistentStat == null)
+        if (controller == null || controller.entity == null)
+        {
             return;
+        }
 
         controller.entity.AddStatModifier(persistentStat);
     }
@@ -94,9 +97,9 @@ public class EntityManager : MonoBehaviour
         controller.entity.AddStatModifier(equipment);
     }
 
-    public bool AddBuff(Controller controller, BuffDefinition buff)
+    public int AddBuff(Controller controller, BuffDefinition buff)
     {
-        return controller != null && controller.AddBuff(buff);
+        return controller != null ? controller.AddBuff(buff) : 0;
     }
 
     public void AddSkill(Controller controller, Skill skill)
@@ -109,7 +112,14 @@ public class EntityManager : MonoBehaviour
         skill.Enable(controller);
     }
 
-    private DamageResult CalculateDamage(Entity source)
+    private DamageResult Attack(Controller source, Controller target, InteractionContext context)
+    {
+        DamageResult result = CalculateDamage(source.entity, context);
+        float mitigated = ApplyDamage(source, target, result.Damage);
+        return new DamageResult { Damage = mitigated, IsCritical = result.IsCritical };
+    }
+
+    private DamageResult CalculateDamage(Entity source, InteractionContext context)
     {
         float chance = source.stats.CriticalChance;
         bool isCritical = chance >= 100f ||
@@ -117,16 +127,9 @@ public class EntityManager : MonoBehaviour
 
         return new DamageResult
         {
-            Damage = source.stats.GetDamage(isCritical),
+            Damage = source.stats.GetDamage(isCritical) * context.FinalValuePercentage,
             IsCritical = isCritical
         };
-    }
-
-    private DamageResult Attack(Controller source, Controller target)
-    {
-        DamageResult result = CalculateDamage(source.entity);
-        float mitigated = ApplyDamage(source, target, result.Damage);
-        return new DamageResult { Damage = mitigated, IsCritical = result.IsCritical };
     }
 
     //needs fixing, dies multiple times when attacked with health 0

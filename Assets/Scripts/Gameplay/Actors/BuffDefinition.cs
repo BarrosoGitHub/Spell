@@ -12,6 +12,7 @@ public sealed class BuffDefinition : ScriptableObject
     [SerializeField] private BuffType type;
     [Tooltip("Lifetime in scaled seconds. Zero expires immediately.")]
     [SerializeField, Min(0f)] private float duration = 5f;
+    [SerializeField] private bool isStackable;
 
     [SerializeField] private float maxHealth;
     [SerializeField] private float baseDamage;
@@ -30,6 +31,7 @@ public sealed class BuffDefinition : ScriptableObject
 
     public BuffType Type => type;
     public float Duration => duration;
+    public bool IsStackable => isStackable;
 
     public Stats GetStats()
     {
