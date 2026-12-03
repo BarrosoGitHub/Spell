@@ -15,13 +15,11 @@ public sealed class DebugManager : MonoBehaviour
     [SerializeField] private bool showHoldHighlights;
     [SerializeField] private bool showTraversalRays;
 
-    [SerializeField] private bool showGeometry;
     [SerializeField] private bool logCombat;
     [SerializeField] private bool logMissionStates;
 
     private readonly DamageNumbersDebugModule damageNumbers = new DamageNumbersDebugModule();
     private readonly AttackRangeDebugModule attackRange = new AttackRangeDebugModule();
-    private readonly GeometryDebugModule geometry = new GeometryDebugModule();
     private readonly GameplayLoggingDebugModule logging = new GameplayLoggingDebugModule();
     private EntityManager interactions;
     private MissionManager missions;
@@ -58,7 +56,6 @@ public sealed class DebugManager : MonoBehaviour
         logging.LogCombat = logCombat;
         logging.LogMissions = logMissionStates;
         logging.Bind(interactions, missions != null ? missions.selectedMission : null);
-        if (showGeometry) geometry.Draw();
         if (showPlayerStats) playerStats.Refresh(player);
         traversal.Refresh(player, showHoldHighlights, showTraversalRays);
         attackRange.Refresh(player, showAttackRange);

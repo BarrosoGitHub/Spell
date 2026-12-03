@@ -132,7 +132,6 @@ GameObject:
   - component: {fileID: 9414645}
   - component: {fileID: 9414644}
   - component: {fileID: 9414648}
-  - component: {fileID: 9414647}
   m_Layer: 3
   m_Name: Cube (4)
   m_TagString: Untagged
@@ -233,34 +232,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9414642}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &9414647
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9414642}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &9414648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -277,8 +248,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -299,7 +268,6 @@ GameObject:
   - component: {fileID: 9659407}
   - component: {fileID: 9659406}
   - component: {fileID: 9659410}
-  - component: {fileID: 9659409}
   m_Layer: 3
   m_Name: Cube
   m_TagString: Untagged
@@ -400,34 +368,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9659404}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &9659409
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9659404}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &9659410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,8 +384,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -466,7 +404,6 @@ GameObject:
   - component: {fileID: 27360683}
   - component: {fileID: 27360682}
   - component: {fileID: 27360686}
-  - component: {fileID: 27360685}
   m_Layer: 3
   m_Name: Cube (7)
   m_TagString: Untagged
@@ -567,34 +504,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 27360680}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &27360685
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 27360680}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 8
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 2.04
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &27360686
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -611,8 +520,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -633,7 +540,6 @@ GameObject:
   - component: {fileID: 116212807}
   - component: {fileID: 116212806}
   - component: {fileID: 116212810}
-  - component: {fileID: 116212809}
   m_Layer: 3
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -734,34 +640,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 116212804}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &116212809
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 116212804}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &116212810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -778,8 +656,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -800,7 +676,6 @@ GameObject:
   - component: {fileID: 180995705}
   - component: {fileID: 180995704}
   - component: {fileID: 180995708}
-  - component: {fileID: 180995707}
   m_Layer: 3
   m_Name: Cube (3)
   m_TagString: Untagged
@@ -901,34 +776,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 180995702}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &180995707
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 180995702}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &180995708
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -945,8 +792,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -1396,9 +1241,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0e1ed83d114efcd43b522de986729c28, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 610491553}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0e1ed83d114efcd43b522de986729c28, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 610491552}
   m_SourcePrefab: {fileID: 100100000, guid: 0e1ed83d114efcd43b522de986729c28, type: 3}
 --- !u!1 &610491551 stripped
@@ -1422,8 +1264,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -1431,34 +1271,6 @@ MonoBehaviour:
   explosionLobeStrength: 0.35
   smoothCaps: 1
   capSubdivisions: 12
---- !u!114 &610491553
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 610491551}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!1 &744515308 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 373741526835933733, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
@@ -1508,7 +1320,6 @@ GameObject:
   - component: {fileID: 817464660}
   - component: {fileID: 817464659}
   - component: {fileID: 817464663}
-  - component: {fileID: 817464662}
   m_Layer: 3
   m_Name: Cube (10)
   m_TagString: Untagged
@@ -1609,34 +1420,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 817464657}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &817464662
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 817464657}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &817464663
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1653,8 +1436,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -2292,7 +2073,6 @@ GameObject:
   - component: {fileID: 1372410331}
   - component: {fileID: 1372410330}
   - component: {fileID: 1372410334}
-  - component: {fileID: 1372410333}
   m_Layer: 3
   m_Name: Cube (2)
   m_TagString: Untagged
@@ -2393,34 +2173,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1372410328}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1372410333
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1372410328}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &1372410334
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2437,8 +2189,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -2459,7 +2209,6 @@ GameObject:
   - component: {fileID: 1459225521}
   - component: {fileID: 1459225520}
   - component: {fileID: 1459225524}
-  - component: {fileID: 1459225523}
   m_Layer: 3
   m_Name: Cube (9)
   m_TagString: Untagged
@@ -2560,34 +2309,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1459225518}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1459225523
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1459225518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &1459225524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2604,8 +2325,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -2772,7 +2491,6 @@ GameObject:
   - component: {fileID: 1837288251}
   - component: {fileID: 1837288250}
   - component: {fileID: 1837288254}
-  - component: {fileID: 1837288253}
   m_Layer: 3
   m_Name: Cube (8)
   m_TagString: Untagged
@@ -2873,34 +2591,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1837288248}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1837288253
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1837288248}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &1837288254
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2917,8 +2607,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -2939,7 +2627,6 @@ GameObject:
   - component: {fileID: 2075097271}
   - component: {fileID: 2075097270}
   - component: {fileID: 2075097274}
-  - component: {fileID: 2075097273}
   m_Layer: 3
   m_Name: Cube (5)
   m_TagString: Untagged
@@ -3040,34 +2727,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2075097268}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &2075097273
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075097268}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &2075097274
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3084,8 +2743,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -3148,10 +2805,6 @@ PrefabInstance:
     - target: {fileID: 3242859387595058422, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
       propertyPath: m_Name
       value: Components
-      objectReference: {fileID: 0}
-    - target: {fileID: 6208145448919244457, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: holdRebuildExecution
-      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
       propertyPath: m_IsActive
@@ -3262,7 +2915,6 @@ GameObject:
   - component: {fileID: 2102322115}
   - component: {fileID: 2102322114}
   - component: {fileID: 2102322118}
-  - component: {fileID: 2102322117}
   m_Layer: 3
   m_Name: Cube (6)
   m_TagString: Untagged
@@ -3363,34 +3015,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2102322112}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &2102322117
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2102322112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42dc47e6dcb621a4088a7212a5dfdeda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebrisManager
-  pieceCount: 1
-  fractureStyle: 0
-  massPerCell: 1
-  outwardSpeed: 1
-  lifetime: 30
-  debrisLayer: 0
-  breakOnGroundImpact: 1
-  groundLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  minimumImpactSpeed: 4
-  breakChance: 1
-  piecesOnBreak: 3
-  maximumBreakDepth: 3
-  impactGracePeriod: 0.15
-  minimumGroundNormal: 0.5
 --- !u!114 &2102322118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3407,8 +3031,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22

@@ -1579,10 +1579,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Components
       objectReference: {fileID: 0}
-    - target: {fileID: 6208145448919244457, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: holdRebuildExecution
-      value: 2
-      objectReference: {fileID: 0}
     - target: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
       propertyPath: m_IsActive
       value: 1

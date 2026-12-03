@@ -16,12 +16,6 @@ public class GridBooleanDestruction : MonoBehaviour
     [Min(1)] public int removeSize = 3;
     public bool irregularExplosionShape = true;
 
-    [Header("Debris")]
-    public bool generateDebris = true;
-    [Tooltip("Optional shared manager. A local manager is added automatically when needed.")]
-    public DebrisManager debrisManager;
-    readonly List<int> removedThisHit = new();
-
     [Header("Explosion Shape")]
     [Range(.2f, 1.5f)] public float explosionDepthScale = .55f;
     [Range(0f, 1f)] public float explosionInset = .35f;
@@ -102,103 +96,6 @@ public class GridBooleanDestruction : MonoBehaviour
     int[] capVertexIndexScratch = Array.Empty<int>();
     int[] capVertexStampScratch = Array.Empty<int>();
     int capVertexStamp;
-
-    public static event Action<GridBooleanDestruction> Generated;
-    public event Action<int> CellRemoved;
-    // Raised after geometry/colliders are current. IDs are valid for this callback only.
-    public event Action<IReadOnlyCollection<int>> ChunksRebuilt;
-    public event Action Destroying;
-    public bool IsReady { get; private set; }
-
-    // Position is in source-mesh local space. Bias into the solid to resolve
-    // points exactly on a surface or grid plane to one deterministic owner.
-    public bool TryGetHoldCell(Vector3 position, Vector3 outwardNormal, out int cellId)
-    {
-        cellId = -1;
-        if (!IsReady) return false;
-        Vector3 biased = position - outwardNormal.normalized * (cellSize * .001f);
-        Vector3 max = gridOrigin + (Vector3)gridSize * cellSize;
-        float epsilon = cellSize * .002f;
-        if (biased.x < gridOrigin.x - epsilon || biased.y < gridOrigin.y - epsilon ||
-            biased.z < gridOrigin.z - epsilon || biased.x > max.x + epsilon ||
-            biased.y > max.y + epsilon || biased.z > max.z + epsilon) return false;
-        biased = new Vector3(Mathf.Clamp(biased.x, gridOrigin.x + epsilon, max.x - epsilon),
-            Mathf.Clamp(biased.y, gridOrigin.y + epsilon, max.y - epsilon),
-            Mathf.Clamp(biased.z, gridOrigin.z + epsilon, max.z - epsilon));
-        Vector3Int coord = PositionToCell(biased);
-        if (!Valid(coord)) return false;
-        int id = Index(coord);
-        if (!cells[id].solid || cells[id].removed) return false;
-        cellId = id;
-        return true;
-    }
-
-    public int GetChunkIdForCell(int cellId)
-    {
-        if (cellId < 0 || cellId >= cells.Length)
-            return -1;
-
-        return ChunkId(CoordFromIndex(cellId));
-    }
-
-    public Bounds GetChunkWorldBounds(int chunkId)
-    {
-        if (chunks == null || chunkId < 0 || chunkId >= chunks.Length || chunks[chunkId] == null)
-            return new Bounds(transform.position, Vector3.zero);
-
-        Bounds localBounds = chunks[chunkId].bounds;
-        Vector3 center = transform.TransformPoint(localBounds.center);
-        Vector3 extents = localBounds.extents;
-        Matrix4x4 matrix = transform.localToWorldMatrix;
-        Vector3 worldExtents = new(
-            Mathf.Abs(matrix.m00) * extents.x + Mathf.Abs(matrix.m01) * extents.y + Mathf.Abs(matrix.m02) * extents.z,
-            Mathf.Abs(matrix.m10) * extents.x + Mathf.Abs(matrix.m11) * extents.y + Mathf.Abs(matrix.m12) * extents.z,
-            Mathf.Abs(matrix.m20) * extents.x + Mathf.Abs(matrix.m21) * extents.y + Mathf.Abs(matrix.m22) * extents.z
-        );
-        return new Bounds(center, worldExtents * 2f);
-    }
-
-    internal bool HasChunkShell(int id) => chunks != null && id >= 0 && id < chunks.Length &&
-        chunks[id] != null && chunks[id].indices.Count > 0;
-
-    internal IEnumerable<int> RuntimeChunkIds
-    {
-        get { for (int i = 0; chunks != null && i < chunks.Length; i++) if (chunks[i] != null) yield return i; }
-    }
-
-    // Only exposed source/cut triangles, with one cell of context for seam adjacency.
-    // No temporary Unity Mesh, collider cooking, or hidden interior faces.
-    internal void BuildHoldShell(int chunkId, List<Vector3> vertices, List<int> indices)
-    {
-        vertices.Clear();
-        indices.Clear();
-        if (!HasChunkShell(chunkId)) return;
-        RuntimeChunk buffer = new();
-        Vector3Int start = chunks[chunkId].c * chunkCells - Vector3Int.one;
-        Vector3Int end = start + Vector3Int.one * (chunkCells + 2);
-        for (int z = Mathf.Max(0, start.z); z < Mathf.Min(gridSize.z, end.z); z++)
-        for (int y = Mathf.Max(0, start.y); y < Mathf.Min(gridSize.y, end.y); y++)
-        for (int x = Mathf.Max(0, start.x); x < Mathf.Min(gridSize.x, end.x); x++)
-        {
-            Vector3Int coord = new(x, y, z);
-            int id = Index(coord);
-            if (!cells[id].solid || cells[id].removed) continue;
-            if (cells[id].surface) AddSourceSurface(buffer, id);
-            AddExposedCaps(buffer, id, coord);
-        }
-        vertices.AddRange(buffer.vertices);
-        indices.AddRange(buffer.indices);
-    }
-
-    void Start()
-    {
-        if (IsReady) Generated?.Invoke(this);
-    }
-
-    void OnDestroy()
-    {
-        Destroying?.Invoke();
-    }
 
     RuntimeChunk[] chunks;
 
@@ -393,7 +290,6 @@ public class GridBooleanDestruction : MonoBehaviour
         if (sourceMC)
             sourceMC.enabled = false;
 
-        IsReady = true;
         ReleaseSourceBakeData();
     }
 
@@ -423,8 +319,6 @@ public class GridBooleanDestruction : MonoBehaviour
 
         dirtyChunks.Clear();
 
-        removedThisHit.Clear();
-
         int removed = irregularExplosionShape
             ? RemoveIrregularExplosion(clickedCoord, hitNormalLocal)
             : RemoveCube(clickedCoord);
@@ -433,13 +327,6 @@ public class GridBooleanDestruction : MonoBehaviour
             return;
 
         RebuildDirtyChunks();
-
-        if (generateDebris)
-        {
-            if (!debrisManager) debrisManager = GetComponent<DebrisManager>();
-            if (!debrisManager) debrisManager = gameObject.AddComponent<DebrisManager>();
-            debrisManager.Generate(this, removedThisHit);
-        }
     }
 
     // =========================================================
@@ -1417,8 +1304,6 @@ public class GridBooleanDestruction : MonoBehaviour
         }
 
         Physics.SyncTransforms();
-
-        ChunksRebuilt?.Invoke(dirtyChunks);
         dirtyChunks.Clear();
     }
 
@@ -2016,61 +1901,9 @@ public class GridBooleanDestruction : MonoBehaviour
 
         cell.removed = true;
         cells[cellId] = cell;
-        removedThisHit.Add(cellId);
-        CellRemoved?.Invoke(cellId);
 
         MarkDirtyAround(c);
         return true;
-    }
-
-    // Snapshot only this extraction, independently of subsequent cuts and the
-    // source's lifetime, without retaining its entire grid and bake buffers.
-    internal DebrisGeometry CaptureDebris(IReadOnlyList<int> ids)
-    {
-        var geometry = new DebrisGeometry { materials = sourceMR.sharedMaterials };
-        var buffer = new RuntimeChunk();
-        foreach (int id in ids)
-        {
-            var cell = new DebrisGeometry.Cell { coord = CoordFromIndex(id) };
-            buffer.Clear();
-            if (cells[id].surface) AddSourceSurface(buffer, id);
-            cell.surface = CopyDebrisPart(buffer, geometry);
-            for (int d = 0; d < 6; d++)
-            {
-                buffer.Clear();
-                if (cells[id].surface) AddCachedCap(buffer, id, cell.coord, d);
-                else AddFullCapIndexed(buffer, id, cell.coord, dirs[d]);
-                cell.faces[d] = CopyDebrisPart(buffer, geometry);
-            }
-            cell.center = transform.TransformPoint(gridOrigin + ((Vector3)cell.coord + Vector3.one * .5f) * cellSize);
-            geometry.cells.Add(cell);
-        }
-        return geometry;
-    }
-
-    DebrisGeometry.Part CopyDebrisPart(RuntimeChunk buffer, DebrisGeometry geometry)
-    {
-        var part = new DebrisGeometry.Part { start = geometry.indices.Count, count = buffer.indices.Count };
-        int offset = geometry.vertices.Count;
-        Matrix4x4 normalMatrix = transform.localToWorldMatrix.inverse.transpose;
-        bool mirrored = transform.localToWorldMatrix.determinant < 0;
-        for (int i = 0; i < buffer.vertices.Count; i++)
-        {
-            geometry.vertices.Add(transform.TransformPoint(buffer.vertices[i]));
-            geometry.normals.Add(normalMatrix.MultiplyVector(buffer.normals[i]).normalized);
-            geometry.uv.Add(hasUV ? buffer.uv[i] : Vector2.zero);
-            geometry.uv2.Add(hasUV2 ? buffer.uv2[i] : Vector2.zero);
-            Vector4 tangent = hasTangents ? buffer.tangents[i] : new Vector4(1, 0, 0, 1);
-            Vector3 direction = transform.TransformVector(new Vector3(tangent.x, tangent.y, tangent.z)).normalized;
-            geometry.tangents.Add(new Vector4(direction.x, direction.y, direction.z, mirrored ? -tangent.w : tangent.w));
-        }
-        for (int i = 0; i < buffer.indices.Count; i += 3)
-        {
-            geometry.indices.Add(offset + buffer.indices[i]);
-            geometry.indices.Add(offset + buffer.indices[i + (mirrored ? 2 : 1)]);
-            geometry.indices.Add(offset + buffer.indices[i + (mirrored ? 1 : 2)]);
-        }
-        return part;
     }
 
     void MarkDirtyAround(Vector3Int c)

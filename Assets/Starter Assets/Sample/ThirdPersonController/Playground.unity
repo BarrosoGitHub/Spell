@@ -333,8 +333,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22
@@ -1024,8 +1022,6 @@ MonoBehaviour:
   chunkCells: 8
   removeSize: 3
   irregularExplosionShape: 1
-  generateDebris: 1
-  debrisManager: {fileID: 0}
   explosionDepthScale: 0.55
   explosionInset: 0.35
   explosionEdgeNoise: 0.22

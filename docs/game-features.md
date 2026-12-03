@@ -126,14 +126,7 @@ See [mission documentation](missions.md) for additional context. The current cod
 ## Destruction and environment interaction
 
 - Grid-based mesh carving with chunk rebuilds and exposed cut surfaces.
-- Extracted geometry can become physical debris.
-- Configurable debris partitioning, separation velocity, mass, lifetime, and impact breakup.
-- Climbing holds are rebuilt for affected chunks after carving.
-- Nearby hold loading avoids manifesting every hold at once.
-- Shell edge calculation supports newly exposed surfaces and chunk boundary handling.
-- Geometry validation tools are available for shell edges and debris.
-
-See [destruction holds](DestructionHolds.md), [debris](Debris.md), and [hold rebuild jobs](Hold-Rebuild-Burst-Comparison.md).
+- Physical debris and automatic edge/hold generation have been removed. Authored holds and character traversal remain available.
 
 ## Navigation and animation tooling
 
@@ -152,7 +145,7 @@ See [building navigation](building-navmesh.md) and the [foot placement component
 - DebugManager's **Show Persistent Stat Levels** toggle displays protected cloud levels with Essence-funded Upgrade buttons and Reload. Direct set/decrement/reset controls are removed. Assign its Persistent Stat Manager reference; it authenticates/loads, submits transactions, and blocks overlapping requests. Play Mode validation remains pending.
 - PersistentStat contains cloud levels and final gameplay bonuses. PersistentStatProfile and GetLevel are removed; Cloud Code owns gains and bonus calculations. Storage reads levels and computed bonuses, and EntityManager applies the modifier directly with no local profile math. Debug labels read level properties directly. See [cloud stats](cloud-save.md) for server migration and configuration.
 - `GameManager` starts anonymous Unity Authentication through its owned `PlayerAuthentication` service. Online callers can await sign-in and read the player ID; gameplay continues if authentication fails. Package resolution and live sign-in validation remain pending. See [authentication](authentication.md).
-- A persistent `GameManager` tracks MainMenu, Playing, and Paused states and locates the player. It currently enters Playing during startup; this is not a complete menu or pause flow.
+- A persistent `GameManager` tracks MainMenu, Playing, and Paused states and locates the player. Private InitializeGameFlowServices, InitializeCombatServices, InitializeEnemyServices, InitializePresentationServices, InitializeOptimizationServices, InitializeDebugServices and InitializeCloudServices methods group startup. They use configured manager references, then active child/scene components; they do not create unconfigured managers. Cloud startup awaits authentication and configured player-stat initialization, and loads currencies when a currency storage reference is assigned. Playing begins after that attempt, with local gameplay continuing if cloud initialization fails. Scene-specific managers retain their existing scene ownership; automatic scene-system spawning/rebinding is not implemented.
 - A wave manager generates group specifications and enemy counts, advances timed wave phases, and publishes events. The current completion timer is a fixed three seconds, and enemy spawning is not performed by the wave manager itself.
 - A network ownership component enables the local owner's controller. This is groundwork, not a complete multiplayer session, movement replication, or mission synchronization system.
 - Audio configuration and playback helpers exist; controller registration methods are placeholders.

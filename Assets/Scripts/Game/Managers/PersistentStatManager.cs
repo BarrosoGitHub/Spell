@@ -22,7 +22,7 @@ public sealed class PlayerPersistentStatManager : MonoBehaviour
     private PlayerController playerController;
     public bool IsPending { get; private set; }
 
-    public async void InitializeAsync(PlayerController controller)
+    public async Task InitializeAsync(PlayerController controller)
     {
         playerController = controller;
         await LoadPersistentStatsAsync();

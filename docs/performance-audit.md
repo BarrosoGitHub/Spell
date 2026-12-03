@@ -1,6 +1,8 @@
 # Performance audit
 
-Reviewed 2026-11-05 against the current working tree, including existing staged changes.
+Reviewed 2026-11-05 against the working tree at that time, including existing staged changes.
+
+Historical audit: the debris and automatic edge/hold generation subsystems have since been removed. Findings about those subsystems no longer apply.
 
 ## Scope and confidence
 

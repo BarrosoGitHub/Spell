@@ -95,7 +95,7 @@ public class CalculationHelper
             (hold.transform.position - playerTransform.position).normalized) >= 0f;
     }
 
-    // EdgeSpawner.forward is the negative sum of the adjacent outward face
+    // The hold forward direction is the negative sum of the adjacent outward face
     // normals. A top ledge therefore points down; an underside points up.
     // Local up is deliberately made skyward by the spawner and cannot classify this.
     public static bool IsTopFacingHold(Transform hold)

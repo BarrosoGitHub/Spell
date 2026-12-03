@@ -12064,7 +12064,6 @@ MonoBehaviour:
   showDamageNumbers: 1
   showHoldHighlights: 0
   showTraversalRays: 0
-  showGeometry: 0
   logCombat: 0
   logMissionStates: 0
 --- !u!1001 &894022412
@@ -26066,10 +26065,6 @@ PrefabInstance:
     - target: {fileID: 3242859387595058422, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
       propertyPath: m_Name
       value: Components
-      objectReference: {fileID: 0}
-    - target: {fileID: 6208145448919244457, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: holdRebuildExecution
-      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
       propertyPath: m_IsActive

@@ -17,3 +17,4 @@ MonoBehaviour:
     baseDamageMultiplier: 0
     damageGainPerLevel: 0
     maxLevel: 1
+  cloudEnvironmentId: 
