@@ -22,6 +22,11 @@ public sealed class PlayerPersistentStatManager : MonoBehaviour
     private PlayerController playerController;
     public bool IsPending { get; private set; }
 
+    public void Initialize(CloudSavePersistentStatStorage statStorage)
+    {
+        if (storage == null) storage = statStorage;
+    }
+
     public async Task InitializeAsync(PlayerController controller)
     {
         playerController = controller;
@@ -30,7 +35,12 @@ public sealed class PlayerPersistentStatManager : MonoBehaviour
 
     public async Task LoadPersistentStatsAsync()
     {
-        PersistentStat = await storage.LoadAsync();
+        PlayerController controller = playerController;
+        string playerId = AuthenticationService.Instance.PlayerId;
+        PersistentStat loaded = await storage.LoadAsync();
+        if (this != null && isActiveAndEnabled && playerController == controller &&
+            AuthenticationService.Instance.PlayerId == playerId)
+            PersistentStat = loaded;
     }
 
     public async Task<PersistentStat> LevelUpPersistentStatAsync(PersistentStatType stat)

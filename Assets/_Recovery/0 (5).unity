@@ -1345,34 +1345,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
   m_PrefabInstance: {fileID: 2079317131}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &969947710
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 969947704}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e810b8130ea24873a086856a9619d0e5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemySetup
-  target: {fileID: 0}
-  spawnPoints:
-  - {fileID: 1563743363}
-  groups:
-  - enemyType: 0
-    spawnCount: 5
-    maxFollowingEnemies: 3
-    engagementDistance: 15
-    attackersPerCycle: 1
-    attackInterval: 3
-  - enemyType: 0
-    spawnCount: 5
-    maxFollowingEnemies: 3
-    engagementDistance: 15
-    attackersPerCycle: 1
-    attackInterval: 3
 --- !u!1001 &1089252406
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2354,33 +2326,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].tag
-      value: Normal
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].size
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].prefab
-      value: 
-      objectReference: {fileID: 6386950610961032804, guid: 2abecd8532176d74491e655d9e278965, type: 3}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].maxSize
-      value: 1000
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      insertIndex: 2
-      addedObject: {fileID: 969947710}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
 --- !u!1 &2082493070
 GameObject:

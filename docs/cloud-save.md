@@ -1,34 +1,54 @@
 # Cloud-owned persistent stats
 
-PersistentStat contains saved levels and the final gameplay Stats modifier. It has no profile, GetLevel method, level mutation API, or bonus calculation. The debug panel reads its level properties directly. Controller, Entity, and StatModifier are unchanged.
+Players save purchased upgrade levels in protected `persistentStats`, such as `{ "maxHealth": 3 }`. Per-level gains are shared game configuration in Private Game Data: custom ID `persistentStatRules`, key `persistentStatProfile`. Calculated bonuses are response snapshots and are never saved per player.
 
-CloudSavePersistentStatStorage reads two Protected Player Data objects:
+## Configure the profile in Unity Dashboard
 
-- persistentStats: integer levels, such as `{ "maxHealth": 2 }`.
-- persistentStatBonuses: all thirteen computed numeric bonuses: maxHealth, baseDamage, attackSpeed, movementSpeed, defense, criticalChance, criticalDamage, multishotChance, range, maxHealthPerc, baseDamagePerc, attackSpeedPerc, defensePerc.
+Use the linked **Survival** project and the same environment as runtime authentication and the Cloud Code scripts. Runtime currently initializes UGS without an environment override, which uses `production`; the editor environment selector does not change this initialization.
 
-The provider decodes levels with JsonUtility and final bonuses with the Cloud Save SDK's Stats deserializer. It performs no multiplication or progression calculation. Missing/invalid records are errors rather than a local fallback. It inherits PlayerDataStorage<PersistentStat>, alongside read-only currency storage under the same abstract contract.
+Open **Cloud Save > Game Data**, create or open the Custom Item with ID **persistentStatRules**, and use its **Private** access class. Add these keys as JSON objects (paste the file contents into the value field, without a key/value wrapper or surrounding quotes):
+
+| Key | JSON file | Purpose |
+| --- | --- | --- |
+| `persistentStatProfile` | [persistentStatProfile.json](../CloudCode/persistentStatProfile.json) | Shared persistent stat profile: thirteen gains per purchased upgrade level. |
+| `persistentStatUpgradePrices` | [persistentStatUpgradePrices.example.json](../CloudCode/persistentStatUpgradePrices.example.json) | Example Essence prices for every supported upgrade. Preserve existing prices if already configured; otherwise adjust this example before saving. |
+
+Save each value in the portal. The gains JSON preserves the previous profile values (all one). The four `*Percentage` gains are fractions: `0.01` grants 1% per purchased level, while the current `1` grants 100%. Critical and multishot chance use percentage points: `1` grants 1% per level. Prices are arrays: element zero buys level 0 to 1; each subsequent entry prices another level, and the array length sets the maximum level. Example prices are designer-editable examples, not an automatic balance migration.
+
+These are global Game Data values. `currencies` and `persistentStats` belong to **Protected Player Data** and are created at zero by InitializePlayerData on sign-in. No `persistentStatBonuses` player record is needed. There are no editor upload buttons, service-account headers, or credential settings in the project.
+
+Updating gains in the portal changes bonuses on the next stat load or successful upgrade. Already loaded modifiers are not refreshed automatically. Default Game Data is a different access class; the endpoints read Private Game Data specifically.
+
+Unity references: [Game Data and access classes](https://docs.unity.com/en-us/cloud-save/concepts/game-data), [Cloud Code dashboard and publishing](https://docs.unity.com/en-us/cloud-code/3.1.0/scripts/how-to-guides/write-scripts/unity-dashboard).
+
+## Loading and upgrading
+
+In Unity Dashboard, select **Survival > production**, then open **Development > Products > Cloud Code > JS Scripts**. Create or update each script below with the contents of its matching file under `CloudCode/`. Configure the parameters in the Dashboard, then **Save script** and **Publish version** for each script; saving a draft alone does not make it callable.
+
+- [InitializePlayerData.js](../CloudCode/InitializePlayerData.js), named `InitializePlayerData`: no parameters; creates missing protected `currencies` and `persistentStats` at zero, preserving existing records.
+- [GetPersistentStats.js](../CloudCode/GetPersistentStats.js), named `GetPersistentStats`: no parameters; reads authenticated player levels plus the global profile and prices, computes all thirteen bonuses, and returns `LevelsJson` and `BonusesJson` without writing any records. It also returns `RulesCustomId`, `ProfileJson`, and `UpgradePricesJson` so the client can show the actual retrieved configuration; missing prices return null without blocking stat loading.
+- [ProcessTransaction.js](../CloudCode/ProcessTransaction.js), named `ProcessTransaction`: required String `type` and required JSON `data`; reads global gains and server prices, then atomically commits the Essence deduction and upgraded level using write locks on the two player keys. It returns levels and freshly calculated bonuses in the confirmed response.
+
+`CloudSavePersistentStatStorage.LoadAsync()` calls GetPersistentStats. It preserves its component contract and decodes levels with JsonUtility and computed Stats with Newtonsoft.Json. The storage and transaction paths both supply a PersistentStat containing levels and the current gameplay modifier. EntityManager applies that modifier through the existing Entity API. There is no profile calculation in controllers or persistent stat managers.
 
 ```csharp
 await authentication.SignInAsync();
-await persistentStatManager.LoadPersistentStatsAsync(); // loads the signed-in player
+await persistentStatManager.LoadPersistentStatsAsync();
 PersistentStat snapshot = persistentStatManager.PersistentStat;
 ```
 
-Assign only the storage reference on PersistentStatManager. The Unity PersistentStatProfile script/asset and scene reference have been removed. EntityManager has one ApplyPersistentStats(controller, persistentStat) method that adds directly through the existing Entity API.
+In the Unity Editor and development builds, successful loads produce one **[Cloud Stats]** Console entry containing the returned Custom ID, global profile JSON, global upgrade prices JSON, saved player levels and calculated bonuses. Transaction responses, including business rejections, also produce a **[Cloud Stats]** entry with their result code, balances and returned levels/bonuses. Logs run only on completed requests, with no polling or release-build logging. If the profile/prices say they were not returned, republish the latest GetPersistentStats and verify the Private Game Data keys. Runtime responses include the raw profile/prices for this diagnostic even in release builds, though release clients do not log them.
 
-## Server configuration and migration
+`PlayerPersistentStatManager.LevelUpPersistentStatAsync` applies the confirmed response directly. Rejections throw without replacing the previous modifier. Late results do not update a disabled/destroyed manager or a different signed-in player. Callers must guard their own UI after awaiting.
 
-Upload CloudCode/persistentStatGains.json as Private Custom Data key persistentStatGains under custom ID transactionRules. It preserves the gains from the removed Unity asset. Pricing stays in persistentStatUpgrades.
+## Migration and initialization
 
-The transaction endpoint calculates every bonus from the cloud levels and gains, mapping percentage-level keys to Stats's *Perc names. It atomically saves currencies, persistentStats, and persistentStatBonuses, with write locks on all three. Responses include LevelsJson and BonusesJson. Prices, increments, and bonuses are server-owned; TransactionManager.SubmitPersistentStatLevelUpAsync validates and decodes the confirmed levels and bonuses into PersistentStat. The stat manager's LevelUpPersistentStatAsync assigns this result to its PersistentStat property, raises OnPersistentStatChanged, and returns the same object. It does not perform another cloud read. Rejections throw with the cloud code, leaving the previous value unchanged. Late replies do not update a disabled/destroyed manager or a different signed-in account; callers must guard their own UI after awaiting.
+Publish the gains and redeploy InitializePlayerData and ProcessTransaction; deploy GetPersistentStats before using the updated client. Configure prices separately in Private Game Data `persistentStatRules/persistentStatUpgradePrices`. Existing positive levels are used directly with the current global gains; no per-player bonus backfill is required. Old `persistentStatBonuses` records are ignored and left untouched. Default-access and PlayerPrefs level snapshots are not migrated automatically.
 
-Before using the new client, deploy the endpoint and provision/backfill persistentStatBonuses for existing accounts on the server using current levels and gains. All thirteen bonus fields are required. A fresh zero-level account has thirteen zero bonuses; do not seed existing positive-level accounts with zero bonuses. Rebuild existing bonus records when changing gains; level-ups recalculate them as well. The client does not generate missing bonuses.
+Initialization checks record presence rather than whether Authentication just created an account. Successful sign-in awaits PlayerDataInitializer before callers load stats/currency. Partial-account repairs use an atomic batch with write locks on existing records. New keys omit their lock as required by Cloud Save; simultaneous first provisioning from separate clients is not serialized. Deployments requiring simultaneous first logins need server-side serialization. See [Unity write locks](https://docs.unity.com/en-us/cloud-save/concepts/write-locks).
 
-Default-access and PlayerPrefs records remain legacy level snapshots. They are not automatically migrated and cannot supply authoritative gameplay bonuses without cloud migration.
+Missing/invalid levels, global gains, prices, network errors, and conflicts are reported rather than silently replaced with local defaults. Updating global gains changes the next computed snapshot for every player without rewriting their levels.
 
 ## Verification
 
-Backend tests cover cloud gain calculations, percentage mapping, invalid gains, and atomic conflicts on all three keys. Standalone C# compilation checks runtime sources. Live Unity/hosted service checks and server provisioning remain required.
-
-All player storage providers now expose LoadAsync() without a player ID. Cloud Save uses the authenticated token; the shared storage boundary checks sign-in first. Legacy PlayerPrefs reads use the authenticated player ID for their existing key prefix. Authentication is still performed once by the caller before loading.
+`node --test CloudCode/Tests/InitializePlayerData.test.js CloudCode/Tests/GetPersistentStats.test.js CloudCode/Tests/ProcessTransaction.test.js` covers new/returning/partial accounts, progression preservation, ignored legacy bonuses, current global gains, percentage mapping, rejected upgrades, write conflicts, and lost responses. Supplemental C# compilation verifies the cleanup. Hosted service calls, portal configuration, and Play Mode still require live Unity validation.

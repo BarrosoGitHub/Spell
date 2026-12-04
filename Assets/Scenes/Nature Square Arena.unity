@@ -12020,7 +12020,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 891720124}
-  - component: {fileID: 891720125}
   m_Layer: 0
   m_Name: DebugManager
   m_TagString: Untagged
@@ -12043,29 +12042,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &891720125
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 891720123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 192f9a5d510a4a1883e326ae2fe8fa45, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DebugManager
-  showPursuitIndicators: 1
-  showEnemyLevels: 1
-  showPlayerStats: 0
-  showPersistentStatLevels: 0
-  persistentStatManager: {fileID: 969947719}
-  showAttackRange: 1
-  showDamageNumbers: 1
-  showHoldHighlights: 0
-  showTraversalRays: 0
-  logCombat: 0
-  logMissionStates: 0
 --- !u!1001 &894022412
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12312,7 +12288,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20de090862e74bb0b01daea2601dce72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rewardManager: {fileID: 900900006}
+  rewardManager: {fileID: 0}
   rectangleColor: {r: 0.15, g: 0.2, b: 0.3, a: 0.95}
   textFont: {fileID: 0}
 --- !u!1001 &900900005
@@ -12323,22 +12299,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications: []
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 11400000, guid: 30bd22778164451e91594f370ad9c9b8, type: 3}
+    - {fileID: 11400001, guid: 30bd22778164451e91594f370ad9c9b8, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 30bd22778164451e91594f370ad9c9b8, type: 3}
---- !u!114 &900900006 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 11400001, guid: 30bd22778164451e91594f370ad9c9b8, type: 3}
-  m_PrefabInstance: {fileID: 900900005}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e7cf9deac1e24f05a4fc0f4e6d42559a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &900900007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12710,43 +12677,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
   m_PrefabInstance: {fileID: 2079317131}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &969947715
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 969947704}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b1ecd2197d84f5b90fb021acea7229a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MissionManager
---- !u!114 &969947718
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 969947704}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9d8acd776a5a4d8da714212810de858c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CloudSavePersistentStatStorage
---- !u!114 &969947719
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 969947704}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6bcaf152908d4cae979cb6cc44f2a024, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PersistentStatManager
-  storage: {fileID: 969947718}
 --- !u!1001 &971466287
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16415,18 +16345,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 999902675454179014, guid: 351a18dd635a7418d956c855c688e000, type: 3}
-      propertyPath: player
-      value: 
-      objectReference: {fileID: 483351902}
-    - target: {fileID: 999902675454179014, guid: 351a18dd635a7418d956c855c688e000, type: 3}
-      propertyPath: rewardManager
-      value: 
-      objectReference: {fileID: 900900006}
-    - target: {fileID: 999902675454179014, guid: 351a18dd635a7418d956c855c688e000, type: 3}
-      propertyPath: missionManager
-      value: 
-      objectReference: {fileID: 969947715}
     - target: {fileID: 1440418173124775012, guid: 351a18dd635a7418d956c855c688e000, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -16471,7 +16389,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: ArenaEffects
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 999902675454179014, guid: 351a18dd635a7418d956c855c688e000, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -26070,71 +25989,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].tag
-      value: Normal
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[2].tag
-      value: Mutated
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[3].tag
-      value: Boss
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].size
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[2].size
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[3].size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].prefab
-      value: 
-      objectReference: {fileID: 6386950610961032804, guid: 2abecd8532176d74491e655d9e278965, type: 3}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[2].prefab
-      value: 
-      objectReference: {fileID: 4646462174189187502, guid: aa7b3fb7b473141cfaf3c96d08ce7b22, type: 3}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[3].prefab
-      value: 
-      objectReference: {fileID: 6386950610961032804, guid: 654d262dd706f45e390483771b03e81b, type: 3}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[1].maxSize
-      value: 1000
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[2].maxSize
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 8878778463143358371, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      propertyPath: pools.Array.data[3].maxSize
-      value: 30
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 969947715}
-    - targetCorrespondingSourceObject: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 969947719}
-    - targetCorrespondingSourceObject: {fileID: 8593854198329142494, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 969947718}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d852dcf5045f1a944b358f10ed49ce68, type: 3}
 --- !u!1001 &2085723193
 PrefabInstance:

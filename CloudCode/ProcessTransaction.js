@@ -1,7 +1,6 @@
 const { DataApi } = require("@unity-services/cloud-save-1.4");
 const CURRENCIES_KEY = "currencies";
 const STATS_KEY = "persistentStats";
-const BONUSES_KEY = "persistentStatBonuses";
 const MAX_INT = 2147483647;
 
 function isAmount(value) {
@@ -34,7 +33,7 @@ function calculateBonuses(levels, gains) {
     const bonuses = {};
     for (const [key, field] of Object.entries(fields)) {
         if (!gains || typeof gains[key] !== "number" || !Number.isFinite(gains[key]))
-            throw Error("Configure persistentStatGains for " + key);
+            throw Error("Configure persistentStatProfile for " + key);
         const value = (levels[key] || 0) * gains[key];
         if (!Number.isFinite(value) || Math.abs(value) > 3.4028234663852886e38)
             throw Error("Persistent stat bonus exceeds the client float range: " + key);
@@ -54,12 +53,11 @@ module.exports = async ({ params, context }) => {
         throw Error("Supply a persistent stat key.");
 
     const api = new DataApi(context);
-    const loaded = await api.getProtectedItems(context.projectId, context.playerId, [CURRENCIES_KEY, STATS_KEY, BONUSES_KEY]);
+    const loaded = await api.getProtectedItems(context.projectId, context.playerId, [CURRENCIES_KEY, STATS_KEY]);
     const currencyItem = loaded.data.results.find(item => item.key === CURRENCIES_KEY);
-    const bonusItem = loaded.data.results.find(item => item.key === BONUSES_KEY);
     const statsItem = loaded.data.results.find(item => item.key === STATS_KEY);
-    if (!currencyItem || !currencyItem.writeLock || !statsItem || !statsItem.writeLock || !bonusItem || !bonusItem.writeLock)
-        throw Error("Provision the player's protected currencies, persistentStats and persistentStatBonuses records first.");
+    if (!currencyItem || !currencyItem.writeLock || !statsItem || !statsItem.writeLock)
+        throw Error("Provision the player's protected currencies and persistentStats records first.");
 
     const currencies = currencyItem.value;
     const stats = statsItem.value;
@@ -68,9 +66,9 @@ module.exports = async ({ params, context }) => {
         throw Error("The player's cloud currency or stat data is invalid.");
     const level = Object.prototype.hasOwnProperty.call(stats, data.key) ? stats[data.key] : 0;
 
-    const rules = await api.getPrivateCustomItems(context.projectId, "transactionRules", ["persistentStatUpgrades", "persistentStatGains"]);
-    const config = rules.data.results.find(item => item.key === "persistentStatUpgrades");
-    const gainConfig = rules.data.results.find(item => item.key === "persistentStatGains");
+    const rules = await api.getPrivateCustomItems(context.projectId, "persistentStatRules", ["persistentStatUpgradePrices", "persistentStatProfile"]);
+    const config = rules.data.results.find(item => item.key === "persistentStatUpgradePrices");
+    const gainConfig = rules.data.results.find(item => item.key === "persistentStatProfile");
     let bonuses = calculateBonuses(stats, gainConfig && gainConfig.value);
     const costs = config && config.value && Object.prototype.hasOwnProperty.call(config.value, data.key)
         ? config.value[data.key] : null;
@@ -88,8 +86,7 @@ module.exports = async ({ params, context }) => {
     await api.setProtectedItemBatch(context.projectId, context.playerId, {
         data: [
             { key: CURRENCIES_KEY, value: currencies, writeLock: currencyItem.writeLock },
-            { key: STATS_KEY, value: stats, writeLock: statsItem.writeLock },
-            { key: BONUSES_KEY, value: bonuses, writeLock: bonusItem.writeLock }
+            { key: STATS_KEY, value: stats, writeLock: statsItem.writeLock }
         ]
     });
     return reply(true, "Accepted", currencies, data.key, stats[data.key], stats, bonuses);

@@ -20,6 +20,9 @@ public sealed class TransactionManager
             }
         });
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Debug.Log("[Cloud Stats] ProcessTransaction response: " + JsonConvert.SerializeObject(validation));
+#endif
         if (!validation.Validated)
             throw new InvalidOperationException("Level-up rejected: " + validation.Code);
 

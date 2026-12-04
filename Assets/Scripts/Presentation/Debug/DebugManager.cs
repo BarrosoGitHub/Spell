@@ -33,6 +33,12 @@ public sealed class DebugManager : MonoBehaviour
     private Camera viewCamera;
     private float nextDiscovery;
 
+    public void Initialize(PlayerPersistentStatManager stats, CloudSaveCurrencyStorage currencies)
+    {
+        persistentStatManager = stats;
+        currencyStorage = currencies;
+    }
+
     private void OnEnable()
     {
         interactions = EntityManager.Instance;

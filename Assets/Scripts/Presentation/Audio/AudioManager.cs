@@ -4,8 +4,8 @@ using Random = UnityEngine.Random;
 
 public class AudioManager : MonoBehaviour
 {
-    public SoundGroup[] soundGroups;
-    public Sound[] sounds;
+    public SoundGroup[] soundGroups = System.Array.Empty<SoundGroup>();
+    public Sound[] sounds = System.Array.Empty<Sound>();
 
     void Awake()
     {

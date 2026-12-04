@@ -10,8 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8965898409190221726}
   - component: {fileID: 5950936083203910981}
-  - component: {fileID: 5767870565045423801}
-  - component: {fileID: 6344468297511399367}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -46,30 +44,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d7f59ddbd52f4e619cf1ed5de9166c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  createGameFlowServices: 1
+  createCloudServices: 1
+  createCombatServices: 1
+  createEnemyServices: 1
+  createPresentationServices: 1
+  createOptimizationServices: 1
+  createDebugServices: 1
+  equipmentDropTable: {fileID: 11400000, guid: d2e861b5cf7649fa842613b84ea6644d, type: 2}
+  enemyPools:
+  - tag: Normal
+    prefab: {fileID: 6386950610961032804, guid: 2abecd8532176d74491e655d9e278965, type: 3}
+    size: 10
+    maxSize: 100
+  - tag: Tank
+    prefab: {fileID: 6386950610961032804, guid: 2f6f2a0d59ecaec45b563aa4674fd88e, type: 3}
+    size: 10
+    maxSize: 100
+  - tag: Boss
+    prefab: {fileID: 6386950610961032804, guid: 654d262dd706f45e390483771b03e81b, type: 3}
+    size: 10
+    maxSize: 100
   gameState: 0
   playerController: {fileID: 0}
---- !u!114 &5767870565045423801
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1029636050199299181}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 430033d04afb049fd911188b573fc046, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
-  refreshEnemyFollowGroupInterval: 0.5
---- !u!114 &6344468297511399367
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1029636050199299181}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 80e7c2da2915e44de852d4c9cb4d532d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ControllerSpawner

@@ -27,5 +27,5 @@ MonoBehaviour:
   criticalChance: 0
   criticalDamage: 0
   multishotChance: 0
-  initialRange: 12
+  initialRange: 4
   range: 0

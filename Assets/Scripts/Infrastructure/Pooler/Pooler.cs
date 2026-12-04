@@ -45,7 +45,7 @@ public class Pooler : MonoBehaviour
         }
     }
 
-    public List<Pool> pools;
+    public List<Pool> pools = new();
     public static Dictionary<string, ObjectPool<GameObject>> poolDictionary;
 
     static void DestroyPooledObject(GameObject pooledObject)

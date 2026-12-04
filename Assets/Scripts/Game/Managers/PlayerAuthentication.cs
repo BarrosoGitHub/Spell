@@ -4,7 +4,9 @@ using Unity.Services.Core;
 
 public sealed class PlayerAuthentication
 {
+    private readonly PlayerDataInitializer dataInitializer = new PlayerDataInitializer();
     private Task signInTask;
+    private string initializedPlayerId;
 
     public bool IsSignedIn => UnityServices.State == ServicesInitializationState.Initialized &&
         AuthenticationService.Instance.IsSignedIn;
@@ -16,7 +18,7 @@ public sealed class PlayerAuthentication
         if (signInTask != null && !signInTask.IsCompleted)
             return signInTask;
 
-        if (IsSignedIn)
+        if (IsSignedIn && initializedPlayerId == PlayerId)
             return Task.CompletedTask;
 
         signInTask = SignInCoreAsync();
@@ -29,5 +31,8 @@ public sealed class PlayerAuthentication
 
         if (!AuthenticationService.Instance.IsSignedIn)
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
+        await dataInitializer.InitializeAsync();
+        initializedPlayerId = PlayerId;
     }
 }

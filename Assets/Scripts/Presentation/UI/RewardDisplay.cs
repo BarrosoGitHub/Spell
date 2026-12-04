@@ -37,6 +37,9 @@ public class RewardDisplay : MonoBehaviour
             rewardManager = GetComponent<RewardManager>();
 
         if (rewardManager == null)
+            rewardManager = FindAnyObjectByType<RewardManager>();
+
+        if (rewardManager == null)
         {
             Debug.LogError("RewardDisplay requires a RewardManager reference.", this);
             enabled = false;

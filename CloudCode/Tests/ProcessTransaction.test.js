@@ -7,12 +7,12 @@ const { test } = require("node:test");
 const source = fs.readFileSync(path.join(__dirname, "../ProcessTransaction.js"), "utf8");
 const clone = value => JSON.parse(JSON.stringify(value));
 const caller = { projectId: "project", playerId: "player" };
-const gains = require("../persistentStatGains.json");
+const gains = require("../persistentStatProfile.json");
 const upgrade = { type: "PersistentStat", data: { key: "maxHealth" } };
 
 function fixture(overrides = {}, costs = [10, 25], serverGains = gains) {
-    const records = { currencies: { essence: 100, aether: 7 }, persistentStats: { maxHealth: 0 }, persistentStatBonuses: {}, ...overrides };
-    const versions = { currencies: 1, persistentStats: 1, persistentStatBonuses: 1 };
+    const records = { currencies: { essence: 100, aether: 7 }, persistentStats: { maxHealth: 0 }, ...overrides };
+    const versions = { currencies: 1, persistentStats: 1 };
     let writes = 0;
     let loseResponse = false;
     let conflictKey;
@@ -20,20 +20,20 @@ function fixture(overrides = {}, costs = [10, 25], serverGains = gains) {
         async getProtectedItems(projectId, playerId, keys) {
             assert.equal(projectId, caller.projectId);
             assert.equal(playerId, caller.playerId);
-            assert.deepEqual(Array.from(keys), ["currencies", "persistentStats", "persistentStatBonuses"]);
+            assert.deepEqual(Array.from(keys), ["currencies", "persistentStats"]);
             return { data: { results: keys.filter(key => records[key] !== null).map(key => ({
                 key, value: clone(records[key]), writeLock: String(versions[key])
             })) } };
         },
         async getPrivateCustomItems(projectId, customId, keys) {
-            assert.equal(customId, "transactionRules");
-            assert.equal(keys[0], "persistentStatUpgrades");
-            return { data: { results: [{ key: keys[0], value: { maxHealth: costs } }, {key: "persistentStatGains", value: serverGains}] } };
+            assert.equal(customId, "persistentStatRules");
+            assert.equal(keys[0], "persistentStatUpgradePrices");
+            return { data: { results: [{ key: keys[0], value: { maxHealth: costs } }, {key: "persistentStatProfile", value: serverGains}] } };
         },
         async setProtectedItemBatch(projectId, playerId, batch) {
             assert.equal(projectId, caller.projectId);
             assert.equal(playerId, caller.playerId);
-            assert.equal(batch.data.length, 3);
+            assert.equal(batch.data.length, 2);
             // Emulate the service's atomic contract: check every lock before writing either key.
             for (const item of batch.data) {
                 if (item.key === conflictKey || item.writeLock !== String(versions[item.key]))
@@ -75,14 +75,15 @@ test("persistent stat upgrade atomically saves the separate currencies and stats
     assert.equal(result.Data.AetherBalance, 7);
     assert.equal(f.records().currencies.essence, 90);
     assert.equal(f.records().persistentStats.maxHealth, 1);
-    assert.equal(f.records().persistentStatBonuses.maxHealth, 1);
+    assert.equal(JSON.parse(result.Data.BonusesJson).maxHealth, 1);
+    assert.equal("persistentStatBonuses" in f.records(), false);
     await f.submit({ ...upgrade, data: { ...upgrade.data } });
     assert.equal(f.records().currencies.essence, 65);
     assert.equal(f.records().persistentStats.maxHealth, 2);
 });
 
 test("a conflict on either key prevents both the charge and the upgrade", async () => {
-    for (const key of ["currencies", "persistentStats", "persistentStatBonuses"]) {
+    for (const key of ["currencies", "persistentStats"]) {
         const f = fixture();
         const before = f.records();
         f.conflict(key);
@@ -133,7 +134,7 @@ test("removed operations, missing records, invalid data and rules never write", 
     await assert.rejects(f.submit(upgrade, {}), /Sign in/);
     for (const type of ["GetState", "UpgradeSkill", "UpgradeValue"])
         await assert.rejects(f.submit({ ...upgrade, type }), /Unknown/);
-    for (const key of ["currencies", "persistentStats", "persistentStatBonuses"])
+    for (const key of ["currencies", "persistentStats"])
         await assert.rejects(fixture({ [key]: null }).submit(), /Provision/);
     await assert.rejects(fixture({ currencies: { essence: -1, aether: 0 } }).submit(), /invalid/);
     await assert.rejects(fixture({ persistentStats: { maxHealth: -1 } }).submit(), /invalid/);
@@ -156,17 +157,25 @@ test("cloud gains determine all bonuses, including percentage stats", async () =
     const f = fixture({ persistentStats: { maxHealth: 0, baseDamage: 2, maxHealthPercentage: 3 } }, [10, 25],
         { ...gains, maxHealth: 2.5, baseDamage: 4, maxHealthPercentage: 0.1 });
     const result = await f.submit();
-    const bonuses = f.records().persistentStatBonuses;
+    const bonuses = JSON.parse(result.Data.BonusesJson);
     assert.equal(bonuses.maxHealth, 2.5);
     assert.equal(bonuses.baseDamage, 8);
     assert.ok(Math.abs(bonuses.maxHealthPerc - 0.3) < 1e-9);
-    assert.deepEqual(JSON.parse(result.Data.BonusesJson), bonuses);
+    assert.equal("persistentStatBonuses" in f.records(), false);
 });
 
 test("missing gain configuration rejects the transaction before charging", async () => {
     const f = fixture({}, [10, 25], {});
     const before = f.records();
-    await assert.rejects(f.submit(), /persistentStatGains/);
+    await assert.rejects(f.submit(), /persistentStatProfile/);
     assert.deepEqual(f.records(), before);
     assert.equal(f.writes(), 0);
+});
+
+test("legacy saved bonuses are ignored and never rewritten by upgrades", async () => {
+    const legacy = { maxHealth: 999 };
+    const f = fixture({ persistentStatBonuses: legacy });
+    const result = await f.submit();
+    assert.equal(JSON.parse(result.Data.BonusesJson).maxHealth, 1);
+    assert.deepEqual(f.records().persistentStatBonuses, legacy);
 });

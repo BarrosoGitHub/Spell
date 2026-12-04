@@ -5,6 +5,11 @@ public class EquipmentManager : MonoBehaviour
 {
     [SerializeField] private EquipmentDropTable dropTable;
 
+    public void Initialize(EquipmentDropTable table)
+    {
+        dropTable = table;
+    }
+
     public Equipment GenerateEquipment(EquipmentDrop drop)
     {
         if (drop == null) throw new ArgumentNullException(nameof(drop));

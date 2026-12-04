@@ -13,6 +13,12 @@ public class RewardManager : MonoBehaviour
     [SerializeField] private EquipmentManager equipmentManager;
     private const int LevelUpRewardCount = 3;
 
+    public void Initialize(EntityManager interactions, EquipmentManager equipment)
+    {
+        if (entityManager == null) entityManager = interactions;
+        if (equipmentManager == null) equipmentManager = equipment;
+    }
+
     private void Awake()
     {
         if (equipmentManager == null)

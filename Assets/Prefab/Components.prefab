@@ -42,7 +42,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3192719704144068049}
-  - component: {fileID: 8878778463143358371}
   m_Layer: 0
   m_Name: Pooler
   m_TagString: Untagged
@@ -65,19 +64,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1161636129416308883}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8878778463143358371
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6558088024005678771}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceef85336f0bd48578010964cbd39ea5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pooler
-  pools: []
 --- !u!1001 &8721643252634658995
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -130,9 +116,7 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 5767870565045423801, guid: 6c99206c1288fe846a8200e3569c3abc, type: 3}
-    - {fileID: 6344468297511399367, guid: 6c99206c1288fe846a8200e3569c3abc, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

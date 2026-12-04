@@ -37,9 +37,9 @@ public sealed class EffectsManager : MonoBehaviour
     private void Start()
     {
         if (!player && GameManager.Instance) player = GameManager.Instance.playerController;
-        if (!entityManager) entityManager = FindFirstObjectByType<EntityManager>();
-        if (!missionManager) missionManager = FindFirstObjectByType<MissionManager>();
-        if (!rewardManager) rewardManager = FindFirstObjectByType<RewardManager>();
+        if (!entityManager) entityManager = FindAnyObjectByType<EntityManager>();
+        if (!missionManager) missionManager = FindAnyObjectByType<MissionManager>();
+        if (!rewardManager) rewardManager = FindAnyObjectByType<RewardManager>();
         if (!player || player.entity == null || !entityManager)
         {
             Debug.LogError("EffectsManager requires a player with an Entity and an EntityManager.", this);

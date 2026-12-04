@@ -817,7 +817,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 966268653}
-  - component: {fileID: 966268654}
   m_Layer: 0
   m_Name: Pooler
   m_TagString: Untagged
@@ -840,23 +839,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2072405882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &966268654
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 966268652}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceef85336f0bd48578010964cbd39ea5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pooler
-  pools:
-  - tag: Hold
-    prefab: {fileID: 5851005223485273476, guid: 253e86cf9bcbd91478d473b4cf0de41b, type: 3}
-    size: 100
-    maxSize: 1000
 --- !u!1 &998943289 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3019802357415506049, guid: 09aade0ecefd01e4b8f7661acf64f5c2, type: 3}

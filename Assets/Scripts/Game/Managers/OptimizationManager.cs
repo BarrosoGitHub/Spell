@@ -9,6 +9,12 @@ public sealed class OptimizationManager : MonoBehaviour
 
     private GameObject lodObject;
 
+    public void Initialize(ControllerSpawner controllerSpawner, Transform origin)
+    {
+        spawner = controllerSpawner;
+        distanceOrigin = origin;
+    }
+
     private void Update()
     {
         if (animationLod == (lodObject != null)) return;

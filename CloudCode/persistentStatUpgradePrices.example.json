@@ -1,0 +1,15 @@
+{
+  "maxHealth": [10, 25, 50],
+  "baseDamage": [15, 30],
+  "attackSpeed": [10, 25, 50],
+  "movementSpeed": [10, 25, 50],
+  "defense": [10, 25, 50],
+  "criticalChance": [10, 25, 50],
+  "criticalDamage": [10, 25, 50],
+  "multishotChance": [10, 25, 50],
+  "range": [10, 25, 50],
+  "maxHealthPercentage": [10, 25, 50],
+  "baseDamagePercentage": [10, 25, 50],
+  "attackSpeedPercentage": [10, 25, 50],
+  "defensePercentage": [10, 25, 50]
+}

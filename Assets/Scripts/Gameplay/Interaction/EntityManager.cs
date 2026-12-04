@@ -33,7 +33,8 @@ public class EntityManager : MonoBehaviour
         }
 
         instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (transform.parent == null)
+            DontDestroyOnLoad(gameObject);
     }
 
     public bool TryProcessInteraction(Controller source, Controller target, InteractionContext context, out InteractionContext result)

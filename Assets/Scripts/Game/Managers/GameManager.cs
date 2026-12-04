@@ -1,7 +1,9 @@
 using UnityEngine;
 using System;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
+[DefaultExecutionOrder(-1000)]
 public class GameManager : MonoBehaviour
 {
     public Action<GameState> OnGameStateChanged;
@@ -10,34 +12,24 @@ public class GameManager : MonoBehaviour
 
     public PlayerAuthentication Authentication;
 
-    [Header("Game Flow")]
-    [SerializeField] private MissionManager missionManager;
+    [Header("Service Groups")]
+    [SerializeField] private bool createGameFlowServices = true;
+    [SerializeField] private bool createCloudServices = true;
+    [SerializeField] private bool createCombatServices = true;
+    [SerializeField] private bool createEnemyServices = true;
+    [SerializeField] private bool createPresentationServices = true;
+    [SerializeField] private bool createOptimizationServices = true;
+    [SerializeField] private bool createDebugServices = true;
 
-    [Header("Player Data and Cloud")]
-    [SerializeField] private PlayerPersistentStatManager persistentStatManager;
-    [SerializeField] private CurrencyManager currencyManager;
-    [SerializeField] private CloudSaveCurrencyStorage currencyStorage;
+    [Header("Service Settings")]
+    [SerializeField] private EquipmentDropTable equipmentDropTable;
+    [SerializeField] private List<Pooler.Pool> enemyPools = new();
 
-    [Header("Combat, Equipment and Rewards")]
-    [SerializeField] private EntityManager entityManager;
-    [SerializeField] private EquipmentManager equipmentManager;
-    [SerializeField] private RewardManager rewardManager;
-
-    [Header("Enemy Spawning and Pooling")]
-    [SerializeField] private Pooler pooler;
-    [SerializeField] private ControllerSpawner controllerSpawner;
-    [SerializeField] private EnemyManager enemyManager;
-    [SerializeField] private EnemySetup enemySetup;
-
-    [Header("Presentation")]
-    [SerializeField] private EffectsManager effectsManager;
-    [SerializeField] private AudioManager audioManager;
-
-    [Header("Optimization")]
-    [SerializeField] private OptimizationManager optimizationManager;
-
-    [Header("Debugging")]
-    [SerializeField] private DebugManager debugManager;
+    private PlayerPersistentStatManager persistentStatManager;
+    private CurrencyManager currencyManager;
+    private CloudSaveCurrencyStorage currencyStorage;
+    private ControllerSpawner controllerSpawner;
+    private DebugManager debugManager;
 
     [SerializeField]
     private GameState gameState;
@@ -69,20 +61,18 @@ public class GameManager : MonoBehaviour
             return;
         }
         GetPlayerController();
-
+        InitializeCombatServices();
+        InitializeEnemyServices();
+        InitializeGameFlowServices();
+        InitializePresentationServices();
+        InitializeOptimizationServices();
+        InitializeDebugServices();
     }
 
     private async void Start()
     {
         if (Instance != this)
             return;
-
-        InitializeGameFlowServices();
-        InitializeCombatServices();
-        InitializeEnemyServices();
-        InitializePresentationServices();
-        InitializeOptimizationServices();
-        InitializeDebugServices();
 
         try
         {
@@ -113,86 +103,97 @@ public class GameManager : MonoBehaviour
 
     private void InitializeGameFlowServices()
     {
-        missionManager = ResolveManager(missionManager);
+        if (!createGameFlowServices) return;
+        GameObject services = CreateServiceGroup("Game Flow Services");
+        services.AddComponent<MissionManager>();
+        services.SetActive(true);
     }
 
     private async Task InitializeCloudServices()
     {
+        if (!createCloudServices) return;
+        GameObject services = CreateServiceGroup("Cloud Services");
+        var statStorage = services.AddComponent<CloudSavePersistentStatStorage>();
+        currencyStorage = services.AddComponent<CloudSaveCurrencyStorage>();
+        currencyManager = services.AddComponent<CurrencyManager>();
+        persistentStatManager = services.AddComponent<PlayerPersistentStatManager>();
+        persistentStatManager.Initialize(statStorage);
+        if (debugManager != null)
+            debugManager.Initialize(persistentStatManager, currencyStorage);
+        services.SetActive(true);
+
         Authentication ??= new PlayerAuthentication();
-        persistentStatManager = ResolveManager(persistentStatManager);
-        currencyManager = ResolveManager(currencyManager);
         await Authentication.SignInAsync();
         if (this == null || !isActiveAndEnabled) return;
 
-        await InitializePersistentStatManager();
+        if (playerController != null)
+            await persistentStatManager.InitializeAsync(playerController);
         if (this == null || !isActiveAndEnabled) return;
 
-        if (currencyManager != null && currencyStorage != null)
-        {
-            string playerId = Authentication.PlayerId;
-            CurrencyData balances = await currencyStorage.LoadAsync();
-            if (this == null || !isActiveAndEnabled || currencyManager == null ||
-                Authentication.PlayerId != playerId) return;
+        string playerId = Authentication.PlayerId;
+        CurrencyData balances = await currencyStorage.LoadAsync();
+        if (this == null || !isActiveAndEnabled || currencyManager == null ||
+            Authentication.PlayerId != playerId) return;
 
-            currencyManager.Essence.Balance = balances.Essence.Balance;
-            currencyManager.Aether.Balance = balances.Aether.Balance;
-        }
-    }
-
-    private async Task InitializePersistentStatManager()
-    {
-        if (persistentStatManager != null && persistentStatManager.isActiveAndEnabled && playerController != null)
-            await persistentStatManager.InitializeAsync(playerController);
+        currencyManager.Essence.Balance = balances.Essence.Balance;
+        currencyManager.Aether.Balance = balances.Aether.Balance;
     }
 
     private void InitializeCombatServices()
     {
-        entityManager = entityManager != null ? entityManager : EntityManager.Instance;
-        equipmentManager = ResolveManager(equipmentManager);
-        InitializeRewardsManager();
-    }
-
-    private void InitializeRewardsManager()
-    {
-        rewardManager = ResolveManager(rewardManager);
+        if (!createCombatServices) return;
+        GameObject services = CreateServiceGroup("Combat Services");
+        var interactions = services.AddComponent<EntityManager>();
+        var equipment = services.AddComponent<EquipmentManager>();
+        equipment.Initialize(equipmentDropTable);
+        var rewards = services.AddComponent<RewardManager>();
+        rewards.Initialize(interactions, equipment);
+        services.SetActive(true);
     }
 
     private void InitializeEnemyServices()
     {
-        pooler = ResolveManager(pooler);
-        enemyManager = ResolveManager(enemyManager);
-        controllerSpawner = enemyManager != null
-            ? enemyManager.GetComponent<ControllerSpawner>()
-            : ResolveManager(controllerSpawner);
-        enemySetup = ResolveManager(enemySetup);
+        if (!createEnemyServices) return;
+        GameObject services = CreateServiceGroup("Enemy Services");
+        var pooler = services.AddComponent<Pooler>();
+        pooler.pools = enemyPools;
+        controllerSpawner = services.AddComponent<ControllerSpawner>();
+        services.AddComponent<EnemyManager>();
+        services.AddComponent<EnemySetup>();
+        services.SetActive(true);
     }
 
     private void InitializePresentationServices()
     {
-        effectsManager = ResolveManager(effectsManager);
-        audioManager = ResolveManager(audioManager);
+        if (!createPresentationServices) return;
+        GameObject services = CreateServiceGroup("Presentation Services");
+        services.AddComponent<EffectsManager>();
+        services.AddComponent<AudioManager>();
+        services.SetActive(true);
     }
 
     private void InitializeOptimizationServices()
     {
-        // OptimizationManager owns the DistanceManager and AnimationLodManager lifecycle.
-        optimizationManager = ResolveManager(optimizationManager);
+        if (!createOptimizationServices) return;
+        GameObject services = CreateServiceGroup("Optimization Services");
+        var optimization = services.AddComponent<OptimizationManager>();
+        optimization.Initialize(controllerSpawner, playerController != null ? playerController.transform : null);
+        services.SetActive(true);
     }
 
     private void InitializeDebugServices()
     {
-        debugManager = ResolveManager(debugManager);
+        if (!createDebugServices) return;
+        GameObject services = CreateServiceGroup("Debug Services");
+        debugManager = services.AddComponent<DebugManager>();
+        services.SetActive(true);
     }
 
-    private T ResolveManager<T>(T configured) where T : Component
+    private GameObject CreateServiceGroup(string groupName)
     {
-        if (configured != null)
-        {
-            if (!configured.gameObject.scene.IsValid())
-                throw new InvalidOperationException($"Assign a scene or child component for {typeof(T).Name}, rather than a prefab asset.");
-            return configured;
-        }
-        T child = GetComponentInChildren<T>();
-        return child != null ? child : FindFirstObjectByType<T>();
+        var services = new GameObject(groupName);
+        services.SetActive(false);
+        services.transform.SetParent(transform, false);
+        return services;
     }
 }
