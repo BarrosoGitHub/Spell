@@ -1,36 +1,19 @@
 const { DataApi } = require("@unity-services/cloud-save-1.4");
-
-// Standalone Cloud Code scripts cannot import local modules. Keep this calculation aligned
-// with ProcessTransaction so loads and purchases use the same global gains.
-function calculateBonuses(levels, gains) {
-    const fields = {
-        maxHealth: "maxHealth", baseDamage: "baseDamage", attackSpeed: "attackSpeed",
-        movementSpeed: "movementSpeed", defense: "defense", criticalChance: "criticalChance",
-        criticalDamage: "criticalDamage", multishotChance: "multishotChance", range: "range",
-        maxHealthPercentage: "maxHealthPerc", baseDamagePercentage: "baseDamagePerc",
-        attackSpeedPercentage: "attackSpeedPerc", defensePercentage: "defensePerc"
-    };
-    const bonuses = {};§
-    for (const [key, field] of Object.entries(fields)) {
-        if (!gains || typeof gains[key] !== "number" || !Number.isFinite(gains[key]))
-            throw Error("Configure persistentStatProfile for " + key);
-        const value = (levels[key] || 0) * gains[key];
-        if (!Number.isFinite(value) || Math.abs(value) > 3.4028234663852886e38)
-            throw Error("Persistent stat bonus exceeds the client float range: " + key);
-        bonuses[field] = value;
-    }
-    return bonuses;
-}
+const PROFILE_KEYS = [
+    "maxHealth", "baseDamage", "attackSpeed", "movementSpeed", "defense", "criticalChance",
+    "criticalDamage", "multishotChance", "range", "maxHealthPercentage", "baseDamagePercentage",
+    "attackSpeedPercentage", "defensePercentage"
+];
 
 module.exports = async ({ context }) => {
     if (!context.playerId)
         throw Error("Sign in before loading persistent stats.");
 
     const api = new DataApi(context);
-    const loaded = await api.getProtectedItems(context.projectId, context.playerId, ["persistentStats"]);
-    const item = loaded.data.results.find(item => item.key === "persistentStats");
+    const loaded = await api.getProtectedItems(context.projectId, context.playerId, ["persistentStatLevel"]);
+    const item = loaded.data.results.find(item => item.key === "persistentStatLevel");
     if (!item)
-        throw Error("Provision the player's protected persistentStats record first.");
+        throw Error("Initialize the player's protected persistentStatLevel record first.");
     const levels = item.value;
     if (!levels || typeof levels !== "object" || Array.isArray(levels) ||
         !Object.values(levels).every(level => Number.isInteger(level) && level >= 0 && level <= 2147483647))
@@ -38,14 +21,18 @@ module.exports = async ({ context }) => {
 
     const rules = await api.getPrivateCustomItems(context.projectId, "persistentStatRules", ["persistentStatProfile", "persistentStatUpgradePrices"]);
     const config = rules.data.results.find(item => item.key === "persistentStatProfile");
-    const priceConfig = rules.data.results.find(item => item.key === "persistentStatUpgradePrices");
-    const bonuses = calculateBonuses(levels, config && config.value);
-    // Bonuses are a response snapshot only; no derived values are saved to the player.
+    const profile = config && config.value;
+    for (const key of PROFILE_KEYS) {
+        if (!profile || typeof profile[key] !== "number" || !Number.isFinite(profile[key]) ||
+            Math.abs(profile[key]) > 3.4028234663852886e38)
+            throw Error("Configure a finite float persistentStatProfile gain for " + key);
+    }
+    const prices = rules.data.results.find(item => item.key === "persistentStatUpgradePrices");
+    // Return the two source objects. The client calculates level * profile gain in memory.
     return {
-        LevelsJson: JSON.stringify(levels),
-        BonusesJson: JSON.stringify(bonuses),
-        RulesCustomId: "persistentStatRules",
-        ProfileJson: JSON.stringify(config.value),
-        UpgradePricesJson: priceConfig ? JSON.stringify(priceConfig.value) : null
+        Levels: levels,
+        Profile: profile,
+        UpgradePrices: prices ? prices.value : null,
+        RulesCustomId: "persistentStatRules"
     };
 };

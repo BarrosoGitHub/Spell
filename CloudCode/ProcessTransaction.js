@@ -1,13 +1,19 @@
 const { DataApi } = require("@unity-services/cloud-save-1.4");
 const CURRENCIES_KEY = "currencies";
-const STATS_KEY = "persistentStats";
+const STATS_KEY = "persistentStatLevel";
 const MAX_INT = 2147483647;
+const MAX_FLOAT = 3.4028234663852886e38;
+const PROFILE_KEYS = [
+    "maxHealth", "baseDamage", "attackSpeed", "movementSpeed", "defense", "criticalChance",
+    "criticalDamage", "multishotChance", "range", "maxHealthPercentage", "baseDamagePercentage",
+    "attackSpeedPercentage", "defensePercentage"
+];
 
 function isAmount(value) {
     return Number.isInteger(value) && value >= 0 && value <= MAX_INT;
 }
 
-function reply(validated, code, currencies, key, value, stats, bonuses) {
+function reply(validated, code, currencies, key, value, stats, profile) {
     return {
         Validated: validated,
         Code: code,
@@ -16,30 +22,28 @@ function reply(validated, code, currencies, key, value, stats, bonuses) {
             AetherBalance: currencies.aether,
             Key: key,
             Value: value,
-            LevelsJson: JSON.stringify(stats),
-            BonusesJson: JSON.stringify(bonuses)
+            Levels: stats,
+            Profile: profile
         }
     };
 }
 
-function calculateBonuses(levels, gains) {
-    const fields = {
-        maxHealth: "maxHealth", baseDamage: "baseDamage", attackSpeed: "attackSpeed",
-        movementSpeed: "movementSpeed", defense: "defense", criticalChance: "criticalChance",
-        criticalDamage: "criticalDamage", multishotChance: "multishotChance", range: "range",
-        maxHealthPercentage: "maxHealthPerc", baseDamagePercentage: "baseDamagePerc",
-        attackSpeedPercentage: "attackSpeedPerc", defensePercentage: "defensePerc"
-    };
-    const bonuses = {};
-    for (const [key, field] of Object.entries(fields)) {
-        if (!gains || typeof gains[key] !== "number" || !Number.isFinite(gains[key]))
-            throw Error("Configure persistentStatProfile for " + key);
-        const value = (levels[key] || 0) * gains[key];
-        if (!Number.isFinite(value) || Math.abs(value) > 3.4028234663852886e38)
-            throw Error("Persistent stat bonus exceeds the client float range: " + key);
-        bonuses[field] = value;
+function validateProfile(profile) {
+    for (const key of PROFILE_KEYS) {
+        if (!profile || typeof profile[key] !== "number" || !Number.isFinite(profile[key]) ||
+            Math.abs(profile[key]) > MAX_FLOAT)
+            throw Error("Configure a finite float persistentStatProfile gain for " + key);
     }
-    return bonuses;
+}
+
+function validateModifierRange(levels, profile, upgradedKey, upgradedLevel) {
+    // Validate client representability without computing or storing any derived bonuses.
+    for (const key of PROFILE_KEYS) {
+        const gain = Math.abs(profile[key]);
+        const level = key === upgradedKey ? upgradedLevel : levels[key] || 0;
+        if (gain > 0 && level > MAX_FLOAT / gain)
+            throw Error("Persistent stat modifier exceeds the client float range: " + key);
+    }
 }
 
 module.exports = async ({ params, context }) => {
@@ -57,7 +61,7 @@ module.exports = async ({ params, context }) => {
     const currencyItem = loaded.data.results.find(item => item.key === CURRENCIES_KEY);
     const statsItem = loaded.data.results.find(item => item.key === STATS_KEY);
     if (!currencyItem || !currencyItem.writeLock || !statsItem || !statsItem.writeLock)
-        throw Error("Provision the player's protected currencies and persistentStats records first.");
+        throw Error("Provision the player's protected currencies and persistentStatLevel records first.");
 
     const currencies = currencyItem.value;
     const stats = statsItem.value;
@@ -69,19 +73,21 @@ module.exports = async ({ params, context }) => {
     const rules = await api.getPrivateCustomItems(context.projectId, "persistentStatRules", ["persistentStatUpgradePrices", "persistentStatProfile"]);
     const config = rules.data.results.find(item => item.key === "persistentStatUpgradePrices");
     const gainConfig = rules.data.results.find(item => item.key === "persistentStatProfile");
-    let bonuses = calculateBonuses(stats, gainConfig && gainConfig.value);
+    const profile = gainConfig && gainConfig.value;
+    validateProfile(profile);
+    validateModifierRange(stats, profile);
     const costs = config && config.value && Object.prototype.hasOwnProperty.call(config.value, data.key)
         ? config.value[data.key] : null;
     if (!Array.isArray(costs) || !costs.every(isAmount))
         throw Error("Configure server Essence costs for persistent stat " + data.key);
     if (level >= costs.length || level === MAX_INT)
-        return reply(false, "MaxValueReached", currencies, data.key, level, stats, bonuses);
+        return reply(false, "MaxValueReached", currencies, data.key, level, stats, profile);
     if (currencies.essence < costs[level])
-        return reply(false, "InsufficientEssence", currencies, data.key, level, stats, bonuses);
+        return reply(false, "InsufficientEssence", currencies, data.key, level, stats, profile);
 
+    validateModifierRange(stats, profile, data.key, level + 1);
     currencies.essence -= costs[level];
     stats[data.key] = level + 1;
-    bonuses = calculateBonuses(stats, gainConfig.value);
     // A conflict on either key rejects the entire batch: never charge without the upgrade.
     await api.setProtectedItemBatch(context.projectId, context.playerId, {
         data: [
@@ -89,7 +95,7 @@ module.exports = async ({ params, context }) => {
             { key: STATS_KEY, value: stats, writeLock: statsItem.writeLock }
         ]
     });
-    return reply(true, "Accepted", currencies, data.key, stats[data.key], stats, bonuses);
+    return reply(true, "Accepted", currencies, data.key, stats[data.key], stats, profile);
 };
 
 module.exports.params = {

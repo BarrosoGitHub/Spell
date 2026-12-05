@@ -11,8 +11,8 @@ const gains = require("../persistentStatProfile.json");
 const upgrade = { type: "PersistentStat", data: { key: "maxHealth" } };
 
 function fixture(overrides = {}, costs = [10, 25], serverGains = gains) {
-    const records = { currencies: { essence: 100, aether: 7 }, persistentStats: { maxHealth: 0 }, ...overrides };
-    const versions = { currencies: 1, persistentStats: 1 };
+    const records = { currencies: { essence: 100, aether: 7 }, persistentStatLevel: { maxHealth: 0 }, ...overrides };
+    const versions = { currencies: 1, persistentStatLevel: 1 };
     let writes = 0;
     let loseResponse = false;
     let conflictKey;
@@ -20,7 +20,7 @@ function fixture(overrides = {}, costs = [10, 25], serverGains = gains) {
         async getProtectedItems(projectId, playerId, keys) {
             assert.equal(projectId, caller.projectId);
             assert.equal(playerId, caller.playerId);
-            assert.deepEqual(Array.from(keys), ["currencies", "persistentStats"]);
+            assert.deepEqual(Array.from(keys), ["currencies", "persistentStatLevel"]);
             return { data: { results: keys.filter(key => records[key] !== null).map(key => ({
                 key, value: clone(records[key]), writeLock: String(versions[key])
             })) } };
@@ -74,16 +74,16 @@ test("persistent stat upgrade atomically saves the separate currencies and stats
     assert.equal(result.Data.EssenceBalance, 90);
     assert.equal(result.Data.AetherBalance, 7);
     assert.equal(f.records().currencies.essence, 90);
-    assert.equal(f.records().persistentStats.maxHealth, 1);
-    assert.equal(JSON.parse(result.Data.BonusesJson).maxHealth, 1);
+    assert.equal(f.records().persistentStatLevel.maxHealth, 1);
+    assert.deepEqual(clone(result.Data.Profile), gains);
     assert.equal("persistentStatBonuses" in f.records(), false);
     await f.submit({ ...upgrade, data: { ...upgrade.data } });
     assert.equal(f.records().currencies.essence, 65);
-    assert.equal(f.records().persistentStats.maxHealth, 2);
+    assert.equal(f.records().persistentStatLevel.maxHealth, 2);
 });
 
 test("a conflict on either key prevents both the charge and the upgrade", async () => {
-    for (const key of ["currencies", "persistentStats"]) {
+    for (const key of ["currencies", "persistentStatLevel"]) {
         const f = fixture();
         const before = f.records();
         f.conflict(key);
@@ -99,19 +99,19 @@ test("a new submission buys the next level; concurrent conflicting writes remain
     await assert.rejects(f.submit(), /Response lost/);
     assert.equal((await f.submit()).Code, "Accepted");
     assert.equal(f.writes(), 2);
-    assert.equal(f.records().persistentStats.maxHealth, 2);
+    assert.equal(f.records().persistentStatLevel.maxHealth, 2);
     assert.equal(f.records().currencies.essence, 65);
     const concurrent = fixture();
     await Promise.allSettled([concurrent.submit(), concurrent.submit()]);
     assert.equal(concurrent.writes(), 1);
     assert.equal(concurrent.records().currencies.essence, 90);
-    assert.equal(concurrent.records().persistentStats.maxHealth, 1);
+    assert.equal(concurrent.records().persistentStatLevel.maxHealth, 1);
 });
 
 test("maxed or unaffordable upgrades leave both keys unchanged", async () => {
     for (const [overrides, params, code] of [
         [{ currencies: { essence: 9, aether: 7 } }, upgrade, "InsufficientEssence"],
-        [{ persistentStats: { maxHealth: 2 } }, { ...upgrade, data: { key: "maxHealth" } }, "MaxValueReached"]
+        [{ persistentStatLevel: { maxHealth: 2 } }, { ...upgrade, data: { key: "maxHealth" } }, "MaxValueReached"]
     ]) {
         const f = fixture(overrides);
         const before = f.records();
@@ -122,10 +122,10 @@ test("maxed or unaffordable upgrades leave both keys unchanged", async () => {
 });
 
 test("missing stat fields start at zero and unrelated data is preserved", async () => {
-    const f = fixture({ persistentStats: { baseDamage: 3 }, currencies: { essence: 100, aether: 7, futureCurrency: 5 } });
+    const f = fixture({ persistentStatLevel: { baseDamage: 3 }, currencies: { essence: 100, aether: 7, futureCurrency: 5 } });
     await f.submit();
-    assert.equal(f.records().persistentStats.maxHealth, 1);
-    assert.equal(f.records().persistentStats.baseDamage, 3);
+    assert.equal(f.records().persistentStatLevel.maxHealth, 1);
+    assert.equal(f.records().persistentStatLevel.baseDamage, 3);
     assert.equal(f.records().currencies.futureCurrency, 5);
 });
 
@@ -134,33 +134,33 @@ test("removed operations, missing records, invalid data and rules never write", 
     await assert.rejects(f.submit(upgrade, {}), /Sign in/);
     for (const type of ["GetState", "UpgradeSkill", "UpgradeValue"])
         await assert.rejects(f.submit({ ...upgrade, type }), /Unknown/);
-    for (const key of ["currencies", "persistentStats"])
+    for (const key of ["currencies", "persistentStatLevel"])
         await assert.rejects(fixture({ [key]: null }).submit(), /Provision/);
     await assert.rejects(fixture({ currencies: { essence: -1, aether: 0 } }).submit(), /invalid/);
-    await assert.rejects(fixture({ persistentStats: { maxHealth: -1 } }).submit(), /invalid/);
+    await assert.rejects(fixture({ persistentStatLevel: { maxHealth: -1 } }).submit(), /invalid/);
     await assert.rejects(fixture({}, [-1]).submit(), /Configure/);
     await assert.rejects(f.submit({ ...upgrade, data: { key: "unknown" } }), /Configure/);
     assert.equal(f.writes(), 0);
 });
 
 test("responses include the server-selected levels without a client level", async () => {
-    const f = fixture({ persistentStats: { maxHealth: 0, baseDamage: 3 } });
+    const f = fixture({ persistentStatLevel: { maxHealth: 0, baseDamage: 3 } });
     const accepted = await f.submit();
-    assert.deepEqual(JSON.parse(accepted.Data.LevelsJson), { maxHealth: 1, baseDamage: 3 });
+    assert.deepEqual(clone(accepted.Data.Levels), { maxHealth: 1, baseDamage: 3 });
     const next = await f.submit();
     assert.equal(next.Code, "Accepted");
-    assert.deepEqual(JSON.parse(next.Data.LevelsJson), { maxHealth: 2, baseDamage: 3 });
+    assert.deepEqual(clone(next.Data.Levels), { maxHealth: 2, baseDamage: 3 });
     assert.equal(f.writes(), 2);
 });
 
-test("cloud gains determine all bonuses, including percentage stats", async () => {
-    const f = fixture({ persistentStats: { maxHealth: 0, baseDamage: 2, maxHealthPercentage: 3 } }, [10, 25],
-        { ...gains, maxHealth: 2.5, baseDamage: 4, maxHealthPercentage: 0.1 });
+test("transactions return the confirmed levels and shared profile without derived bonuses", async () => {
+    const profile = { ...gains, maxHealth: 2.5, baseDamage: 4, maxHealthPercentage: 0.1 };
+    const f = fixture({ persistentStatLevel: { maxHealth: 0, baseDamage: 2, maxHealthPercentage: 3 } }, [10, 25], profile);
     const result = await f.submit();
-    const bonuses = JSON.parse(result.Data.BonusesJson);
-    assert.equal(bonuses.maxHealth, 2.5);
-    assert.equal(bonuses.baseDamage, 8);
-    assert.ok(Math.abs(bonuses.maxHealthPerc - 0.3) < 1e-9);
+    assert.deepEqual(clone(result.Data.Levels), { maxHealth: 1, baseDamage: 2, maxHealthPercentage: 3 });
+    assert.deepEqual(clone(result.Data.Profile), profile);
+    assert.equal("BonusesJson" in result.Data, false);
+    assert.equal("LevelsJson" in result.Data, false);
     assert.equal("persistentStatBonuses" in f.records(), false);
 });
 
@@ -176,6 +176,36 @@ test("legacy saved bonuses are ignored and never rewritten by upgrades", async (
     const legacy = { maxHealth: 999 };
     const f = fixture({ persistentStatBonuses: legacy });
     const result = await f.submit();
-    assert.equal(JSON.parse(result.Data.BonusesJson).maxHealth, 1);
+    assert.deepEqual(clone(result.Data.Profile), gains);
     assert.deepEqual(f.records().persistentStatBonuses, legacy);
+});
+
+test("invalid profile values reject before charging or upgrading", async () => {
+    for (const value of ["5", Infinity, 3.5e38]) {
+        const f = fixture({}, [10, 25], { ...gains, maxHealth: value });
+        const before = f.records();
+        await assert.rejects(f.submit(), /persistentStatProfile/);
+        assert.deepEqual(f.records(), before);
+        assert.equal(f.writes(), 0);
+    }
+});
+
+test("an upgrade that would overflow the client modifier never spends currency", async () => {
+    for (const gain of [3.4e38, -3.4e38]) {
+        const f = fixture({ persistentStatLevel: { maxHealth: 1 } }, [10, 25], { ...gains, maxHealth: gain });
+        const before = f.records();
+        await assert.rejects(f.submit(), /client float range/);
+        assert.deepEqual(f.records(), before);
+        assert.equal(f.writes(), 0);
+    }
+    const zeroGain = fixture({ persistentStatLevel: { maxHealth: 1 } }, [10, 25], { ...gains, maxHealth: 0 });
+    assert.equal((await zeroGain.submit()).Validated, true);
+});
+
+test("already unrepresentable saved levels are rejected before business validation", async () => {
+    const f = fixture({ persistentStatLevel: { maxHealth: 2 } }, [10, 25], { ...gains, maxHealth: 3.4e38 });
+    const before = f.records();
+    await assert.rejects(f.submit(), /client float range/);
+    assert.deepEqual(f.records(), before);
+    assert.equal(f.writes(), 0);
 });

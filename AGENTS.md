@@ -80,3 +80,93 @@ Follow the existing organization for new code. These folders are a guide for res
 ## Project character art
 
 For new character concepts and image-to-3D references in this project, follow `docs/character-style.md` and use `GeneratedAssets/TechwearCharacter/Techwear_balanced_dark.png` as the approved visual reference. Apply this default unless the user requests a different direction. Preserve existing reference variants.
+
+## Implementation style and reference
+
+Rules for any AI agent or contributor changing this codebase. The reference implementation is `Assets/Scripts/Presentation/Animation/PlayerAnimationController.cs`. Every new implementation must look like it was written by the same person as the existing code.
+
+### Core rule
+
+Before writing anything, read the file you are changing and the nearest similar file. Copy their structure, naming, and patterns. If the existing code does something one way, do it that way. Do not introduce a second style for the same thing.
+
+If you think the existing style is wrong, say so in your reply. Do not mix a "better" style into the file.
+
+### Scope discipline
+
+- Make only the change that was requested. No drive-by refactors, renames, or reformatting of unrelated code.
+- Do not change behavior while restyling. A style pass and a behavior fix are separate changes.
+- If you spot a probable bug (for example a clamp missing its input term), report it and ask. Do not silently fix it.
+- Do not delete existing comments, fields, or legacy serialized data unless asked.
+
+### File layout
+
+Members appear in this order. Add new members to the matching group.
+
+1. Constants and static readonly animator hashes
+2. Public and `[SerializeField]` fields
+3. Legacy serialized fields (kept for migration)
+4. Private runtime state, grouped by feature (hanging, attack, tilt)
+5. Serialization callbacks and migration
+6. Unity lifecycle: `Awake`, `Start`, `Update`, `OnEnable`, `OnDisable`
+7. Public API
+8. Event wiring: `SetOnEnterState`, `SetOnFixedUpdateState`, `SetOnExitState`
+9. Update helpers
+10. Event handlers
+11. Reset and cleanup helpers
+
+### Formatting
+
+- Allman braces. Four-space indentation.
+- Always write the access modifier, including on Unity messages: `private void Awake()`, never `void Awake()`.
+- One variable per declaration. No `private int a, b, c;` and no two statements on one line.
+- Single-statement guards may stay on one line: `if (!animator) return;`
+- Use expression-bodied members only for one-line forwarding methods, as the existing code does.
+- One blank line between members. No blank lines directly before a closing brace.
+- Long calls wrap with one argument per line and the closing parenthesis on its own line, matching `UpdateBodyPosition` and `UpdateBodyTilt`.
+- Comments are short and explain why, not what. No commented-out code in new work.
+
+### Naming
+
+- Fields and locals: camelCase. Methods and constants: PascalCase.
+- Animator hashes are `private static readonly int`, PascalCase, named after the parameter, one per line, initialized at the declaration:
+
+```csharp
+private static readonly int HorizontalSpeed = Animator.StringToHash("HorizontalSpeed");
+```
+
+- Never assign hashes in `Awake`, and never declare them as a comma-separated static int list.
+- Handlers are named after what they react to: `GroundedValueChanged`, `ActionValueChanged`, `PlayAttackAnimation`.
+- Update helpers start with `Update`: `UpdateBodyPosition`, `UpdateBodyTilt`, `UpdateHangingBody`.
+
+### Tunable values
+
+- Tunables belong in `PlayerAnimationData` (or the equivalent data class for that feature), read as `animationData.someValue`.
+- Do not add new `[SerializeField]` tunables to the MonoBehaviour itself.
+- Do not hardcode new magic numbers inside methods. Add a field to the data class, or a named const for values that are truly fixed.
+- When renaming a serialized field, keep the old name with `[FormerlySerializedAs]`. When moving a field into the data class, follow the `MigrateAnimationData` pattern and keep the legacy field.
+
+### Structure and logic
+
+- Keep methods small and single-purpose. New behavior goes into a new focused private method, not into the middle of an existing long one. `UpdateHangingBody` is already the largest method and must not grow. Extract instead.
+- Wire state callbacks in the `SetOn...State` methods, called from `Start`. Use a method group when a handler is a single method, and a lambda when it is a few statements.
+- Event subscriptions follow a strict pair: subscribe in `OnEnable`, unsubscribe in `OnDisable`, in the same order and for the same events.
+- Anything that holds cached state (pendulum, spring, pending velocities) must be reset in `OnDisable`.
+- Guard animator access the way the existing code does (`if (!animator) return;`). Do not assume it exists in public methods.
+- Fixed-update logic uses `Time.fixedDeltaTime`. Per-frame animator parameters go in `Update`.
+- Reuse existing helpers (`UpdateBodyPosition`, `UpdateBodyRotation`) instead of duplicating their math.
+
+### Avoiding spaghetti
+
+- No new flags that change the meaning of existing methods. Add a new method instead.
+- No logic duplicated across action handlers. If two handlers need the same steps, share a helper.
+- No new state field without a clear owner group in the field list and a reset path.
+- Do not make one method both compute and apply. Compute into locals, then apply once, as `UpdateHangingBody` does with `SetPositionAndRotation`.
+
+### Before you finish
+
+- [ ] The new code is indistinguishable in style from the code around it.
+- [ ] No second pattern was introduced for something the file already does.
+- [ ] No unrelated lines were changed.
+- [ ] Tunables live in the data class, with no new magic numbers.
+- [ ] Subscriptions, resets, and migrations are paired and complete.
+- [ ] Suspected bugs are reported, not silently fixed.
