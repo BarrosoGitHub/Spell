@@ -14,9 +14,11 @@ public sealed class PlayerPersistentStatManager : MonoBehaviour
         get => persistentStat;
         private set
         {
+            if (playerController != null && playerController.entity != null && persistentStat != null)
+                playerController.entity.RemoveStatModifier(persistentStat);
             persistentStat = value;
-            OnPersistentStatChanged?.Invoke(persistentStat);
             EntityManager.Instance.ApplyPersistentStats(playerController, persistentStat);
+            OnPersistentStatChanged?.Invoke(persistentStat);
         }
     }
     private PlayerController playerController;
@@ -29,6 +31,8 @@ public sealed class PlayerPersistentStatManager : MonoBehaviour
 
     public async Task InitializeAsync(PlayerController controller)
     {
+        if (playerController != controller && playerController != null && playerController.entity != null && persistentStat != null)
+            playerController.entity.RemoveStatModifier(persistentStat);
         playerController = controller;
         await LoadPersistentStatsAsync();
     }

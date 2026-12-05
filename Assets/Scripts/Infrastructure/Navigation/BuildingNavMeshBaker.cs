@@ -9,7 +9,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
 
-/// <summary>Bakes walkable building tops and links their edges to lower walkable surfaces.</summary>
+/// <summary>Bakes walkable building tops.</summary>
 [ExecuteAlways, DisallowMultipleComponent]
 [AddComponentMenu("Navigation/Building NavMesh Baker")]
 public sealed class BuildingNavMeshBaker : MonoBehaviour
@@ -26,12 +26,7 @@ public sealed class BuildingNavMeshBaker : MonoBehaviour
     [Tooltip("Optional runtime bake. Normally use the Inspector Bake button and save the scene.")]
     public bool bakeOnStart;
 
-    [Header("Automatic Links")]
-    [Min(1f)] public float linkSpacing = 4f;
-    [Min(1f)] public float maximumLinkDrop = 50f;
-
     [SerializeField, HideInInspector] private NavMeshData[] bakedData = Array.Empty<NavMeshData>();
-    [SerializeField, HideInInspector] private Transform generatedLinksRoot;
     [SerializeField, HideInInspector] private int bakedAgentTypeID = int.MinValue;
     private NavMeshData[] ownedData;
     private bool destroyed;
@@ -42,7 +37,6 @@ public sealed class BuildingNavMeshBaker : MonoBehaviour
     private static readonly string[] FaceNames = { "Roof" };
 
     public int BakedSurfaceCount => bakedData.Length > 0 && bakedData[0] != null ? 1 : 0;
-    public int GeneratedLinkCount => generatedLinksRoot != null ? generatedLinksRoot.childCount : 0;
     public bool IsBaking { get; private set; }
 
     private void OnEnable() { if (!IsBaking) AddData(); }
@@ -187,7 +181,6 @@ public sealed class BuildingNavMeshBaker : MonoBehaviour
             if (isActiveAndEnabled)
             {
                 AddData();
-                GenerateLinks(CalculateBounds(buildingSources, Vector3.zero, Quaternion.identity), settings);
             }
 #if UNITY_EDITOR
             if (!Application.isPlaying)
@@ -225,7 +218,6 @@ public sealed class BuildingNavMeshBaker : MonoBehaviour
             Undo.RecordObject(this, "Clear Building NavMesh");
 #endif
         RemoveData();
-        ClearGeneratedLinks();
         ReleaseTransientData();
         bakedData = Array.Empty<NavMeshData>();
         if (ownedData != null)
@@ -279,132 +271,13 @@ public sealed class BuildingNavMeshBaker : MonoBehaviour
             instance.owner = this;
             instances.Add(instance);
         }
-        if (generatedLinksRoot != null) generatedLinksRoot.gameObject.SetActive(true);
     }
 
     private void RemoveData()
     {
-        if (generatedLinksRoot != null) generatedLinksRoot.gameObject.SetActive(false);
         foreach (var instance in instances)
             if (instance.valid) instance.Remove();
         instances.Clear();
-    }
-
-    private void GenerateLinks(Bounds buildingBounds, NavMeshBuildSettings settings)
-    {
-        ClearGeneratedLinks();
-        Physics.SyncTransforms();
-        var mesh = NavMesh.CalculateTriangulation();
-        var edges = new Dictionary<(Vector3Int, Vector3Int), (Vector3 a, Vector3 b, Vector3 inside, int count)>();
-        var filter = new NavMeshQueryFilter { agentTypeID = agentTypeID, areaMask = NavMesh.AllAreas };
-        float snapDistance = Mathf.Max(0.2f, settings.agentRadius);
-        buildingBounds.Expand(snapDistance * 2f);
-
-        // Keep triangles supported by this building, excluding neighbouring roofs and the ground.
-        for (int i = 0; i < mesh.indices.Length; i += 3)
-        {
-            Vector3 a = mesh.vertices[mesh.indices[i]];
-            Vector3 b = mesh.vertices[mesh.indices[i + 1]];
-            Vector3 c = mesh.vertices[mesh.indices[i + 2]];
-            Vector3 center = (a + b + c) / 3f;
-            if (!buildingBounds.Contains(center) ||
-                !Physics.Raycast(center + Vector3.up * snapDistance, Vector3.down, out var roof,
-                    snapDistance * 2f, geometryLayers, QueryTriggerInteraction.Ignore) ||
-                roof.collider.GetComponentInParent<BuildingNavMeshBaker>() != this || roof.normal.y < 0.5f)
-                continue;
-            AddEdge(a, b, c);
-            AddEdge(b, c, a);
-            AddEdge(c, a, b);
-        }
-
-        var roofEndpoints = new List<Vector3>();
-        float spacing = Mathf.Max(1f, linkSpacing);
-        foreach (var edge in edges.Values)
-        {
-            if (edge.count != 1) continue; // Shared triangle edges are inside the roof.
-            Vector3 outward = Vector3.Cross(Vector3.up, edge.b - edge.a).normalized;
-            if (Vector3.Dot(outward, edge.inside - edge.a) > 0f) outward = -outward;
-            int samples = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(edge.a, edge.b) / spacing));
-            for (int i = 0; i < samples; i++)
-            {
-                Vector3 edgePoint = Vector3.Lerp(edge.a, edge.b, (i + 0.5f) / samples);
-                if (!NavMesh.SamplePosition(edgePoint - outward * 0.02f, out var upper, snapDistance, filter) ||
-                    Mathf.Abs(upper.position.y - edgePoint.y) > snapDistance) continue;
-                if (roofEndpoints.Exists(point => (point - upper.position).sqrMagnitude < spacing * spacing * 0.25f))
-                    continue;
-
-                // Step past the wall and the ground NavMesh's clearance from it, then look down.
-                Vector3 probe = edgePoint + outward * (settings.agentRadius * 3f + 0.5f) + Vector3.up * snapDistance;
-                if (!Physics.Raycast(probe, Vector3.down, out var ground, maximumLinkDrop + snapDistance,
-                        geometryLayers | blockingLayers, QueryTriggerInteraction.Ignore) || ground.normal.y < 0.5f ||
-                    !NavMesh.SamplePosition(ground.point, out var lower, snapDistance, filter) ||
-                    Mathf.Abs(lower.position.y - ground.point.y) > snapDistance) continue;
-
-                float drop = upper.position.y - lower.position.y;
-                if (drop <= Mathf.Max(0.5f, settings.agentClimb) || drop > maximumLinkDrop) continue;
-
-                // Bring the lower endpoint up to the walkable boundary beside the wall.
-                Vector3 lowerEndpoint = lower.position;
-                Vector3 towardWall = new Vector3(upper.position.x, lower.position.y, upper.position.z);
-                if (NavMesh.Raycast(lower.position, towardWall, out var groundEdge, filter))
-                    lowerEndpoint = Vector3.MoveTowards(groundEdge.position, lower.position, 0.02f);
-
-                CreateGeneratedLink(lowerEndpoint, upper.position);
-                roofEndpoints.Add(upper.position);
-            }
-        }
-        Debug.Log($"{name}: generated {GeneratedLinkCount} ground/roof links. Ground must be baked and surfaces need colliders.", this);
-
-        void AddEdge(Vector3 a, Vector3 b, Vector3 inside)
-        {
-            // Weld duplicated vertices at tile boundaries before counting shared edges.
-            Vector3Int ka = Vector3Int.RoundToInt(a * 1000f);
-            Vector3Int kb = Vector3Int.RoundToInt(b * 1000f);
-            var key = (ka, kb);
-            if (edges.TryGetValue(key, out var existing))
-                edges[key] = (existing.a, existing.b, existing.inside, existing.count + 1);
-            else if (edges.TryGetValue((kb, ka), out existing))
-                edges[(kb, ka)] = (existing.a, existing.b, existing.inside, existing.count + 1);
-            else edges.Add(key, (a, b, inside, 1));
-        }
-    }
-
-    private void CreateGeneratedLink(Vector3 ground, Vector3 roof)
-    {
-        if (generatedLinksRoot == null)
-            generatedLinksRoot = CreateLinkObject("Generated NavMesh Links", transform).transform;
-        var linkObject = CreateLinkObject("Ground to Roof", generatedLinksRoot);
-        linkObject.transform.position = ground;
-        linkObject.transform.rotation = Quaternion.identity;
-        var link = linkObject.AddComponent<NavMeshLink>();
-        link.agentTypeID = agentTypeID;
-        link.startPoint = Vector3.zero;
-        link.endPoint = roof - ground; // NavMeshLink ignores transform scale.
-        link.bidirectional = true;
-    }
-
-    private static GameObject CreateLinkObject(string objectName, Transform parent)
-    {
-        var result = new GameObject(objectName);
-        result.transform.SetParent(parent, false);
-#if UNITY_EDITOR
-        if (!Application.isPlaying) Undo.RegisterCreatedObjectUndo(result, "Generate NavMesh Links");
-#endif
-        return result;
-    }
-
-    private void ClearGeneratedLinks()
-    {
-        if (generatedLinksRoot == null) return;
-        var root = generatedLinksRoot.gameObject;
-        root.SetActive(false);
-#if UNITY_EDITOR
-        if (!Application.isPlaying) Undo.DestroyObjectImmediate(root);
-        else Destroy(root);
-#else
-        Destroy(root);
-#endif
-        generatedLinksRoot = null;
     }
 
     private static Bounds CalculateBounds(List<NavMeshBuildSource> sources, Vector3 position, Quaternion rotation)

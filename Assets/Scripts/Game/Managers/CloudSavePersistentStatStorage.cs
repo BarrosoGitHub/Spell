@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Unity.Services.CloudCode;
 using UnityEngine;
 
@@ -11,28 +11,19 @@ public sealed class CloudSavePersistentStatStorage : PlayerDataStorage<Persisten
     {
         GetAuthenticatedPlayerId();
 
-        // The server derives bonuses from player levels and the current global gains on each load.
-        var snapshot = await CloudCodeService.Instance.CallEndpointAsync<Dictionary<string, string>>(
+        // Load saved levels and the shared profile together, then derive the in-memory modifier.
+        var response = await CloudCodeService.Instance.CallEndpointAsync<JToken>(
             "GetPersistentStats", new Dictionary<string, object>());
-        if (snapshot == null || !snapshot.TryGetValue("LevelsJson", out string levelsJson) ||
-            !snapshot.TryGetValue("BonusesJson", out string bonusesJson))
-            throw new InvalidOperationException("The cloud response is missing persistent stat data.");
-
-        // JsonUtility preserves the level model's private serialized fields.
-        PersistentStat stat = JsonUtility.FromJson<PersistentStat>(levelsJson);
-        Stats bonuses = JsonConvert.DeserializeObject<Stats>(bonusesJson);
-        if (stat == null || bonuses == null)
-            throw new InvalidOperationException("The cloud response contains invalid persistent stat data.");
-        stat.Name = "Persistent Stats";
-        stat.Stats = bonuses;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        snapshot.TryGetValue("RulesCustomId", out string customId);
-        snapshot.TryGetValue("ProfileJson", out string profileJson);
-        snapshot.TryGetValue("UpgradePricesJson", out string pricesJson);
-        Debug.Log($"[Cloud Stats] GetPersistentStats loaded. Custom ID: {customId ?? "not returned; republish GetPersistentStats"} (Private)\n" +
-            $"persistentStatProfile: {profileJson ?? "not returned; republish GetPersistentStats and check the profile key"}\n" +
-            $"persistentStatUpgradePrices: {pricesJson ?? "not returned; check the prices key and republish GetPersistentStats"}\n" +
-            $"Player levels: {levelsJson}\nComputed bonuses: {bonusesJson}", this);
+        Debug.Log("[Cloud Stats] GetPersistentStats raw response:\n" +
+            (response?.ToString(Formatting.Indented) ?? "null"), this);
+#endif
+        var snapshot = response as JObject;
+        PersistentStat stat = PersistentStatSnapshot.Read(snapshot?["Levels"], snapshot?["Profile"]);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        string customId = snapshot["RulesCustomId"]?.ToString();
+        Debug.Log($"[Cloud Stats] Loaded protected player key persistentStatLevel and shared profile {customId ?? "the cloud"}/persistentStatProfile (Private Game Data).\n" +
+            "Computed bonuses (in memory): " + JsonConvert.SerializeObject(stat.Stats), this);
 #endif
         return stat;
     }

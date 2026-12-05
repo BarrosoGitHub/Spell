@@ -40,17 +40,14 @@ public class PlayerController : Controller
         }
     }
 
-    public State movingState, hangingState;
+    public State movingState;
 
     public LayerMask groundMask;
     [SerializeField] private MovementData movementData = MovementData.Default;
     // Retain the serialized gravity settings used by existing players.
     [SerializeField] private JumpData jumpData = JumpData.Default;
     [SerializeField] private HoverData hoverData = HoverData.Default;
-    [SerializeField] private ClimbingData climbingData = ClimbingData.Default;
-    public RaycastHit checkHit, groundHit;
-
-    public GameObject closestHold;
+    public RaycastHit groundHit;
 
 
     protected override void Awake()
@@ -72,7 +69,6 @@ public class PlayerController : Controller
     private void SetStates()
     {
         movingState = new State();
-        hangingState = new State();
 
         State = movingState;
     }
@@ -81,25 +77,7 @@ public class PlayerController : Controller
     {
         movingState.OnEnterState += () =>
         {
-            // StateVariation = false;
             col.enabled = true;
-        };
-
-        hangingState.OnEnterState += () =>
-        {
-            col.enabled = false;
-        };
-
-        ActionInstances[0].preparing.OnEnterState += () =>
-        {
-            Vector3 surfaceNormal = CalculationHelper.GetSurfaceForwardFromHold(closestHold.transform);
-            CheckFreeHang(closestHold.transform.position + Vector3.down, -surfaceNormal);
-        };
-
-        ActionInstances[3].preparing.OnEnterState += () =>
-        {
-            Vector3 surfaceNormal = CalculationHelper.GetSurfaceForwardFromHold(closestHold.transform);
-            CheckFreeHang(closestHold.transform.position + Vector3.down, -surfaceNormal);
         };
     }
 
@@ -113,22 +91,15 @@ public class PlayerController : Controller
         movingState.OnUpdate += () =>
         {
             MovementDirection();
-            ManageParkour();
             ManageWeapon();
             ManageDodge();
-        };
-
-        hangingState.OnUpdate += () =>
-        {
-            ManageHang();
-            ManageWeapon();
         };
     }
 
     public override void SetOnFixedUpdateState()
     {
-        ActionInstances[4].preparing.OnFixedUpdate += ManageHover;
-        ActionInstances[4].executing.OnFixedUpdate += ManageHover;
+        ActionInstances[0].preparing.OnFixedUpdate += ManageHover;
+        ActionInstances[0].executing.OnFixedUpdate += ManageHover;
 
         movingState.OnFixedUpdate += () =>
         {
@@ -140,10 +111,6 @@ public class PlayerController : Controller
     {
         ActionInstances = new List<ActionInstance>
         {
-            new Grab(this, playerActionsSO.Grab),
-            new ClimbUp(this, playerActionsSO.ClimbUp),
-            new ClimbEject(this, playerActionsSO.ClimbEject),
-            new ClimbJump(this, playerActionsSO.ClimbJump),
             new Dodge(this, playerActionsSO.Dodge)
             // Add more actions here as needed
         };
@@ -155,7 +122,7 @@ public class PlayerController : Controller
             CurrentActionInstance != null || entity.CurrentHealth <= 0f || Time.timeScale <= 0f)
             return false;
 
-        PerformAction(ActionInstances[4]);
+        PerformAction(ActionInstances[0]);
         return true;
     }
 
@@ -288,61 +255,6 @@ public class PlayerController : Controller
         TryDodge();
     }
 
-    private void ManageParkour()
-    {
-        if (!inputControls.Player.ParkourPressed.IsPressed()) return;
-
-        if (CanGrabLedge())
-        {
-            PerformAction(ActionInstances[0]);
-            return;
-        }
-    }
-
-    private void ManageHang()
-    {
-        Vector3 surfaceNormal = CalculationHelper.GetSurfaceForwardFromHold(closestHold.transform);
-        Vector3 surfaceDown = CalculationHelper.GetSurfaceUpFromHold(closestHold.transform);
-
-        // CheckFreeHang(closestHold.transform.position + Vector3.down, -surfaceNormal);
-
-
-        // if (StateVariation)
-        // {
-        //     print("here");
-        //     transform.position = closestHold.transform.position + Vector3.ProjectOnPlane(surfaceDown.normalized, transform.right).normalized * 1.12f;
-        // }
-        // else
-        // {
-        //     transform.position = closestHold.transform.position + Vector3.ProjectOnPlane(surfaceDown.normalized, transform.right).normalized * 0.77f + surfaceNormal * 0.3f;
-        // }
-
-        // transform.rotation = Quaternion.LookRotation(-surfaceNormal);
-
-        if (GetRelativeDirection() == Vector3.zero)
-        {
-            return;
-        }
-
-        if (IsClimbUpPossible())
-        {
-            PerformAction(ActionInstances[1]);
-            return;
-        }
-
-        if (inputControls.Player.JumpPressed.IsPressed())
-        {
-            
-            PerformAction(ActionInstances[2]);
-            return;
-        }
-
-        if (IsClimbJumpPossible())
-        {
-            PerformAction(ActionInstances[3]);
-        }
-    }
-
     private void ManageWeapon()
     {
         if (weaponHandler == null || weaponHandler.EquippedWeapon == null)
@@ -358,87 +270,9 @@ public class PlayerController : Controller
         }
     }
 
-    private bool IsClimbUpPossible()
-    {
-        float climbUpAngle = Vector3.Angle(GetRelativeDirection(), closestHold.transform.forward);
-        if (climbUpAngle < 45 || climbUpAngle > 70) return false;
-
-        Ray topRay = new(transform.position + Vector3.up * 1.25f, transform.forward);
-
-        if (!Physics.SphereCast(topRay, 0.05f, 0.5f, groundMask.value))
-        {
-            Ray checkRay = new(closestHold.transform.position + Vector3.up * 0.5f + transform.forward * 0.1f, Vector3.down);
-            if (Physics.Raycast(checkRay, out checkHit, 1, groundMask)) return true;
-        }
-        return false;
-    }
-
-    private bool IsClimbJumpPossible()
-    {
-        GameObject newClosestHold = CalculationHelper.GetClosestHoldForClimbing(transform.position + Vector3.up * 0.75f + GetRelativeClimbDirection() * climbingData.jumpDistance, 0.75f, closestHold);
-
-        if (newClosestHold == null)
-        {
-            return false;
-        }
-        closestHold = newClosestHold;
-        return true;
-    }
-
-    private bool CanGrabLedge()
-    {
-        if (isGrounded) return false;
-
-        closestHold = CalculationHelper.GetClosestEdgeObject(transform.position + Vector3.up * 0.75f, transform.position + GetRelativeDirection(), transform, 0.6f, closestHold);
-        if (closestHold != null)
-        {
-            Vector3 surfaceNormal = CalculationHelper.GetSurfaceNormalFromHold(closestHold.transform);
-            Vector3 movePos = closestHold.transform.position + Vector3.down * 0.75f + surfaceNormal * 0.25f;
-            // player.stateVariant = CheckFreeHang(movePos, -surfaceNormal);
-            return true;
-        }
-        return false;
-    }
-
-    private void CheckFreeHang(Vector3 position, Vector3 direction)
-    {
-
-        // // Apply the rotation to the object, preserving the current X and Z rotations
-        //     if (StateVariation)
-        //     {
-        //         if (Physics.Raycast(position - direction * 0.02f, direction, 0.35f, groundMask))
-        //         {
-        //             StateVariation = false;
-        //             print("Changed");
-        //         }
-        //     }
-        //     else
-        //     {
-        //         if (!Physics.Raycast(position - direction * 0.2f, direction, 0.5f, groundMask))
-        //         {
-        //             StateVariation = true;
-        //         }
-
-        //     }
-    }
-
     public Vector3 GetRelativeDirection()
     {
         return Quaternion.Euler(0, cam.eulerAngles.y, 0) * horizontalDirection;
-    }
-
-    public Vector3 GetRelativeClimbDirection()
-    {
-        float angleBetweenDirectionAndFront = Vector3.Angle(transform.forward, GetRelativeDirection());
-
-        if (inputControls.Player.ParkourPressed.IsPressed() || angleBetweenDirectionAndFront < 90)
-        {
-            return (Quaternion.AngleAxis(-90, transform.right) * GetRelativeDirection()).normalized;
-        }
-        else
-        {
-            return GetRelativeDirection();
-        }
     }
 
     protected override void OnEnable()

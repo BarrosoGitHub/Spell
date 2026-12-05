@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Unity.Services.Authentication;
 using Unity.Services.CloudCode;
 using Unity.Services.Core;
@@ -26,13 +27,14 @@ public sealed class TransactionManager
         if (!validation.Validated)
             throw new InvalidOperationException("Level-up rejected: " + validation.Code);
 
-        PersistentStat updated = JsonUtility.FromJson<PersistentStat>((string)validation.Data["LevelsJson"]);
-        Stats bonuses = JsonConvert.DeserializeObject<Stats>((string)validation.Data["BonusesJson"]);
-        if (updated == null || bonuses == null)
-            throw new InvalidOperationException("The cloud response is missing persistent stat data.");
+        if (validation.Data == null || !validation.Data.TryGetValue("Levels", out object levels) || levels == null ||
+            !validation.Data.TryGetValue("Profile", out object profile) || profile == null)
+            throw new InvalidOperationException("ProcessTransaction must return Levels and Profile objects. Republish the updated endpoint.");
 
-        updated.Name = "Persistent Stats";
-        updated.Stats = bonuses;
+        PersistentStat updated = PersistentStatSnapshot.Read(JToken.FromObject(levels), JToken.FromObject(profile));
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Debug.Log("[Cloud Stats] Computed upgraded bonuses (in memory): " + JsonConvert.SerializeObject(updated.Stats));
+#endif
         return updated;
     }
 
