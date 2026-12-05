@@ -203,10 +203,9 @@ public class EnemyManager : MonoBehaviour
         {
             Vector3 targetPosition = enemyGroup.TargetController.transform.position;
 
-            // Keep attackers and link traversers in their current group.
+            // Keep attackers in their current group.
             List<EnemyController> retainedMembers = enemyGroup.EnemyList
                 .Where(e => e && (
-                    e.State == e.climbingState ||
                     e.ActionInstances.Any(a => e.State == a.preparing || e.State == a.executing)))
                 .Distinct()
                 .ToList();
