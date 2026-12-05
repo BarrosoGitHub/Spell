@@ -4,7 +4,7 @@ The player prefab uses `FootPlacementIK` on its Humanoid Animator and `Breakline
 
 `FootPlacementIK` runs in the base layer's Animator IK pass. It reads the animated foot positions, casts two downward rays against the player's ground mask, aligns each foot to the surface, and locks near-ground stance feet in the hit object's local coordinates. Locks therefore follow moving/rotating platforms. Swing height, upward foot movement, lost ground and excessive horizontal stretch release a lock. A short cooldown prevents immediately re-locking after a release. Ground correction fades in/out; the animated pelvis can lower slightly to reduce leg overextension. No physics or root transform is written.
 
-`BreaklineFootPlacement` enables the solver only while the player is enabled, grounded and in `movingState`. Missing input, disabling the adapter, jumping, hanging and actions release both feet. Existing climbing leg constraints and arm/aim rigs remain intact. Leave base-layer **IK Pass** enabled in the Animator Controller; don't enable a second foot solver on the character.
+`BreaklineFootPlacement` enables the solver only while the player is enabled, grounded and in `movingState`. Missing input, disabling the adapter, becoming airborne and actions release both feet. Arm/aim rigs remain intact. Leave base-layer **IK Pass** enabled in the Animator Controller; don't enable a second foot solver on the character.
 
 ## Tuning on the Animator object
 

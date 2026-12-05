@@ -1,5 +1,7 @@
 # Cleanup audit
 
+Historical note: climbing, hanging, holds, and ground-to-roof navigation links have since been removed; findings about them below describe the earlier implementation.
+
 ## DOTween: migrated and removed from Unity assets
 
 The enemy indicator now uses `GameObject.ToFloat` and `Interpolate.Cancel`. Action and climbing cancellation use the custom `Sequence.Cancel` and `CancelInterpolations`. The interpolator captures the initial float once, supports nonpositive durations, and cancels without invoking completion callbacks. Controller action tracking now allows cancellation to stop pending action callbacks.

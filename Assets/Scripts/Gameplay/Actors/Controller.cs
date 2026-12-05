@@ -7,7 +7,7 @@ public abstract class Controller : MonoBehaviour
 {
     [SerializeField] private List<Skill> skills = new();
     public IReadOnlyList<Skill> Skills => skills;
-    public event Action<Weapon, Vector3> OnShoot;
+    public event Action<Weapon, Vector3> OnAttack;
     public event Action<Controller, InteractionContext> OnHit;
     public event Action<Buff> OnBuffStarted;
     public event Action<Buff> OnBuffFinished;
@@ -124,7 +124,7 @@ public abstract class Controller : MonoBehaviour
     {
         if (weaponHandler != null && weaponHandler.TryExecuteAttack(this, aimPoint))
         {
-            OnShoot?.Invoke(weaponHandler.EquippedWeapon, aimPoint);
+            OnAttack?.Invoke(weaponHandler.EquippedWeapon, aimPoint);
         }
     }
 

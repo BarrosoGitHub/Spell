@@ -4,7 +4,7 @@
 
 The Animator and RigBuilder keep Unity's normal automatic evaluation. Ground-foot targets update in LateUpdate and are applied by the next rig evaluation. Legacy Animator foot IK weights are cleared to prevent a second solver from competing. Do not add a second IK solver to the same feet.
 
-A foot close to the ground is planted at a stored contact point. That contact follows the surface transform, including moving platforms. Animated lift, lost ground, excessive reach, or a large separation releases it. Swing feet blend back to the animation. Leaving the movement state releases ground ownership before climbing updates its targets and weights.
+A foot close to the ground is planted at a stored contact point. That contact follows the surface transform, including moving platforms. Animated lift, lost ground, excessive reach, or a large separation releases it. Swing feet blend back to the animation. Leaving grounded movement releases ground ownership.
 
 The **Run-to-idle catch** prevents the familiar final slide when a running clip blends into idle. When horizontal speed crosses below **Stop Speed** after exceeding **Minimum Run Speed**, reachable feet near the floor are captured over **Stop Catch Window** and blend to their locked targets using **Stop Blend In Time**. This is separate from ordinary stance detection, so it still works without animation contact curves.
 

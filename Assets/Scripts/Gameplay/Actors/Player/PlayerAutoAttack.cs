@@ -40,7 +40,7 @@ public sealed class PlayerAutoAttack : MonoBehaviour
             return;
         if (!playerController.isActiveAndEnabled || playerController.entity == null ||
             playerController.entity.CurrentHealth <= 0f ||
-            (playerController.State != playerController.movingState && playerController.State != playerController.hangingState))
+            playerController.State != playerController.movingState)
             return;
 
         Weapon weapon = combatHandler.EquippedWeapon;

@@ -1,10 +1,8 @@
 using UnityEngine.Animations.Rigging;
 using UnityEngine;
-using System;
 
 public class PlayerRiggingController : MonoBehaviour
 {
-    public PlayerActionsSO playerActionsSO;
     [Header("Targets")]
     public Transform AimTarget;
     public Transform LArmTarget;
@@ -13,6 +11,8 @@ public class PlayerRiggingController : MonoBehaviour
     public Transform RLegTarget;
 
     [Header("Rigs")]
+    [Tooltip("Enable arm IK for shooting. Leave disabled to play authored punch animations.")]
+    [SerializeField] private bool enableArmIK;
     [SerializeField] private Rig armsRig;
     [SerializeField] private Rig aimRig;
 
@@ -33,11 +33,13 @@ public class PlayerRiggingController : MonoBehaviour
     private Quaternion leftHandAlignment, rightHandAlignment;
     private float leftArmLength, rightArmLength;
     private Vector3 shootingAimPoint, smoothedShootingAimPoint;
+    private bool ArmIKEnabled => enableArmIK && isActiveAndEnabled;
 
     private void Awake()
     {
         CacheShootingArm(LArmBoneIK, out leftArmLength, out leftHandAlignment);
         CacheShootingArm(RArmBoneIK, out rightArmLength, out rightHandAlignment);
+        if (!enableArmIK) ResetArmIK();
     }
 
     private void CacheShootingArm(TwoBoneIKConstraint arm, out float length, out Quaternion alignment)
@@ -57,11 +59,14 @@ public class PlayerRiggingController : MonoBehaviour
 
     private void Update()
     {
-        if (shootingReleaseSequence == null || !shootingArm) return;
+        if (shootingReleaseSequence == null) return;
 
         float blend = 1f - Mathf.Exp(-shootingAimFollowSpeed * Time.deltaTime);
         smoothedShootingAimPoint = Vector3.Lerp(smoothedShootingAimPoint, shootingAimPoint, blend);
-        UpdateShootingTarget(shootingArm, smoothedShootingAimPoint);
+        if (ArmIKEnabled && shootingArm)
+            UpdateShootingTarget(shootingArm, smoothedShootingAimPoint);
+        else if (AimTarget)
+            AimTarget.position = smoothedShootingAimPoint;
     }
 
     private void UpdateShootingTarget(TwoBoneIKConstraint arm, Vector3 aimPoint)
@@ -91,17 +96,12 @@ public class PlayerRiggingController : MonoBehaviour
     [SerializeField] private TwoBoneIKConstraint RLegBoneIK;
 
     private PlayerAnimationController playerAnimationController;
-    Animator animator;
   
     public PlayerController playerController;
     
     void Start()
     {
-        animator = GetComponent<Animator>();
-
         SetOnEnterState();
-        SetOnUpdateState();
-        SetOnStateVariationUpdate();
     }
 
     private (TwoBoneIKConstraint arm, Transform target) ChooseShootingArm(Vector3 aimPoint, bool aimingBackward)
@@ -118,6 +118,18 @@ public class PlayerRiggingController : MonoBehaviour
     private void AimShootingArm(Weapon weapon, Vector3 aimPoint)
     {
         bool aimingBackward = Vector3.Dot(transform.forward, aimPoint - transform.position) < 0f;
+        if (!ArmIKEnabled)
+        {
+            // Head/chest aiming remains independent from the disabled arm constraints.
+            shootingAimPoint = aimPoint;
+            if (shootingReleaseSequence == null) smoothedShootingAimPoint = aimPoint;
+            if (AimTarget) AimTarget.position = smoothedShootingAimPoint;
+            playerAnimationController?.SetMovingBackward(aimingBackward);
+            if (shootingLookTween) shootingLookTween.Cancel();
+            shootingLookTween = SetRigWeight(aimRig, 1f, shootingBlendInTime);
+            ScheduleShootingRelease(null);
+            return;
+        }
         var (arm, target) = ChooseShootingArm(aimPoint, aimingBackward);
         if (!arm || !target || !arm.data.root) return;
         Vector3 direction = aimPoint - arm.data.root.position;
@@ -141,6 +153,11 @@ public class PlayerRiggingController : MonoBehaviour
         shootingArmTween = SetRigWeight(arm, 1f, shootingBlendInTime);
         shootingRigTween = SetRigWeight(armsRig, 1f, shootingBlendInTime);
         shootingLookTween = SetRigWeight(aimRig, 1f, shootingBlendInTime);
+        ScheduleShootingRelease(arm);
+    }
+
+    private void ScheduleShootingRelease(TwoBoneIKConstraint arm)
+    {
         shootingReleaseSequence?.Cancel();
         shootingReleaseSequence = new Sequence()
             .AppendInterval(shootingPoseHoldTime)
@@ -172,283 +189,67 @@ public class PlayerRiggingController : MonoBehaviour
             SetRigWeight(LLegBoneIK, 0, 0.1f);
             SetRigWeight(RLegBoneIK, 0, 0.1f);
 
-            LArmTarget.SetParent(null);
-            RArmTarget.SetParent(null);
-
-        };
-        playerController.hangingState.OnEnterState += () =>
-        {
-            LArmTarget.SetParent(playerController.closestHold.transform);
-            RArmTarget.SetParent(playerController.closestHold.transform);
-        };
-
-        //Grab
-        playerController.ActionInstances[0].preparing.OnEnterState += () =>
-        {
-            UpdateHandMask(true, 0.1f);
-            UpdateHandMask(false, 0.1f);
-
-            UpdateGrabIK(0f);
-            SetRigWeight(armsRig, 1f, 0f);
-
-            Delay(() => SetRigWeight(LArmBoneIK, 1, 0.1f), 0.1f);
-            Delay(() => SetRigWeight(RArmBoneIK, 1, 0.1f), 0.1f);
-            Delay(() => SetRigWeight(LLegBoneIK, 1, 0.1f), 0.025f);
-            Delay(() => SetRigWeight(RLegBoneIK, 1, 0.1f), 0.025f);
-
-            // if (!playerController.StateVariation)
-            // {
-            //     Delay(() => SetRigWeight(LLegBoneIK, 1, 0.17f), 0.1f);
-            //     Delay(() => SetRigWeight(RLegBoneIK, 1, 0.175f), 0.15f);
-            // }
-
-        };
-        //Climb up
-        playerController.ActionInstances[1].preparing.OnEnterState += () =>
-        {
-            float executingTime = playerController.ActionInstances[1].actionStats.executingTime;
-
-            Delay(() => SetRigWeight(LArmBoneIK, 0, 0.2f), executingTime * 0.4f);
-            Delay(() => SetRigWeight(RArmBoneIK, 0, 0.2f), executingTime * 0.4f);
-            Delay(() => SetRigWeight(LLegBoneIK, 0, 0.1f), executingTime * 0.2f);
-            Delay(() => SetRigWeight(RLegBoneIK, 0, 0.1f), executingTime * 0.025f);
-
-        };
-
-        playerController.ActionInstances[2].preparing.OnEnterState += () =>
-        {
-            // Delay(() => SetRigWeight(LArmBoneIK, 0, 0.1f), 0.3f);
-            // Delay(() => SetRigWeight(RArmBoneIK, 0, 0.1f), 0.3f);
-            // SetRigWeight(LLegBoneIK, 0, 0.1f);
-            // SetRigWeight(RLegBoneIK, 0, 0.1f);
-        };
-        //Climb Jump
-        playerController.ActionInstances[3].preparing.OnEnterState += () =>
-        {
-            float preparingTime = playerController.ActionInstances[3].actionStats.preparingTime;
-
-            Delay(() => UpdateHandMask(true, preparingTime * 0.125f), preparingTime * 0.475f);
-            Delay(() => UpdateHandMask(false, preparingTime * 0.125f), preparingTime * 0.475f);
-
-            Delay(() => SetRigWeight(LArmBoneIK, 0.75f, preparingTime * 0.1f), preparingTime * 0.45f);
-            Delay(() => SetRigWeight(RArmBoneIK, 0.75f, preparingTime * 0.1f), preparingTime * 0.45f);
-            Delay(() => SetRigWeight(LArmBoneIK, 1, preparingTime * 0.075f), preparingTime * 0.6f);
-            Delay(() => SetRigWeight(RArmBoneIK, 1, preparingTime * 0.075f), preparingTime * 0.6f);
-
-            // Delay(() => SetRigWeight(LLegBoneIK, 0.1f, preparingTime * 0.125f), preparingTime * 0.45f);
-            // Delay(() => SetRigWeight(RLegBoneIK, 0.1f, preparingTime * 0.125f), preparingTime * 0.45f);
-
-            // // if (!playerController.StateVariation)
-            // {
-            //     Delay(() => SetRigWeight(RLegBoneIK, 1, preparingTime * 0.175f), preparingTime * 0.6f);
-            //     Delay(() => SetRigWeight(LLegBoneIK, 1, preparingTime * 0.175f), preparingTime * 0.6f);
-            // }
-            // // else
-            // {
-            //     print("here");
-            //     Delay(() => SetRigWeight(LLegBoneIK, 0, preparingTime * 0.175f), preparingTime * 0.65f);
-            //     Delay(() => SetRigWeight(RLegBoneIK, 0, preparingTime * 0.175f), preparingTime * 0.65f);
-            // }
-
-            Delay(() => UpdateGrabIK(preparingTime * 0.15f), preparingTime * 0.5f);
-            SetRigWeight(aimRig, 0.85f, preparingTime * 0.2f);
-            Delay(() => SetRigWeight(aimRig, 0, preparingTime * 0.2f), preparingTime * 0.75f);
-            AimTarget.gameObject.InterpolatePosition(playerController.closestHold.transform.position + Vector3.up * 0.5f, preparingTime * 0.25f).SetEase(Ease.Linear);
-        };
-    }
-
-    private void SetOnUpdateState()
-    {
-        playerController.hangingState.OnFixedUpdate += () =>
-        {
-            // HangingFootIK();
-        };
-    }
-
-    private void SetOnStateVariationUpdate()
-    {
-        playerController.hangingState.OnStateVariationChanged += (value) =>
-        {
-            if (!value)
+            if (ArmIKEnabled)
             {
-                SetRigWeight(RLegBoneIK, 1, 0.175f);
-                SetRigWeight(LLegBoneIK, 1, 0.175f);
+                LArmTarget.SetParent(null);
+                RArmTarget.SetParent(null);
             }
-            else
-            {
-                SetRigWeight(LLegBoneIK, 0, 0.175f);
-                SetRigWeight(RLegBoneIK, 0, 0.175f);
-            }
+
         };
     }
 
-    private void UpdateHandMask(bool left, float blendTime)
-    {
-        int layer = left ? 1 : 2;
-        float weight = 0;
-
-        playerController.gameObject.ToFloat(() => weight, x => weight = x, 0.75f, blendTime)
-        .OnUpdate(() =>
-        {
-            animator.SetLayerWeight(layer, weight);
-        })
-        .OnComplete(() =>
-        {
-            playerController.gameObject.ToFloat(() => weight, x => weight = x, 0, blendTime)
-            .OnUpdate(() =>
-            {
-                animator.SetLayerWeight(layer, weight);
-            });
-        });
-    }
-
-
-    private void UpdateGrabIK(float blendTime)
-    {
-        Vector3 wallNormal = CalculationHelper.GetSurfaceNormalFromHold(playerController.closestHold.transform);
-        Vector3 referenceRight = Vector3.Cross(-wallNormal, playerController.closestHold.transform.forward);
-
-        Vector3 LArmPos = playerController.closestHold.transform.position - Vector3.up * 0.1f - referenceRight * 0.135f;
-        Vector3 RArmPos = playerController.closestHold.transform.position - Vector3.up * 0.1f + referenceRight * 0.135f;
-
-        LArmTarget.gameObject.InterpolatePosition(LArmPos, blendTime);
-        RArmTarget.gameObject.InterpolatePosition(RArmPos, blendTime);
-
-        LArmTarget.transform.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(0, 90, 0);
-        RArmTarget.transform.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(0, -90, 0);
-
-        Vector3 LLegPos = playerController.closestHold.transform.position + Vector3.down + wallNormal * 0.18f - referenceRight * 0.2f;
-        Vector3 RLegPos = playerController.closestHold.transform.position + Vector3.down + wallNormal * 0.18f + referenceRight * 0.2f;
-        
-        LLegTarget.gameObject.InterpolatePosition(LLegPos, blendTime).SetEase(Ease.Linear);
-        RLegTarget.gameObject.InterpolatePosition(RLegPos, blendTime).SetEase(Ease.Linear);
-
-        LLegTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(90, 0, 0);
-        RLegTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(90, 0, 0);
-
-        // Ray refRay = new(playerController.closestHold.transform.position + Vector3.up * 0.05f, playerController.closestHold.transform.forward);
-
-        // if (Physics.Raycast(refRay, out RaycastHit refHit, 1, groundMask))
-        // {
-        //     Vector3 referencePos = playerController.closestHold.transform.position + refHit.normal * 0.05f + playerController.closestHold.transform.forward * 0.01f;
-        //     Vector3 referenceRight = Vector3.Cross(refHit.normal, playerController.closestHold.transform.forward);
-
-        //     // Debug.DrawRay(playerController.closestHold.transform.position, playerController.closestHold.transform.forward * 0.2f, Color.yellow, 10);
-        //     // Debug.DrawRay(playerController.closestHold.transform.position, refHit.normal * 0.2f, Color.blue, 10);
-        //     // Debug.DrawRay(playerController.closestHold.transform.position, referenceRight * 0.15f, Color.red, 10);
-        //     // Debug.DrawRay(playerController.closestHold.transform.position, -referenceRight * 0.15f, Color.green, 10);
-
-        //     Ray LArmRay = new(referencePos - referenceRight * 0.05f, -refHit.normal);
-        //     Ray RArmRay = new(referencePos + referenceRight * 0.05f, -refHit.normal);
-
-        //     if (Physics.Raycast(LArmRay, out RaycastHit LArmHit, 1, groundMask))
-        //     {
-        //         LArmTarget.transform.position = LArmHit.point - refHit.normal * 0.1f - playerController.transform.forward * 0.01f - referenceRight * 0.1f;
-        //         LArmTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(0, 90, 0);
-        //     }
-        //     else
-        //     {
-
-        //     }
-
-        //     if (Physics.Raycast(RArmRay, out RaycastHit RArmHit, 1, groundMask))
-        //     {
-        //         RArmTarget.transform.position = RArmHit.point - refHit.normal * 0.1f - playerController.transform.forward * 0.01f + referenceRight * 0.1f;
-        //         RArmTarget.rotation = Quaternion.LookRotation(wallNormal) * Quaternion.Euler(0, 90, 0);
-        //     }
-        // }
-
-        // Vector3 LLegPos = Vector3.zero;
-        // Vector3 RLegPos = Vector3.zero;
-        // float footSeparation = 0.1f;
-
-        // Vector3 wallParallelVector = Vector3.Cross(wallNormal, Vector3.up);
-
-        // Ray LLegRay = new(playerController.closestHold.transform.position + Vector3.down + wallNormal * 0.1f - wallParallelVector * footSeparation, -wallNormal);
-        // Ray RLegRay = new(playerController.closestHold.transform.position + Vector3.down + wallNormal * 0.1f + wallParallelVector * footSeparation, -wallNormal);
-
-        // if (Physics.Raycast(LLegRay, out LLegHit, groundMask))
-        // {
-        //     LLegPos = new Vector3(LLegHit.point.x, RArmTarget.position.y - 1f, LLegHit.point.z) + wallNormal * 0.18f;
-        // }
-        // if (Physics.Raycast(RLegRay, out RaycastHit RLegHit, groundMask))
-        // {
-        //     RLegPos = new Vector3(RLegHit.point.x, LArmTarget.position.y - 1f, RLegHit.point.z) + wallNormal * 0.18f;
-        // }
-
-        // LLegTarget.position = LLegPos;
-        // RLegTarget.position = RLegPos;
-
-        // LLegTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(90, 0, 0);
-        // RLegTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(90, 0, 0);
-    }
-
-    // private void HangingFootIK()
-    // {
-    //     Vector3 wallNormal = CalculationHelper.GetSurfaceNormalFromHold(playerController.closestHold.transform);
-    //     Ray refRay = new(playerController.closestHold.transform.position + Vector3.up * 0.05f, playerController.closestHold.transform.forward);
-
-    //     float footSeparation = 0.1f;
-
-    //     Vector3 wallParallelVector = Vector3.Cross(wallNormal, Vector3.up);
-
-    //     Ray LLegRay = new(playerController.closestHold.transform.position + Vector3.down + wallNormal * 0.1f - wallParallelVector * footSeparation, -wallNormal);
-    //     Ray RLegRay = new(playerController.closestHold.transform.position + Vector3.down + wallNormal * 0.1f + wallParallelVector * footSeparation, -wallNormal);
-
-    //     if (Physics.Raycast(LLegRay, out LLegHit, 0.5f, groundMask))
-    //     {
-    //         LeftFootOnWall = true;
-    //     }
-    //     else
-    //     {
-    //         LeftFootOnWall = false;
-    //     }
-    //     if (Physics.Raycast(RLegRay, out RaycastHit RLegHit, groundMask))
-    //     {
-
-    //     }
-
-
-    //     // LLegTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(90, 0, 0);
-    //     // RLegTarget.rotation = Quaternion.LookRotation(-wallNormal) * Quaternion.Euler(90, 0, 0);
-    // }
 
     private Interpolate SetRigWeight(Rig rig, float weight, float time)
     {
         if (!rig) return null;
-        return playerController.gameObject.ToFloat(() => rig.weight, x => rig.weight = x, weight, time).SetEase(Ease.Linear);
+        bool isArmRig = rig == armsRig;
+        if (isArmRig && !ArmIKEnabled)
+        {
+            rig.weight = 0f;
+            return null;
+        }
+        return playerController.gameObject.ToFloat(() => rig.weight,
+            x => rig.weight = isArmRig && !ArmIKEnabled ? 0f : x, weight, time).SetEase(Ease.Linear);
     }
 
     private Interpolate SetRigWeight(TwoBoneIKConstraint constraint, float weight, float time)
     {
         if (!constraint) return null;
-        return playerController.gameObject.ToFloat(() => constraint.weight, x => constraint.weight = x, weight, time).SetEase(Ease.Linear);
+        bool isArm = constraint == LArmBoneIK || constraint == RArmBoneIK;
+        if (isArm && !ArmIKEnabled)
+        {
+            constraint.weight = 0f;
+            return null;
+        }
+        return playerController.gameObject.ToFloat(() => constraint.weight,
+            x => constraint.weight = isArm && !ArmIKEnabled ? 0f : x, weight, time).SetEase(Ease.Linear);
     }
 
-    public Sequence Delay(Action action, float amount)
+    private void ResetArmIK()
     {
-        Sequence sequence = new();
-        sequence.AppendInterval(amount).AppendCallback(() => action());
-        StartCoroutine(sequence.ExecuteActions());
-        return sequence;
+        if (LArmBoneIK) LArmBoneIK.weight = 0f;
+        if (RArmBoneIK) RArmBoneIK.weight = 0f;
+        if (armsRig) armsRig.weight = 0f;
     }
 
     private void OnEnable()
     {
         if (!playerController)
             playerController = GetComponent<PlayerController>();
+        if (!enableArmIK) ResetArmIK();
         playerAnimationController = GetComponent<PlayerAnimationController>();
         if (playerController)
         {
-            playerController.OnShoot += AimShootingArm;
+            playerController.OnAttack += AimShootingArm;
         }
     }
 
     private void OnDisable()
     {
+        StopAllCoroutines();
         if (playerController)
         {
-            playerController.OnShoot -= AimShootingArm;
+            playerController.OnAttack -= AimShootingArm;
         }
         bool wasShooting = shootingReleaseSequence != null || shootingArmTween || shootingRigTween
             || shootingLookTween || otherArmTween;
@@ -457,6 +258,8 @@ public class PlayerRiggingController : MonoBehaviour
         if (shootingLookTween) shootingLookTween.Cancel();
         if (otherArmTween) otherArmTween.Cancel();
         shootingArmTween = shootingRigTween = shootingLookTween = otherArmTween = null;
+        shootingArm = null;
+        ResetArmIK();
         if (wasShooting)
         {
             shootingReleaseSequence?.Cancel();

@@ -7,29 +7,26 @@ This is an overview of the current Unity prototype based on its scripts and proj
 ## Project
 
 - Unity 6000.6.2f1 with the Universal Render Pipeline.
-- Third-person action gameplay combining traversal, shooting, enemy encounters, and destructible geometry.
+- Third-person action gameplay combining movement, shooting, enemy encounters, and destructible geometry.
 - Gameplay scenes include `Test 1`, `SampleScene`, and the dedicated `Enemy Hit Reactions` scene.
 - Shared controller and action systems drive player and enemy behavior.
 
-## Player movement and traversal
+## Player movement
 
 - Player 1 uses its model’s original bone transforms and mesh bindings, with leg IK and head/chest constraints mapped through its validated Humanoid Avatar. Arm IK is temporarily disabled by default through PlayerRiggingController’s Enable Arm IK setting.
-- Player 1 uses the Hooded Shadowwalker skinned mesh and Humanoid avatar, with its embedded color, metallic and roughness textures configured for URP. The existing Void Sentinel animation takes supply idle, forward and backward locomotion, and the rising airborne state. The existing fall, dodge and climbing motions still drive their respective states through the same player controller.
+- Player 1 uses the Hooded Shadowwalker skinned mesh and Humanoid avatar, with its embedded color, metallic and roughness textures configured for URP. The existing Void Sentinel animation takes supply idle, forward and backward locomotion, and the rising airborne state. The existing fall and dodge motions still drive their respective states through the same player controller.
 
 - Camera-relative movement using the Unity Input System.
 - Rigidbody movement with spring-based ground support and configurable gravity.
 - `Dodge` uses the existing action lifecycle. Call `TryDodge()` to move in the input direction, falling back to facing when stationary. It sets horizontal velocity to 15 units/second, preserves collision and vertical movement, and stops horizontal movement on completion or cancellation. Duration comes from `PlayerActionsSO.Dodge`. The former jump input (Space or gamepad south button) triggers Dodge while moving. Cooldown and invulnerability are not provided.
 - DodgeIceEffect deposits ground-aligned cracked-ice VFX Graph patches every 0.3 units during dodge. A bounded pool of 48 stationary patches leaves a continuous frozen trail that fades after four scaled seconds. Disable clears the trail and destruction releases its objects. Visual validation in Unity remains pending.
-- Ledge detection, grabbing, and hanging.
-- Climbing onto ledges, jumping between holds, and ejecting away from a ledge.
-- Nearby hold selection and debug highlighting for usable holds.
 - Hold right mouse button for slow motion, with configurable time scale and restoration when focus is lost.
 
-Default input bindings include WASD movement, Space (or gamepad south button) for dodging, Shift for parkour, and mouse input for attacks and aiming. Action behavior depends on the player's current state.
+Default input bindings include WASD movement, Space (or gamepad south button) for dodging, and mouse input for attacks and aiming. Action behavior depends on the player's current state.
 
 ## Combat and weapons
 
-- PlayerAnimatorController has OnAttack (Trigger) and AttackIndex (Int). Successful grounded attacks cycle 0 → 1 → 2 → 0, mapped to Boxing-5, Hook and Boxing-4. The existing Controller.OnShoot event starts each punch after a successful primary cast; shooting retains immediate weapon emission. A separate Boxing Attacks override layer uses an upper-body Avatar Mask to play the punches above the legs while base locomotion continues below. It returns control to the base animation afterward. Airborne, hanging and traversal poses suppress/cancel punching; enable/disable resets the sequence and subscriptions. See [boxing animations](player-boxing.md).
+- PlayerAnimatorController has AttackIndex (Int). Punches play directly from Controller.OnShoot with Animator.Play; no attack triggers are used. EndAttackAnimation clip events return the upper body to locomotion. Successful grounded attacks cycle 0 → 1 → 2 → 0, mapped to Boxing-5, Hook and Boxing-4. The existing Controller.OnShoot event starts each punch after a successful primary cast; shooting retains immediate weapon emission. A separate Boxing Attacks override layer uses an upper-body Avatar Mask to play the punches above the legs while base locomotion continues below. It returns control to the base animation afterward. Airborne and action poses suppress/cancel punching; enable/disable resets the sequence and subscriptions. See [boxing animations](player-boxing.md).
 
 - Range is an additive stat in horizontal world units, initially 4 on PlayerStats. Profiles, per-level gains, buffs and equipment can provide it. Player auto-attack acquisition, IceWeapon casts, delayed multishots and hit confirmation enforce it. DebugManager’s Show Attack Range toggle draws a cyan ground circle using the current stat, and the stats panel displays it.
 
@@ -76,11 +73,11 @@ See [ragdoll details](ragdoll-manager.md).
 
 - Enemy_normal uses the Crimson Wraith skinned mesh and its extracted base-color, metallic, and roughness textures with a URP Lit material (roughness is inverted into smoothness and packed into the metallic map alpha). Its Humanoid avatar retargets the existing EnemyAnimatorController clips; the animation scheduler and hit ragdoll remain attached to the model.
 
-- Enemies idle, pursue targets, traverse navigation links, attack and die.
+- Enemies idle, pursue targets, attack and die.
 - Idle enemies follow their assigned player with a configurable `idleStoppingDistance` (default 3 units), instead of wandering. EnemyManager assigns the player at spawn and keeps the group's player as the idle follow target when an enemy leaves that group. Combat pursuit restores the NavMeshAgent's original stopping distance. Idle follow targets are separate from combat targets and cleared on despawn. On entering idle, enemies randomly scale their authored NavMesh avoidance radius by 1.3 to 3 and restore it when leaving idle.
-- NavMesh path following and direct traversal between link endpoints.
+- NavMesh path following across walkable surfaces.
 - Enemy groups specify a target, enemy type, recruitment engagement distance, separate attack trigger range (default 3 units), group limit, simultaneous attacker limit, and attack interval. Each attacker must be within its group's attack range before beginning an attack.
-- Group refresh selects nearby eligible enemies and retains attackers and link traversers until their actions finish.
+- Group refresh selects nearby eligible enemies and retains attackers until their actions finish.
 - Enemy spawning and despawning use the controller spawner and object pool.
 - Add `OptimizationManager` to a scene object and assign its spawner and distance origin. Its Animation Lod boolean creates or removes a child containing `DistanceManager` and `AnimationLodManager`. Disabling the owner removes that child and restores the models.
 - `AnimationLodManager` owns distance refresh and animation scheduling. Its Inspector settings default to 30 Hz within 15 units, 15 Hz within 40 units, and 5 Hz beyond. Entries reserve capacity for 1,000 enemies, stagger initial deadlines, and pass full accumulated scaled time to each animation sample. Spawn and despawn events maintain entries, including enemies already spawned when the system starts.
@@ -89,7 +86,7 @@ See [ragdoll details](ragdoll-manager.md).
 - Available enemies and active group members are tracked for bulk cleanup.
 - Bulk cleanup returns tracked enemies to the pool and stops registered group coroutines.
 - `EnemySetup` registers one pursuit group per enemy type. Enemies pursue their assigned target directly, and each enemy can belong to one group registered by its spawning manager.
-- Scene-owned `DebugManager` coordinates modular debug features with live Inspector booleans for pursuit labels, enemy level labels, player stats, hold highlights, traversal rays, balance-beam geometry, combat logging, and mission-state logging. Enemy labels are projected above the head and remain visible through walls. Pursuit labels, enemy levels, and player stats start enabled. Other debug features start disabled. Disabling the manager clears highlights and subscriptions. Enemy/camera discovery runs once per unscaled second, and the stats panel refreshes every 0.25 unscaled seconds.
+- Scene-owned `DebugManager` coordinates modular debug features with live Inspector booleans for pursuit labels, enemy level labels, player stats, combat logging, and mission-state logging. Enemy labels are projected above the head and remain visible through walls. Pursuit labels, enemy levels, and player stats start enabled. Other debug features start disabled. Disabling the manager clears overlays and subscriptions. Enemy/camera discovery runs once per unscaled second, and the stats panel refreshes every 0.25 unscaled seconds.
 
 The enemy type enum contains Normal, Tank, and Boss. These identifiers alone do not establish separate finished behaviors or encounters for each type. Group recruitment currently searches nearby matching enemies rather than filtering by the mission that spawned them.
 
@@ -128,7 +125,7 @@ See [mission documentation](missions.md) for additional context. The current cod
 ## Destruction and environment interaction
 
 - Grid-based mesh carving with chunk rebuilds and exposed cut surfaces.
-- Physical debris and automatic edge/hold generation have been removed. Authored holds and character traversal remain available.
+- Physical debris, climbing, ledge grabbing, hanging, holds, and ground-to-roof navigation links have been removed.
 
 ## Navigation and animation tooling
 
@@ -136,7 +133,7 @@ See [mission documentation](missions.md) for additional context. The current cod
 - Automatic links between lower navigation surfaces and elevated building surfaces.
 - Incremental baking, forced rebuilds, and configurable geometry filtering.
 - Player and enemy animation controllers. Animated enemies use `AnimatorFrequency.Tick` when managed by the optional animation LOD system, using full elapsed time and disabling root motion during manual evaluation. Tank and boss placeholder prefabs currently have no Animator.
-- Player rigging for traversal poses, plus foot placement components and physical hit-reaction tooling.
+- Player shooting rigging, foot placement components and physical hit-reaction tooling.
 
 See [building navigation](building-navmesh.md) and the [foot placement component documentation](../Assets/Scripts/Presentation/Animation/FootPlacement/README.md).
 

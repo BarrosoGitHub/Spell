@@ -1214,13 +1214,6 @@ MonoBehaviour:
     maxTiltAngle: 25
     tiltResponseSpeed: 5
     heightOffset: 0.1
-  animationDataMigrated: 1
-  positionFollowSpeed: 20
-  rotationFollowSpeed: 7
-  accelerationTiltStrength: 4
-  maxTiltAngle: 25
-  tiltResponseSpeed: 5
-  heightOffset: 0.1
 --- !u!114 &5847397931317456077
 MonoBehaviour:
   m_ObjectHideFlags: 0

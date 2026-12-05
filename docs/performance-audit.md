@@ -1,5 +1,7 @@
 # Performance audit
 
+Historical note: climbing, hanging, holds, and ground-to-roof navigation links have since been removed; findings about them below describe the earlier implementation.
+
 Reviewed 2026-11-05 against the working tree at that time, including existing staged changes.
 
 Historical audit: the debris and automatic edge/hold generation subsystems have since been removed. Findings about those subsystems no longer apply.

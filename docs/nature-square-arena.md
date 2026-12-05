@@ -6,7 +6,7 @@ A flat 64 × 64 metre arena using Polytope Studio's **Low Poly Environment – N
 
 The perimeter has 64 wooden fence sections and four continuous invisible BoxCollider limits. Limits extend well above the fence and below the ground, including overlapping corners. Border trees, shrubs and flowers frame an open combat area with four small rock/log clusters and a northern standing-stone landmark. The ground height is uniformly zero; paths are painted surfaces, not raised geometry.
 
-Environment props remain on Default so the existing Ground-layer climbing scanner does not attempt to read their statically batched visual meshes. Existing prefab colliders participate in navigation and movement collision; the terrain and boundary colliders use Ground. This is a flat combat arena, not a newly authored climbing/destruction course.
+Environment props remain on Default. Existing prefab colliders participate in navigation and movement collision; the terrain and boundary colliders use Ground. This is a flat combat arena.
 
 ## Color style
 

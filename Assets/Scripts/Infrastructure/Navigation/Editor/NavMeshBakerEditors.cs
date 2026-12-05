@@ -34,7 +34,6 @@ public sealed class BuildingNavMeshBakerEditor : Editor
                 foreach (BuildingNavMeshBaker baker in targets) baker.ClearBake();
             if (GUILayout.Button("Force Rebuild"))
                 foreach (BuildingNavMeshBaker baker in targets) baker.ForceRebuild();
-
         }
         if (busy) { EditorGUILayout.LabelField("Unity is baking…"); Repaint(); }
     }

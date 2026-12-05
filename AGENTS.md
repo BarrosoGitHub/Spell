@@ -143,7 +143,7 @@ private static readonly int HorizontalSpeed = Animator.StringToHash("HorizontalS
 - Tunables belong in `PlayerAnimationData` (or the equivalent data class for that feature), read as `animationData.someValue`.
 - Do not add new `[SerializeField]` tunables to the MonoBehaviour itself.
 - Do not hardcode new magic numbers inside methods. Add a field to the data class, or a named const for values that are truly fixed.
-- When renaming a serialized field, keep the old name with `[FormerlySerializedAs]`. When moving a field into the data class, follow the `MigrateAnimationData` pattern and keep the legacy field.
+- When renaming a serialized field, keep the old name with `[FormerlySerializedAs]`. When moving fields into a data class, preserve their serialized values in the assets. Do not add migration callbacks unless requested.
 
 ### Structure and logic
 
