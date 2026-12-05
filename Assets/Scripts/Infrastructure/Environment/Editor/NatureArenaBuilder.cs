@@ -234,7 +234,7 @@ public static class NatureArenaBuilder
         bounds = renderers[0].bounds;
         foreach (Renderer renderer in renderers) bounds.Encapsulate(renderer.bounds);
         instance.transform.position += position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-        // Decorative meshes stay out of the Ground-layer climbing mesh scanner.
+        // Decorative meshes stay off the Ground layer.
         // Existing prefab colliders still block movement and participate in navigation.
         foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
         {

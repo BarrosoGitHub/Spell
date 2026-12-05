@@ -133,16 +133,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""ParkourPressed"",
-                    ""type"": ""Button"",
-                    ""id"": ""f415e999-fd32-461f-961f-6b8349cff95f"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": ""Press"",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""AttackPressed"",
                     ""type"": ""Button"",
                     ""id"": ""24af64fe-68dd-43ba-be00-b030b13b8a48"",
@@ -276,17 +266,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
-                    ""id"": ""31b3f785-372b-463a-8e0c-1fa610a9bc74"",
-                    ""path"": ""<Keyboard>/shift"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""ParkourPressed"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
                     ""id"": ""24ccfd73-f933-4c15-b11c-708d9cd39cf4"",
                     ""path"": ""<Keyboard>/space"",
                     ""interactions"": ""Tap"",
@@ -352,7 +331,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_JumpPressed = m_Player.FindAction("JumpPressed", throwIfNotFound: true);
         m_Player_JumpReleased = m_Player.FindAction("JumpReleased", throwIfNotFound: true);
         m_Player_JumpTap = m_Player.FindAction("JumpTap", throwIfNotFound: true);
-        m_Player_ParkourPressed = m_Player.FindAction("ParkourPressed", throwIfNotFound: true);
         m_Player_AttackPressed = m_Player.FindAction("AttackPressed", throwIfNotFound: true);
         m_Player_Look = m_Player.FindAction("Look", throwIfNotFound: true);
     }
@@ -439,7 +417,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_JumpPressed;
     private readonly InputAction m_Player_JumpReleased;
     private readonly InputAction m_Player_JumpTap;
-    private readonly InputAction m_Player_ParkourPressed;
     private readonly InputAction m_Player_AttackPressed;
     private readonly InputAction m_Player_Look;
     /// <summary>
@@ -469,10 +446,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/JumpTap".
         /// </summary>
         public InputAction @JumpTap => m_Wrapper.m_Player_JumpTap;
-        /// <summary>
-        /// Provides access to the underlying input action "Player/ParkourPressed".
-        /// </summary>
-        public InputAction @ParkourPressed => m_Wrapper.m_Player_ParkourPressed;
         /// <summary>
         /// Provides access to the underlying input action "Player/AttackPressed".
         /// </summary>
@@ -519,9 +492,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @JumpTap.started += instance.OnJumpTap;
             @JumpTap.performed += instance.OnJumpTap;
             @JumpTap.canceled += instance.OnJumpTap;
-            @ParkourPressed.started += instance.OnParkourPressed;
-            @ParkourPressed.performed += instance.OnParkourPressed;
-            @ParkourPressed.canceled += instance.OnParkourPressed;
             @AttackPressed.started += instance.OnAttackPressed;
             @AttackPressed.performed += instance.OnAttackPressed;
             @AttackPressed.canceled += instance.OnAttackPressed;
@@ -551,9 +521,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @JumpTap.started -= instance.OnJumpTap;
             @JumpTap.performed -= instance.OnJumpTap;
             @JumpTap.canceled -= instance.OnJumpTap;
-            @ParkourPressed.started -= instance.OnParkourPressed;
-            @ParkourPressed.performed -= instance.OnParkourPressed;
-            @ParkourPressed.canceled -= instance.OnParkourPressed;
             @AttackPressed.started -= instance.OnAttackPressed;
             @AttackPressed.performed -= instance.OnAttackPressed;
             @AttackPressed.canceled -= instance.OnAttackPressed;
@@ -641,13 +608,6 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnJumpTap(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "ParkourPressed" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnParkourPressed(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "AttackPressed" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

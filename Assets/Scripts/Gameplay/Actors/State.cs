@@ -3,7 +3,6 @@ using System;
 public class State
 {
     public Action OnEnterState, OnExitState, OnUpdate, OnFixedUpdate;
-    public Action<bool> OnStateVariationChanged;
     public StateType Type { get; set; }
     public string Name { get; set; }
 

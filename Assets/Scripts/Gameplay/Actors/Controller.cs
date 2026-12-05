@@ -22,7 +22,6 @@ public abstract class Controller : MonoBehaviour
     public Action<Controller> OnTargetChanged;
     public Action<Controller> OnControllerDied;
     public Action<bool> OnGroundedChanged;
-    public Action<bool> OnStateVariationChanged;
 
     [FormerlySerializedAs("levelProgression")]
     [SerializeField] private StatProfile statProfile;
