@@ -47,16 +47,6 @@
                     "priority": 0
                 },
                 {
-                    "name": "ParkourPressed",
-                    "type": "Button",
-                    "id": "f415e999-fd32-461f-961f-6b8349cff95f",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "Press",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "AttackPressed",
                     "type": "Button",
                     "id": "24af64fe-68dd-43ba-be00-b030b13b8a48",
@@ -185,17 +175,6 @@
                     "processors": "",
                     "groups": "",
                     "action": "JumpReleased",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "31b3f785-372b-463a-8e0c-1fa610a9bc74",
-                    "path": "<Keyboard>/shift",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ParkourPressed",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

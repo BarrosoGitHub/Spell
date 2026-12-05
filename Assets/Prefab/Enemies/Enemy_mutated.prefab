@@ -80,7 +80,6 @@ MonoBehaviour:
   idleStoppingDistance: 3
   enemyType: 3
   levelProgression: {fileID: 11400000, guid: 34be48bc3269477990db17be4567063e, type: 2}
-  jumpSpeed: 0.4
 --- !u!195 &4549190804523720699
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -96,7 +95,7 @@ NavMeshAgent:
   avoidancePriority: 50
   m_AngularSpeed: 120
   m_StoppingDistance: 1
-  m_AutoTraverseOffMeshLink: 1
+  m_AutoTraverseOffMeshLink: 0
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2
@@ -2722,29 +2721,6 @@ MonoBehaviour:
     maxTiltAngle: 12
     tiltResponseSpeed: 4
     heightOffset: 1
-    hangingPendulumLength: 0.9
-    hangingForwardDamping: 0.35
-    hangingSideDamping: 0.35
-    hangingForwardAngleLimit: 22
-    hangingBackwardAngleLimit: 22
-    hangingSideAngleLimit: 22
-    hangingGrabImpulse: 0.35
-    grabTiltAngle: 8
-    hangingMovementStrength: 35
-    springEnabled: 1
-    springStiffness: 80
-    springDamping: 0.3
-    springStretchLimit: 0.2
-    springCompressionLimit: 0.1
-    springGrabImpulse: 0.2
-    springAccelerationStrength: 0.3
-    springMovementStrength: 0.5
-  climbWallMask:
-    serializedVersion: 2
-    m_Bits: 8
-  climbCastRadius: 0.25
-  climbCastDistance: 2
-  climbWallOffset: 2
 --- !u!114 &3351403822524575118
 MonoBehaviour:
   m_ObjectHideFlags: 0

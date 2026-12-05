@@ -35,10 +35,6 @@ public sealed class BuildingNavMeshBakerEditor : Editor
             if (GUILayout.Button("Force Rebuild"))
                 foreach (BuildingNavMeshBaker baker in targets) baker.ForceRebuild();
 
-            EditorGUILayout.HelpBox("Roof baking automatically generates links to lower NavMeshes. Bake the ground first and give the building and ground colliders. Link Spacing controls density; Maximum Link Drop controls height.", MessageType.Info);
-            if (targets.Length == 1)
-                EditorGUILayout.LabelField("Generated Links", ((BuildingNavMeshBaker)target).GeneratedLinkCount.ToString());
-
         }
         if (busy) { EditorGUILayout.LabelField("Unity is baking…"); Repaint(); }
     }

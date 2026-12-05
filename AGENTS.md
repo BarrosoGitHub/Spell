@@ -8,11 +8,11 @@
 
 ## Project context
 
-This is a Unity third-person action prototype with traversal, shooting, enemy encounters, missions, and destructible geometry. Use `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json` as the source of truth for the editor version and dependencies.
+This is a Unity third-person action prototype with movement, shooting, enemy encounters, missions, and destructible geometry. Use `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json` as the source of truth for the editor version and dependencies.
 
 - `Assets/Scripts/Gameplay`: actors, actions, combat, equipment, and interactions.
 - `Assets/Scripts/Game`: game flow, managers, and missions.
-- `Assets/Scripts/Infrastructure`: pooling, enemy spawning, navigation, input, networking, interpolation, chunks, and climbing holds.
+- `Assets/Scripts/Infrastructure`: pooling, enemy spawning, navigation, input, networking, interpolation, and chunks.
 - `Assets/Scripts/Presentation`: animation, rigging, camera, audio, and UI.
 - `docs/`: feature descriptions and subsystem design notes. Start with `docs/game-features.md` and read the documentation relevant to the task. Verify claims against current code; documentation may lag implementation.
 
@@ -41,9 +41,9 @@ Follow the existing organization for new code. These folders are a guide for res
 - Inspect the frequency and scale of changed code: per frame, physics tick, enemy, chunk, or hit. Avoid accidental quadratic work and repeated full-scene or full-collection scans.
 - Keep steady-state hot paths allocation-free where practical. Avoid LINQ, closures, boxing, temporary collections, repeated string formatting, and allocating physics queries inside frequently executed loops. Initialization and editor code may favor clearer allocating APIs.
 - Cache stable component references and reuse buffers with sensible capacities. Handle full query buffers explicitly so non-allocating queries do not silently lose gameplay results. Bound caches and release retained resources when their owner ends.
-- Reuse the existing pooling infrastructure for frequently spawned enemies, holds, and effects where appropriate. Reset all per-use state on reuse, including targets, timers, events, physics state, and visual state. Check activation order when initialization must happen before `OnEnable`.
-- Prefer notifications or scheduled work over polling unchanged state. Budget or spread expensive AI, navigation, geometry, and hold updates when their timing allows it; do not change simulation behavior silently.
-- Preserve the existing Job System/Burst hold rebuild path. Keep unsupported Unity object APIs on the main thread, respect job dependencies, and dispose native allocations safely. Add job parallelism only when the workload justifies its scheduling and synchronization cost.
+- Reuse the existing pooling infrastructure for frequently spawned enemies and effects where appropriate. Reset all per-use state on reuse, including targets, timers, events, physics state, and visual state. Check activation order when initialization must happen before `OnEnable`.
+- Prefer notifications or scheduled work over polling unchanged state. Budget or spread expensive AI, navigation, and geometry updates when their timing allows it; do not change simulation behavior silently.
+- Keep unsupported Unity object APIs on the main thread, respect job dependencies, and dispose native allocations safely. Add job parallelism only when the workload justifies its scheduling and synchronization cost.
 - Use `Update`, `FixedUpdate`, and `LateUpdate` according to the work's timing requirements. Be explicit about scaled versus unscaled time, especially for pause, slow motion, cooldowns, and recovery.
 - Avoid repeated material instantiation, mesh allocation, and diagnostic logging in hot paths. Preserve shared assets and batch rendering behavior when modifying visual effects.
 - For performance claims, compare representative before/after Unity Profiler captures under the same conditions. Report CPU time, allocations, memory, or frame spikes relevant to the change. Do not claim a speedup from code inspection alone.
@@ -73,7 +73,7 @@ Follow the existing organization for new code. These folders are a guide for res
 - Run checks proportionate to the change. For behavior fixes or substantial logic changes, add focused regression coverage where useful; do not create tests that merely duplicate the implementation or test documentation edits.
 - Use Unity compilation and relevant Edit Mode or Play Mode tests when available. `dotnet build Assembly-CSharp.csproj --verbosity quiet --nologo` can provide a supplemental C# check when generated project files and the SDK are available; it does not verify asset imports, scene wiring, player builds, or gameplay.
 - For lifecycle changes, verify repeated spawn/despawn, enable/disable, cancellation, and scene teardown as applicable. For missions, check completion, failure, abort, and restart paths affected by the change.
-- For geometry changes, run the relevant existing validation tools, including shell-edge or debris checks, and verify affected climbing holds and collision behavior.
+- For geometry changes, run the relevant existing validation tools, including shell-edge or debris checks, and verify collision behavior.
 - Check serialized references and prefab/scene wiring when changing component contracts. Update relevant subsystem documentation when behavior or architecture changes.
 - Report what changed, what was verified, and any remaining limitations. Clearly distinguish static inspection, compilation, Play Mode testing, and measured performance. If Unity checks could not run, say so.
 
@@ -105,7 +105,7 @@ Members appear in this order. Add new members to the matching group.
 1. Constants and static readonly animator hashes
 2. Public and `[SerializeField]` fields
 3. Legacy serialized fields (kept for migration)
-4. Private runtime state, grouped by feature (hanging, attack, tilt)
+4. Private runtime state, grouped by feature (movement, attack, tilt)
 5. Serialization callbacks and migration
 6. Unity lifecycle: `Awake`, `Start`, `Update`, `OnEnable`, `OnDisable`
 7. Public API
@@ -147,10 +147,10 @@ private static readonly int HorizontalSpeed = Animator.StringToHash("HorizontalS
 
 ### Structure and logic
 
-- Keep methods small and single-purpose. New behavior goes into a new focused private method, not into the middle of an existing long one. `UpdateHangingBody` is already the largest method and must not grow. Extract instead.
+- Keep methods small and single-purpose. New behavior goes into a new focused private method, not into the middle of an existing long one. Do not grow existing long methods. Extract instead.
 - Wire state callbacks in the `SetOn...State` methods, called from `Start`. Use a method group when a handler is a single method, and a lambda when it is a few statements.
 - Event subscriptions follow a strict pair: subscribe in `OnEnable`, unsubscribe in `OnDisable`, in the same order and for the same events.
-- Anything that holds cached state (pendulum, spring, pending velocities) must be reset in `OnDisable`.
+- Anything that holds cached state (animation state, targets, pending velocities) must be reset in `OnDisable`.
 - Guard animator access the way the existing code does (`if (!animator) return;`). Do not assume it exists in public methods.
 - Fixed-update logic uses `Time.fixedDeltaTime`. Per-frame animator parameters go in `Update`.
 - Reuse existing helpers (`UpdateBodyPosition`, `UpdateBodyRotation`) instead of duplicating their math.

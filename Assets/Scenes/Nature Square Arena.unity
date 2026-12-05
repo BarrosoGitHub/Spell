@@ -5928,44 +5928,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8926484042661614526, guid: 77cb58f68de74695acd9fd7a2f9f3ddc, type: 3}
     - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: hangingGrabImpulse
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: hangingSideDamping
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: hangingForwardDamping
-      value: 0.15
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: hangingSideAngleLimit
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: hangingForwardAngleLimit
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: hangingBackwardAngleLimit
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: animationData.heightOffset
       value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: animationData.grabTiltAngle
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: animationData.rotationFollowSpeed
       value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: animationData.hangingForwardAngleLimit
-      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1869915668957963577, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -20452,11 +20420,8 @@ MonoBehaviour:
   geometry: 1
   fastBake: 1
   bakeOnStart: 0
-  linkSpacing: 1
-  maximumLinkDrop: 50
   bakedData:
   - {fileID: 23800000, guid: aa419df269e2f9b4aa1ece39155719bc, type: 2}
-  generatedLinksRoot: {fileID: 0}
   bakedAgentTypeID: 0
 --- !u!1001 &1586439524
 PrefabInstance:

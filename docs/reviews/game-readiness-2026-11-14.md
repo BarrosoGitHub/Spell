@@ -1,5 +1,7 @@
 # Deep code review and game completion checklist
 
+Historical note: climbing, hanging, holds, and ground-to-roof navigation links have since been removed; findings about them below describe the earlier implementation.
+
 Review date: 2026-11-14. Scope: current working tree, including staged, unstaged, and untracked project scripts. Unity 6000.6.2f1; dependency versions come from `Packages/manifest.json`.
 
 ## Executive assessment

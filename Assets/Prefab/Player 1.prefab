@@ -172,9 +172,6 @@ MonoBehaviour:
     springDamper: 10
     groundCheckDistance: 1.1
     groundCheckRadius: 0.1
-  climbingData:
-    jumpDistance: 1.5
-  closestHold: {fileID: 0}
 --- !u!114 &912345678000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1217,23 +1214,6 @@ MonoBehaviour:
     maxTiltAngle: 25
     tiltResponseSpeed: 5
     heightOffset: 0.1
-    hangingPendulumLength: 0.9
-    hangingForwardDamping: 0.35
-    hangingSideDamping: 0.35
-    hangingForwardAngleLimit: 4
-    hangingBackwardAngleLimit: 22
-    hangingSideAngleLimit: 22
-    hangingGrabImpulse: 0.35
-    grabTiltAngle: 20
-    hangingMovementStrength: 35
-    springEnabled: 1
-    springStiffness: 80
-    springDamping: 0.3
-    springStretchLimit: 0.2
-    springCompressionLimit: 0.1
-    springGrabImpulse: 0.2
-    springAccelerationStrength: 0.3
-    springMovementStrength: 0.5
   animationDataMigrated: 1
   positionFollowSpeed: 20
   rotationFollowSpeed: 7
@@ -1241,15 +1221,6 @@ MonoBehaviour:
   maxTiltAngle: 25
   tiltResponseSpeed: 5
   heightOffset: 0.1
-  hangingPendulumLength: 0.9
-  hangingForwardDamping: 0.15
-  hangingSideDamping: 0.3
-  hangingForwardAngleLimit: 5
-  hangingBackwardAngleLimit: 45
-  hangingSideAngleLimit: 25
-  hangingGrabImpulse: 1
-  grabTiltAngle: 8
-  hangingMovementStrength: 35
 --- !u!114 &5847397931317456077
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1282,7 +1253,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f37160e3110c7384383a6ed213f59b3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRiggingController
-  playerActionsSO: {fileID: 11400000, guid: 8c4f1d8ea054887458c77d17c0f3f75b, type: 2}
   AimTarget: {fileID: 1721566637935489457}
   LArmTarget: {fileID: 2713002414276888911}
   RArmTarget: {fileID: 4528109879994793813}
