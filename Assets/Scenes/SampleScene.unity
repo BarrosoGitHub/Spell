@@ -1796,14 +1796,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 330585546}
     - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
-      propertyPath: jumpData.jumpPower
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
-      propertyPath: jumpData.coyoteTime
-      value: 0.12
-      objectReference: {fileID: 0}
-    - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
       propertyPath: movementData.drag.x
       value: 0.85
       objectReference: {fileID: 0}
@@ -1812,16 +1804,8 @@ PrefabInstance:
       value: 0.85
       objectReference: {fileID: 0}
     - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
-      propertyPath: movementData.maxSpeed
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
       propertyPath: hoverData.springDamper
       value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
-      propertyPath: jumpData.jumpBufferTime
-      value: 0.12
       objectReference: {fileID: 0}
     - target: {fileID: 6437964128043117196, guid: d4102fd6db2e0ec41807984a3773fb3b, type: 3}
       propertyPath: hoverData.groundCheckRadius

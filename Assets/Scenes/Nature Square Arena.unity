@@ -6004,20 +6004,12 @@ PrefabInstance:
       value: 123
       objectReference: {fileID: 0}
     - target: {fileID: 2730051286634281295, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: jumpData.jumpPower
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 2730051286634281295, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: movementData.drag.x
       value: 0.9175
       objectReference: {fileID: 0}
     - target: {fileID: 2730051286634281295, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: movementData.drag.z
       value: 0.9175
-      objectReference: {fileID: 0}
-    - target: {fileID: 2730051286634281295, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: movementData.maxSpeed
-      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 3282025115085813165, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: m_Name

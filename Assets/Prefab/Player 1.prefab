@@ -152,20 +152,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   movementData:
-    maxSpeed: 1.6
     drag: {x: 0.9175, y: 1, z: 0.9175}
-  jumpData:
-    jumpPower: 4
-    jumpBufferTime: 1
-    coyoteTime: 1
-    fallGravityMultiplier: 2.5
+  gravityData:
     gravityDirection: {x: 0, y: 1, z: 0}
     gravityScale: -9.81
-    lastJumpPressed: -5
-    lastJumpReleased: -5
-    lastGrounded: 0
-    canJump: 1
-    canCutoff: 0
   hoverData:
     rideHeight: 1
     springStrength: 300

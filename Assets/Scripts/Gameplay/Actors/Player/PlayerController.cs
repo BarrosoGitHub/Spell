@@ -1,18 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class PlayerController : Controller
 {
     private PlayerControls inputControls;
-    protected override float BaseMovementSpeed => movementData.maxSpeed;
 
     [Header("Slow Motion")]
     [Tooltip("Game speed while holding the right mouse button. 0.05 is 20 times slower.")]
     [SerializeField, Range(0.01f, 1f)] private float slowMotionTimeScale = 0.05f;
-    private bool slowMotionActive;
-    private float previousTimeScale;
-    private float previousFixedDeltaTime;
+    private readonly PlayerSlowMotion slowMotion = new PlayerSlowMotion();
     private float baselineFixedDeltaTime;
 
     [SerializeField] private Transform cam;
@@ -20,7 +17,6 @@ public class PlayerController : Controller
     [SerializeField] private LayerMask aimMask = Physics.DefaultRaycastLayers;
     public PlayerActionsSO playerActionsSO;
 
-    private Vector2 inputDirection;
     private Vector3 horizontalDirection;
     public Vector3 moveDirection;
 
@@ -44,8 +40,8 @@ public class PlayerController : Controller
 
     public LayerMask groundMask;
     [SerializeField] private MovementData movementData = MovementData.Default;
-    // Retain the serialized gravity settings used by existing players.
-    [SerializeField] private JumpData jumpData = JumpData.Default;
+    [FormerlySerializedAs("jumpData")]
+    [SerializeField] private GravityData gravityData = GravityData.Default;
     [SerializeField] private HoverData hoverData = HoverData.Default;
     public RaycastHit groundHit;
 
@@ -59,11 +55,6 @@ public class PlayerController : Controller
         inputControls = new PlayerControls();
 
         SetStates();
-    }
-
-    public override void Start()
-    {
-        base.Start();
     }
 
     private void SetStates()
@@ -128,7 +119,7 @@ public class PlayerController : Controller
 
     private void Update()
     {
-        ManageSlowMotion();
+        slowMotion.Update(slowMotionTimeScale);
         State.OnUpdate?.Invoke();
 
         ManageInput();
@@ -140,37 +131,9 @@ public class PlayerController : Controller
         State?.OnFixedUpdate?.Invoke();
     }
 
-    private void ManageSlowMotion()
-    {
-        bool rightClickHeld = Application.isFocused && Mouse.current != null && Mouse.current.rightButton.isPressed;
-        if (!rightClickHeld)
-        {
-            RestoreTimeScale();
-            return;
-        }
-
-        if (slowMotionActive || Time.timeScale <= 0f) return;
-
-        previousTimeScale = Time.timeScale;
-        previousFixedDeltaTime = Time.fixedDeltaTime;
-        float scale = Mathf.Clamp(slowMotionTimeScale, 0.01f, 1f);
-        Time.timeScale = previousTimeScale * scale;
-        Time.fixedDeltaTime = previousFixedDeltaTime * scale;
-        slowMotionActive = true;
-    }
-
-    private void RestoreTimeScale()
-    {
-        if (!slowMotionActive) return;
-
-        Time.timeScale = previousTimeScale;
-        Time.fixedDeltaTime = previousFixedDeltaTime;
-        slowMotionActive = false;
-    }
-
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (!hasFocus) RestoreTimeScale();
+        if (!hasFocus) slowMotion.Restore();
     }
 
     private void PhysicsUpdate(Vector3 drag, float speed)
@@ -219,7 +182,7 @@ public class PlayerController : Controller
         else
         {
             rb.AddForce(
-                jumpData.gravityDirection * jumpData.gravityScale,
+                gravityData.gravityDirection * gravityData.gravityScale,
                 ForceMode.Acceleration
             );
         }
@@ -227,7 +190,7 @@ public class PlayerController : Controller
 
     private void ManageInput()
     {
-        inputDirection = inputControls.Player.Move.ReadValue<Vector2>();
+        Vector2 inputDirection = inputControls.Player.Move.ReadValue<Vector2>();
         inputDirection = Vector2.ClampMagnitude(inputDirection, 1f);
 
         horizontalDirection = new Vector3(inputDirection.x, 0f, inputDirection.y).normalized;
@@ -283,7 +246,7 @@ public class PlayerController : Controller
 
     protected override void OnDisable()
     {
-        RestoreTimeScale();
+        slowMotion.Restore();
         base.OnDisable();
         inputControls?.Disable();
     }
