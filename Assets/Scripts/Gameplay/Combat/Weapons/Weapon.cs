@@ -13,6 +13,10 @@ public abstract class Weapon : MonoBehaviour
 
     public virtual bool Reload() => false;
 
+    public virtual bool StartAttack(Transform emissionOrigin) => false;
+
+    public virtual void CancelPreparedAttack() { }
+
     public abstract bool TryExecuteAttack(
         Controller attacker,
         Vector3 aimPoint

@@ -12,7 +12,7 @@ public sealed class PlayerEffectsModule : IDisposable
     {
         this.effects = effects;
         this.player = player;
-        player.OnAttack += OnShoot;
+        player.OnTryExecuteAttack += OnShoot;
         player.OnGroundedChanged += OnGrounded;
     }
 
@@ -40,7 +40,7 @@ public sealed class PlayerEffectsModule : IDisposable
     public void Dispose()
     {
         if (!player) return;
-        player.OnAttack -= OnShoot;
+        player.OnTryExecuteAttack -= OnShoot;
         player.OnGroundedChanged -= OnGrounded;
     }
 }

@@ -6,6 +6,7 @@ public class CombatHandler : MonoBehaviour
     [SerializeField] private Transform weaponSocket;
     [SerializeField] private Vector3 weaponOffset;
     [SerializeField] private Weapon startingWeapon;
+    [SerializeField] private AnimationEventReceiver animationEvents;
     public event Action<Controller, InteractionContext> OnAttackConfirmed;
 
     public Weapon EquippedWeapon { get; private set; }
@@ -64,13 +65,33 @@ public class CombatHandler : MonoBehaviour
         OnAttackConfirmed?.Invoke(target, context);
     }
 
+    private void ExecutePreparedAttack(Transform emissionOrigin)
+    {
+        EquippedWeapon?.StartAttack(emissionOrigin);
+    }
+
+    private void CancelPreparedAttack()
+    {
+        EquippedWeapon?.CancelPreparedAttack();
+    }
+
     private void OnEnable()
     {
+        if (animationEvents)
+        {
+            animationEvents.ShootRequested += ExecutePreparedAttack;
+            animationEvents.AttackEnded += CancelPreparedAttack;
+        }
         if (EquippedWeapon != null) EquippedWeapon.OnAttackConfirmed += ConfirmAttack;
     }
 
     private void OnDisable()
     {
+        if (animationEvents)
+        {
+            animationEvents.ShootRequested -= ExecutePreparedAttack;
+            animationEvents.AttackEnded -= CancelPreparedAttack;
+        }
         if (EquippedWeapon != null) EquippedWeapon.OnAttackConfirmed -= ConfirmAttack;
         CancelAttack();
     }

@@ -6,7 +6,8 @@ The player's presentation uses the imported Boxing-5, Hook and Boxing-4 clips. T
 
 | Parameter | Type | Purpose |
 | --- | --- | --- |
-| `AttackIndex` | Int | Selects one of the three clips. |
+| `OnAttack` | Trigger | Requests a punch and expires after one scaled second. |
+| `AttackIndex` | Int | Selects the next clip in the repeating 0 → 1 → 2 → 0 sequence. |
 
 | AttackIndex | Clip |
 | --- | --- |
@@ -14,11 +15,11 @@ The player's presentation uses the imported Boxing-5, Hook and Boxing-4 clips. T
 | 1 | `Assets/Models/Animations/Combat/Styles/Boxing/Hook.fbx` |
 | 2 | `Assets/Models/Animations/Combat/Styles/Boxing/Boxing-4.fbx` |
 
-Successful primary casts notify PlayerAnimationController through the existing Controller.OnShoot event. It sets AttackIndex and directly plays the indexed punch on the Boxing Attacks layer, advancing through 0, 1, 2 and wrapping to zero. No Animator trigger or attack bool is used. Each of the three active clips has an EndAttackAnimation event at its final frame that clears the attack layer and plays No Attack. Projectile hits and multishot extras do not advance the sequence. Shooting uses its original immediate weapon emission; punch playback is presentation only.
+PlayerAnimationController listens to the existing Controller.OnAttack event. Each request sets AttackIndex to the next value in the repeating 0 → 1 → 2 → 0 sequence, enables the upper-body attack layer, and sets the OnAttack trigger. Disabling the component resets the sequence so its next request uses index 0. The Animator selects the matching punch through its indexed transitions. The punch transitions allow re-entering the same state, so repeated requests for the same index restart the punch instead of leaving it on its final frame.
 
-Punch presentation requires a grounded player in movingState with no current action. State/action/ground changes end the punch, and the Animator layer cancels punches when action or airborne conditions apply. Disable unsubscribes and resets the sequence; enable synchronizes animation state and begins at index zero.
+A coroutine explicitly resets the trigger one scaled game-time second after the latest request. New requests stop the previous coroutine and start a fresh one. Leaving movement, becoming airborne or disabling the component clears the trigger and stops its pending coroutine immediately. Unity may consume the trigger earlier when a transition uses it. Resetting the trigger does not stop or rewind a playing animation.
 
-The Animator has a final upper-body override layer named Boxing Attacks. Its Boxing Upper Body Avatar Mask includes the torso, head, arms and fingers while excluding root motion, both legs and foot IK. The legs continue using the base layer’s locomotion during punches. BoxingAttackLayerState sets the layer weight to zero on entering No Attack and to one on entering a punch, so the empty state passes control back to base-layer locomotion. The existing OnShoot event starts each punch through Animator.Play. The EndAttackAnimation clip event returns to No Attack; it does not fire a projectile. Disabling/re-enabling PlayerAnimationController also resets the attack layer to No Attack. The original base state machine and its existing transition rules remain in place.
+The Boxing Attacks override layer retains its upper-body Avatar Mask, so base-layer locomotion continues below the torso. Layer activation is handled by PlayerAnimationController; the deleted BoxingAttackLayerState script is not required. IceWeapon.TryExecuteAttack validates and prepares one shot without emitting, returning true to start the punch. AnimationEventReceiver on the Animator object receives Shoot and EndAttackAnimation markers, validates their source state and maps Right/Left to cached hand transforms. CombatHandler subscribes through its serialized Animation Events reference and forwards release/cancellation to the equipped weapon. PlayerAnimationController has no combat-handler reference or animation-event callbacks. IceWeapon owns preparation, release and cancellation. Pending shots reject further requests while aim keeps updating. Cooldown begins at preparation; duplicate events cannot fire twice. Multishot extras begin only after release and retain the same hand. Action, airborne, state, disable and animation-end callbacks cancel unreleased shots. Boxing-4 includes its missing Right-hand Shoot marker at 0.325 seconds.
 
 ## Temporary arm IK disable
 

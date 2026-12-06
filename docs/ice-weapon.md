@@ -2,6 +2,10 @@
 
 Player 1 equips `Assets/Prefab/IceWeapon.prefab`. Test 1 inherits this setup from Player 1; the Enemy Hit Reactions player override also uses it. Imported ParticlePack assets remain unchanged.
 
+## Animation event release
+
+IceWeapon.TryExecuteAttack accepts a valid request, reserves its cooldown and returns true without emitting. AnimationEventReceiver receives the clip's Shoot marker and raises ShootRequested with the named Right/Left hand Transform. CombatHandler subscribes in OnEnable, unsubscribes in OnDisable and calls the equipped weapon's StartAttack. EndAttackAnimation or receiver disable cancels pending shots. Player 1 wires the receiver on the Animator object to its root CombatHandler. PlayerAnimationController remains responsible only for animation playback.
+
 ## Modules and Actions
 
 Controller.Shoot is the shared manual/automatic firing entry point. TryExecuteAttack returns a bool: true for an accepted shot, including a miss, and false for cooldown, invalid aim/source or missing weapon. Controller raises `event Action<Weapon, Vector3> OnShoot` only when that bool is true. Hit confirmation travels separately through OnAttackConfirmed for both ice projectiles and rifle hits. PlayerRiggingController uses ChooseShootingArm to pick the right arm when the aim point is to the animated model’s right, otherwise the left arm, per OnShoot event, then points that arm and the shared head/chest AimTarget at the shot. Switching arms blends the previous arm out. It blends the selected arm and aim rig weights in, then uses Delay to blend them out. Shooting uses two owned tween handles: one cancellable Delay and one blend controlling both arms plus the arm/look rig weights. ChooseShootingArm only selects; AimShootingArm places targets and schedules release; SetShootingWeights blends all weights from their current values. Both blend-in and blend-out use Shooting Blend Time (0.1 seconds). StopShooting cancels both handles on disable or when an action takes over, preventing old callbacks from overriding traversal. Delay uses Interpolate directly, without a Sequence.

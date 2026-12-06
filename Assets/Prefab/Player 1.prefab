@@ -201,6 +201,7 @@ MonoBehaviour:
   weaponSocket: {fileID: 1006111427849239888}
   weaponOffset: {x: 0.02, y: 0.15, z: 0.06}
   startingWeapon: {fileID: 11400000, guid: e766df37ffdf40659939c3b14dd370fa, type: 3}
+  animationEvents: {fileID: 7443924889182067113}
 --- !u!114 &6146028939581774910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1104,6 +1105,9 @@ PrefabInstance:
       addedObject: {fileID: 762822378625228039}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 7443924889182067113}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 5847397931317456077}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
       insertIndex: -1
@@ -1301,3 +1305,15 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4477754001332909054, guid: cf740b00283b1411e937631663edc8a3, type: 3}
   m_PrefabInstance: {fileID: 5173784053948904525}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7443924889182067113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408138150490491164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c139e7855884889854a595bfcc9a5c9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationEventReceiver

@@ -1,7 +1,12 @@
+using System.Collections;
 using UnityEngine;
 
 public class PlayerAnimationController : MonoBehaviour
 {
+    private const float AttackTriggerResetDelaySeconds = 1f;
+    private const int AttackAnimationCount = 3;
+    private static readonly WaitForSeconds AttackTriggerResetDelay = new WaitForSeconds(AttackTriggerResetDelaySeconds);
+
     public PlayerController playerController;
     [SerializeField] private PlayerAnimationData animationData = new();
 
@@ -11,6 +16,8 @@ public class PlayerAnimationController : MonoBehaviour
     private static int HorizontalSpeed, VerticalSpeed, Grounded, Moving, Preparing, Executing, ActionIndex, MovingBackward, OnAttack, AttackIndex;
 
     private int attackLayerIndex = -1;
+    private int nextAttackIndex;
+    private Coroutine attackTriggerReset;
 
     void Awake()
     {
@@ -129,7 +136,7 @@ public class PlayerAnimationController : MonoBehaviour
     private void UpdateState(State state)
     {
         if (state != playerController.movingState)
-            animator.ResetTrigger(OnAttack);
+            ResetAttackTrigger();
         animator.SetBool(Moving, state == playerController.movingState);
 
         animator.SetBool(Preparing, playerController.State.Type == StateType.PREPARING);
@@ -144,7 +151,7 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void GroundedValueChanged(bool isGrounded)
     {
-        if (!isGrounded) animator.ResetTrigger(OnAttack);
+        if (!isGrounded) ResetAttackTrigger();
         animator.SetBool(Grounded, isGrounded);
     }
 
@@ -155,8 +162,30 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void PlayAttackAnimation(Weapon weapon, Vector3 aimPoint)
     {
-        animator.SetBool(OnAttack, true);
-        animator.SetInteger(AttackIndex, 0);
+        if (!animator) return;
+        animator.SetInteger(AttackIndex, nextAttackIndex);
+        if (attackLayerIndex >= 0) animator.SetLayerWeight(attackLayerIndex, 1f);
+        animator.SetTrigger(OnAttack);
+        nextAttackIndex = (nextAttackIndex + 1) % AttackAnimationCount;
+        if (attackTriggerReset != null) StopCoroutine(attackTriggerReset);
+        attackTriggerReset = StartCoroutine(ResetAttackTriggerAfterDelay());
+    }
+
+    private IEnumerator ResetAttackTriggerAfterDelay()
+    {
+        yield return AttackTriggerResetDelay;
+        attackTriggerReset = null;
+        ResetAttackTrigger();
+    }
+
+    private void ResetAttackTrigger()
+    {
+        if (attackTriggerReset != null)
+        {
+            StopCoroutine(attackTriggerReset);
+            attackTriggerReset = null;
+        }
+        if (animator) animator.ResetTrigger(OnAttack);
     }
 
     private void OnEnable()
@@ -170,15 +199,17 @@ public class PlayerAnimationController : MonoBehaviour
         playerController.OnGroundedChanged += GroundedValueChanged;
         playerController.OnActionInstancePerformed += ActionValueChanged;
         playerController.OnStateChanged += UpdateState;
-        playerController.OnAttack += PlayAttackAnimation;
+        playerController.OnTryExecuteAttack += PlayAttackAnimation;
     }
 
     private void OnDisable()
     {
+        nextAttackIndex = 0;
+        ResetAttackTrigger();
         playerController.OnGroundedChanged -= GroundedValueChanged;
         playerController.OnActionInstancePerformed -= ActionValueChanged;
         playerController.OnStateChanged -= UpdateState;
-        playerController.OnAttack -= PlayAttackAnimation;
+        playerController.OnTryExecuteAttack -= PlayAttackAnimation;
     }
 
 }

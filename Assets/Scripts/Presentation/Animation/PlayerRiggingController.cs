@@ -240,7 +240,7 @@ public class PlayerRiggingController : MonoBehaviour
         playerAnimationController = GetComponent<PlayerAnimationController>();
         if (playerController)
         {
-            playerController.OnAttack += AimShootingArm;
+            playerController.OnTryExecuteAttack += AimShootingArm;
         }
     }
 
@@ -249,7 +249,7 @@ public class PlayerRiggingController : MonoBehaviour
         StopAllCoroutines();
         if (playerController)
         {
-            playerController.OnAttack -= AimShootingArm;
+            playerController.OnTryExecuteAttack -= AimShootingArm;
         }
         bool wasShooting = shootingReleaseSequence != null || shootingArmTween || shootingRigTween
             || shootingLookTween || otherArmTween;

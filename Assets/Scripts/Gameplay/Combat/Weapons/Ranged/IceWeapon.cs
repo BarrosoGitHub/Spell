@@ -17,12 +17,14 @@ public class IceWeapon : Weapon
     private float nextCastTime;
     private Controller source;
     private Func<GameObject, bool> contactCallback;
+    private bool IsPreparingAttack;
 
     public override bool TryExecuteAttack(Controller attacker, Vector3 aimPoint)
     {
         currentAimPoint = aimPoint;
         if (!isActiveAndEnabled || attacker == null || attacker.entity == null ||
-            attacker.entity.CurrentHealth <= 0f || Time.time < nextCastTime)
+            !attacker.isActiveAndEnabled || attacker.entity.CurrentHealth <= 0f ||
+            IsPreparingAttack || Time.time < nextCastTime)
             return false;
 
         if (!attacker.entity.stats.IsInRange(attacker.transform.position, aimPoint)) return false;
@@ -33,29 +35,54 @@ public class IceWeapon : Weapon
         nextCastTime = Time.time + 1f / Mathf.Max(0.01f, attacker.entity.stats.EffectiveAttackSpeed);
         source = attacker;
         contactCallback ??= ConfirmContact;
-        OnCast?.Invoke(transform.position, direction.normalized * projectileSpeed, Range, contactCallback);
+        IsPreparingAttack = true;
+        return true;
+    }
+
+    public override bool StartAttack(Transform emissionOrigin)
+    {
+        if (!IsPreparingAttack) return false;
+        IsPreparingAttack = false;
+        Controller attacker = source;
+        if (!CanFire(attacker, emissionOrigin) ||
+            !attacker.entity.stats.IsInRange(attacker.transform.position, currentAimPoint)) return false;
+        Vector3 direction = currentAimPoint - emissionOrigin.position;
+        if (direction.sqrMagnitude <= Mathf.Epsilon) return false;
+
+        OnCast?.Invoke(emissionOrigin.position, direction.normalized * projectileSpeed, Range, contactCallback);
+        if (!CanFire(attacker, emissionOrigin)) return true;
         float multishotChance = Mathf.Max(0f, attacker.entity.stats.MultishotChance);
         int extraShots = Mathf.FloorToInt(multishotChance / 100f);
         float remainingChance = multishotChance % 100f;
         if (remainingChance > 0f && UnityEngine.Random.Range(0f, 100f) < remainingChance)
             extraShots++;
         if (extraShots > 0)
-            StartCoroutine(FireExtraShots(attacker, extraShots));
+            StartCoroutine(FireExtraShots(attacker, emissionOrigin, extraShots));
         return true;
     }
 
-    private IEnumerator FireExtraShots(Controller attacker, int count)
+    public override void CancelPreparedAttack()
+    {
+        IsPreparingAttack = false;
+    }
+
+    private bool CanFire(Controller attacker, Transform emissionOrigin)
+    {
+        return isActiveAndEnabled && attacker != null && attacker == source && attacker.isActiveAndEnabled &&
+            attacker.entity != null && attacker.entity.CurrentHealth > 0f && emissionOrigin != null;
+    }
+
+    private IEnumerator FireExtraShots(Controller attacker, Transform emissionOrigin, int count)
     {
         for (int i = 0; i < count; i++)
         {
             yield return MultishotDelay;
-            if (!isActiveAndEnabled || attacker == null || !attacker.isActiveAndEnabled ||
-                attacker.entity == null || attacker.entity.CurrentHealth <= 0f) yield break;
+            if (!CanFire(attacker, emissionOrigin)) yield break;
 
             if (!attacker.entity.stats.IsInRange(attacker.transform.position, currentAimPoint)) continue;
-            Vector3 direction = currentAimPoint - transform.position;
+            Vector3 direction = currentAimPoint - emissionOrigin.position;
             if (direction.sqrMagnitude <= Mathf.Epsilon) continue;
-            OnCast?.Invoke(transform.position, direction.normalized * projectileSpeed, Range, contactCallback);
+            OnCast?.Invoke(emissionOrigin.position, direction.normalized * projectileSpeed, Range, contactCallback);
         }
     }
 
@@ -78,6 +105,7 @@ public class IceWeapon : Weapon
 
     public override void CancelAttack()
     {
+        CancelPreparedAttack();
         StopAllCoroutines();
         source = null;
     }
