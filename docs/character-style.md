@@ -1,29 +1,46 @@
-# Character style preset: Dark stylized techwear
+# Character Style & Asset Pipeline
 
-Approved reference: [Techwear_balanced_dark.png](../GeneratedAssets/TechwearCharacter/Techwear_balanced_dark.png).
+Art direction for human survival characters in **Spell** (referenced by [AGENTS.md](../AGENTS.md)) and asset setup notes for generated models under [GeneratedAssets/](../GeneratedAssets/).
 
-Latest revision: [Techwear_cap.png](../GeneratedAssets/TechwearCharacter/Techwear_cap.png). The user subsequently rejected the earlier head proportions and requested a hat. Avoid the earlier tall spiky hair silhouette and narrow head; use a proportionate skull and compact headwear. The cap revision is pending visual feedback, not yet an approved replacement for the whole style.
+## 1. Character Style Preset: Dark Stylized Techwear
 
-Use this preset by default for future human characters in Survival. The latest reference supersedes the earlier orange-heavy, oversized-hoodie variants. Use it as a visual reference in image generation, alongside any new character-specific brief.
+- **Approved visual reference:** [Techwear_balanced_dark.png](../GeneratedAssets/TechwearCharacter/Techwear_balanced_dark.png)
+- **Active exploratory revisions (pending approval):**
+  - [Techwear_cap.png](../GeneratedAssets/TechwearCharacter/Techwear_cap.png) — Earlier cap silhouette exploring compact headwear over tall spiky hair.
+  - [Meshy_player_reference_20261006.png](../GeneratedAssets/TechwearCharacter/Meshy_player_reference_20261006.png) ([prompt](../GeneratedAssets/TechwearCharacter/Meshy_player_reference_20261006.prompt.txt)) — Baseball cap + lowered-hood charcoal techwear protagonist in A-pose.
+  - [Meshy_player_bucket_hat_20261006.png](../GeneratedAssets/TechwearCharacter/Meshy_player_bucket_hat_20261006.png) ([prompt](../GeneratedAssets/TechwearCharacter/Meshy_player_bucket_hat_20261006.prompt.txt)) — Bucket hat + hoodless field jacket variant with separated garment contours.
+- **Earlier variants to preserve (not default references):** `Techwear_reference.png`, `Techwear_masked_stylized.png`, `Techwear_masked_refined.png`.
 
-## Art direction
+### Art Direction Rules
 
-- Stylized polished 3D hero-shooter aesthetic, inspired by Overwatch's readable shapes and simplified surfaces, with original character designs and a darker tone.
-- Balanced athletic adult anatomy: believable torso-to-leg ratio, natural shoulders and pelvis, proportionate hands and shoes. Approximately 7.5 head heights is a guide, not a rigid measurement. Avoid elongated legs, undersized torsos, giant hands or oversized footwear.
-- Modern futuristic techwear: fitted hoodies, layered technical fabrics, restrained harnesses and utility pouches, cargo trousers and sneakers or boots. Compact hoods, natural shoulder width, moderate sleeves and hems around the upper hip.
-- Predominantly charcoal, black and cool dark gray. Separate materials through value, roughness and clean folds. Orange/amber is restricted to tiny accents such as mask lights; no broad orange panels, linings or trim by default.
-- Masks are part of the current visual language. Vary individual faces, hair, silhouettes and equipment while preserving the shared style.
-- Bare hands; no gloves, armored wrist guards or knee pads by default. Knees should read as continuous trouser fabric with folds.
-- Clear silhouettes, sculpted cloth folds and controlled surface detail. Avoid photorealistic noise, blocky primitive shapes and chibi proportions.
+- **Aesthetic:** Stylized, readable 3D hero-shooter shapes and simplified sculpted surfaces with a dark survival tone.
+- **Anatomy:** Balanced athletic adult proportions (~7.5 head heights as a visual guide): natural torso-to-leg ratio, shoulders, pelvis, hands, and footwear. Avoid elongated legs, undersized torsos, giant hands, or oversized boots.
+- **Outfit:** Modern technical streetwear — fitted jackets or compact-hooded layers, restrained utility pockets/straps, cargo or utility trousers, and proportionate sneakers/boots.
+- **Palette:** Predominantly charcoal, black, and cool dark gray, separated by value, roughness, and clean cloth folds. Restrict orange/amber strictly to tiny emissive mask lights or indicators (no broad orange panels or trim by default).
+- **Hands, Knees & Headgear:** Bare five-fingered hands by default (no gloves or armored wrist guards); continuous trouser fabric over knees (no knee pads); lower-face technical masks and compact headwear/hoods rather than tall exaggerated hair.
 
-## Meshy reference composition
+### Meshy Image-to-3D Reference Composition
 
-One complete character, head to toe, front-facing relaxed A-pose, arms and bare hands separated from the torso and thighs. Empty hands unless a weapon is explicitly requested. Neutral light gray backdrop, even studio lighting, minimal perspective distortion, no labels, no graphic overlays and no extra views in the primary image.
+When generating concept images for Meshy:
+1. Single complete character, head to toe, centered in a front-facing relaxed A-pose.
+2. Arms angled away from torso (~30 degrees), empty bare hands clearly separated from thighs, feet slightly apart.
+3. Plain neutral light gray seamless backdrop, soft even studio lighting, near-orthographic framing.
+4. No labels, watermarks, extra views, or floating accessories.
+5. Image generation outputs a 2D concept only; Meshy 3D generation, retopology, rigging, and Unity import are separate steps.
 
-## Reusable generation prompt
+## 2. Procedural Blender Asset: SmallGrunt
 
-Create an original [character description] for a dark sci-fi survival game. Match the attached approved project reference's stylized polished hero-shooter rendering, readable shapes, balanced athletic anatomy and restrained charcoal techwear. Use a compact hood, naturally proportioned torso and legs, proportionate bare hands and footwear, simplified sculpted folds, utility layers and a distinctive mask. Predominantly black and cool dark gray, with only tiny muted amber lights. No gloves, knee pads or weapon unless specified. Full body, front-facing relaxed A-pose with hands separated from the body, neutral light gray background, even studio lighting, near-orthographic presentation suitable for image-to-3D generation. Maintain the shared visual style while giving this character an original identity.
+Source scripts and outputs live in [GeneratedAssets/SmallGrunt/](../GeneratedAssets/SmallGrunt/), targeting [SmallGrunt.fbx](../Assets/Models/Enemy/SmallGrunt/SmallGrunt.fbx).
 
-## Workflow
+### Verified Asset Specs ([validation.json](../GeneratedAssets/SmallGrunt/validation.json))
 
-Preserve approved images and save new characters or revisions as separate files. Use the latest approved reference rather than earlier rejected versions. Image generation produces a concept reference, not a rigged game-ready model. Meshy generation, retopology, rigging and Unity import are separate steps; report their actual status.
+- **Geometry:** 1 skinned mesh, `5,310` triangles, `11` bones, dimensions `0.809 m x 0.325 m x 1.402 m`.
+- **Clips (`30 fps`):** `SmallGrunt_Rig|SmallGrunt_Rig|Attack`, `SmallGrunt_Rig|SmallGrunt_Rig|Idle`, `SmallGrunt_Rig|SmallGrunt_Rig|Walk`.
+- **Materials in FBX:** `Frame_Carbon.001`, `Machined_Steel.001`, `Energy_Orange.001`, `Connectors_Bronze.001`, `Armor_Titanium.001`, `Armor_Edge.001`. *(Note: [create_small_grunt.py](../GeneratedAssets/SmallGrunt/create_small_grunt.py) currently defines a crimson/amber palette — verify which version was last exported before regenerating.)*
+
+### Unity Integration Notes
+
+1. Import `SmallGrunt.fbx` with **Rig > Animation Type = Generic** (mechanical rigid skinning, not Humanoid).
+2. Enable **Loop Time** on `Idle` and `Walk`; leave `Attack` non-looping.
+3. Add as the visual child of an enemy prefab aligned to ground level, and resize the root collider and `NavMeshAgent` height/radius from the normal 2 m enemy defaults to fit the 1.40 m silhouette.
+4. Extract/remap FBX materials to the project's URP Lit shader with emission enabled on the energy material.

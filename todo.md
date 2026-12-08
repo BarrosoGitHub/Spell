@@ -1,14 +1,41 @@
 # TODO
 
-## Bugs
-- [ ] Fix jumping while moving up stairs: the character remains grounded because the jump does not provide enough force to overcome the hover system while close to the ground. The `canJump` state changes, but does not reset because the character never actually leaves the ground.
+Actionable backlog verified directly against the current C# scripts, `CloudCode/`, and assets. For detailed technical context and file/line references, see [docs/code-quality-and-refactoring.md](docs/code-quality-and-refactoring.md).
 
-## Gameplay Mechanics
-- [ ] Reduce attack interval for enemies
-- [ ] Implement tank enemy type
-- [ ] Implement boss enemy type
-- [ ] Add damage system for player
+## Critical Runtime Bugs
 
-## Features
-- [ ] Balance enemy difficulty
-- [ ] Test combat mechanics
+- [ ] **Fix Animation LOD tracking wrong `ControllerSpawner`:** `GameManager` wires `OptimizationManager` to `"Enemy Services"`'s `ControllerSpawner`, while `Mission.Awake()` attaches a separate `EnemyManager` + `ControllerSpawner` on the Mission GameObject, so mission-spawned enemies never register with `AnimationLodManager` ([GameManager.cs](Assets/Scripts/Game/Managers/GameManager.cs), [Mission.cs](Assets/Scripts/Game/Missions/Mission.cs)).
+- [ ] **Fix `EndlessWaves` missing `ControllerSpawner`:** `Mission.Awake()` adds `EnemyManager`, while `EndlessWaves.Awake()` calls `GetComponent<ControllerSpawner>()` on the Mission GameObject and dereferences `spawner` in `OnEnable`/`OnDisable` without null guards ([Mission.cs](Assets/Scripts/Game/Missions/Mission.cs), [EndlessWaves.cs](Assets/Scripts/Game/Missions/MissionTypes/EndlessWaves.cs)).
+- [ ] **Fix `EnemyManager.OnDisable()` stale coroutine handles:** `OnDisable()` does not clear `groupCoroutines` after Unity stops coroutines on disable, causing `AddEnemyGroup()` to skip restarting groups on re-enable ([EnemyManager.cs](Assets/Scripts/Infrastructure/EnemySystem/EnemyManager.cs)).
+- [ ] **Fix `PlayerAnimationController.UpdateBodyTilt()` pitch calculation:** `pitchAngle` clamps `animationData.accelerationTiltStrength` directly instead of multiplying by `localAcceleration.z` ([PlayerAnimationController.cs](Assets/Scripts/Presentation/Animation/PlayerAnimationController.cs)).
+- [ ] **Fix `PlayerController` initialization & 1-frame input lag:** `PlayerController.Awake()` sets `State = movingState` before `Controller.Start()` wires `OnEnterState`, and `Update()` calls `ManageInput()` after `State.OnUpdate?.Invoke()` ([PlayerController.cs](Assets/Scripts/Gameplay/Actors/Player/PlayerController.cs)).
+- [ ] **Fix `Dodge` vs `Interpolate` timing mismatch and `Dodge.Cancel()` overriding death/disable:** `Interpolate` yields 1 frame before starting while `Controller.PerformAction` starts counting immediately, and `Dodge.Cancel()` forces `movingState` during `OnDied()`/`OnDisable()` ([Dodge.cs](Assets/Scripts/Gameplay/Actions/Dodge.cs), [Interpolate.cs](Assets/Scripts/Infrastructure/Interpolator/Interpolate.cs)).
+- [ ] **Fix `IceWeapon` aim/cooldown lock and `AttackJump` cancel/zero-divide bugs:** `IceWeapon.TryExecuteAttack` mutates `currentAimPoint` before cooldown/range checks; `AttackJump.Cancel()` calls `base.Complete()` and `UpdateJump` divides by `executingTime` ([IceWeapon.cs](Assets/Scripts/Gameplay/Combat/Weapons/Ranged/IceWeapon.cs), [AttackJump.cs](Assets/Scripts/Gameplay/Actions/Attacking/AttackJump.cs)).
+- [ ] **Fix `PlayerSlowMotion.Restore()` overwriting external pauses:** Restoring `previousTimeScale` unpauses the game if another system paused while slow-motion was active ([PlayerSlowMotion.cs](Assets/Scripts/Gameplay/Actors/Player/PlayerSlowMotion.cs)).
+- [ ] **Apply `Stats.MaxHealthPerc`:** `EquipmentDrop` rolls `maxHealthPerc` and `Stats.MaxHealthPerc` stores it, but `Entity.AddHealth` clamps against raw `stats.MaxHealth` with no `EffectiveMaxHealth` calculation ([Stats.cs](Assets/Scripts/Gameplay/Actors/Entities/Stats.cs), [Entity.cs](Assets/Scripts/Gameplay/Actors/Entities/Entity.cs)).
+- [ ] **Scale stacked `Buff` stats or clarify stacking contract:** `Buff.AddStack()` increments `StackCount`, but `Entity.UpdateStats()` applies `modifier.Stats` only once regardless of stack count ([Buff.cs](Assets/Scripts/Gameplay/Actors/Buff.cs), [Entity.cs](Assets/Scripts/Gameplay/Actors/Entities/Entity.cs)).
+
+## Pooling & Lifecycle Fixes
+
+- [ ] **Reset `EnemyController` on pool reuse:** `EnemyController` enters `deadState` (disabling `navMeshAgent`) and only initializes state in `Start()`. Add a clean `OnEnable()` / pool-spawn reset for `State`, `Target`, `navMeshAgent`, `pathTimer`, and `Entity` health/XP ([EnemyController.cs](Assets/Scripts/Gameplay/Actors/Enemies/EnemyController.cs)).
+- [ ] **Activate-after-place or pre-reset in `Pooler.SpawnFromPool`:** `Pooler.SpawnFromPool` calls `pool.Get()` (`SetActive(true)` -> `OnEnable()`) before `SetPositionAndRotation`, so components read stale pooled transforms during `OnEnable()` ([Pooler.cs](Assets/Scripts/Infrastructure/Pooler/Pooler.cs)).
+- [ ] **Pair `OnEnable`/`OnDisable` subscriptions and clean resets:** Replace unremoved `Start()` state lambdas in `PlayerAnimationController`, `PlayerRiggingController`, and `EnemyAnimationController`; reset `animator.speed`, `currentTilt`, and `"Boxing Attacks"` layer weight on `OnDisable()`; make `HealthBar` pool-safe instead of binding only in `Start()`/`OnDestroy()`.
+- [ ] **Guard singleton/component nulls in `OnEnable`/`Awake`:** Check `EntityManager.Instance` in `DamageGlow`, `EnemyManager`, and `RewardManager`; check `orbitalFollow` in `ArenaCameraInput`; check `playerController` in `PlayerRiggingController.OnDisable()`.
+
+## Incomplete & Unwired Features
+
+- [ ] **Wire `GameplayEffect.Dodge` in `PlayerEffectsModule`:** `GameplayEffect.Dodge` exists in `EffectsManager` and `ArenaEffectsSetup`, but nothing triggers it at runtime ([PlayerEffectsModule.cs](Assets/Scripts/Presentation/Effects/PlayerEffectsModule.cs)).
+- [ ] **Enable `Controller.skills`:** `Controller.skills` is serialized and `EntityManager.AddSkill` exists, but nothing enables serialized skills on spawn ([Controller.cs](Assets/Scripts/Gameplay/Actors/Controller.cs)).
+- [ ] **Complete `Exterminate` and `Survival` missions:** `Exterminate` spawns 5 enemies without death tracking or completion; `Survival` has no enemy spawning or win condition ([Exterminate.cs](Assets/Scripts/Game/Missions/MissionTypes/Exterminate.cs), [Survival.cs](Assets/Scripts/Game/Missions/MissionTypes/Survival.cs)).
+- [ ] **Implement or remove `AudioManager` stub:** `RegisterController`/`DeregisterController` are empty, `Play` is unused/allocating, and `SoundGroup` is not `[Serializable]` ([AudioManager.cs](Assets/Scripts/Presentation/Audio/AudioManager.cs), [Sounds.cs](Assets/Scripts/Presentation/Audio/Sounds.cs)).
+- [ ] **Wire `EnemyType` variants and `SmallGrunt` asset:** `AttackCircle` and `AttackWithCone` are unused by `EnemyController`; `SmallGrunt.fbx` is not yet wired into an enemy prefab ([EnemyController.cs](Assets/Scripts/Gameplay/Actors/Enemies/EnemyController.cs), [docs/character-style.md](docs/character-style.md)).
+- [ ] **Preserve XP overflow on level-up:** `Entity.AddExperience` clears `CurrentExperience = 0f` in `SetLevel` instead of carrying excess XP forward ([Entity.cs](Assets/Scripts/Gameplay/Actors/Entities/Entity.cs)).
+- [ ] **Fix `PlayerControls.inputactions` empty bindings & control scheme:** Remove empty bindings on `Move` and `Look`, and include `<Mouse>`/`<Gamepad>` or split control schemes properly ([PlayerControls.inputactions](Assets/Scripts/Infrastructure/Input%20System/PlayerControls.inputactions)).
+
+## Architecture, Performance & Cleanup
+
+- [ ] **Resolve `GameManager` vs `Mission` duplicate `EnemyManager`:** Consolidate whether `EnemyManager` and `ControllerSpawner` belong to `Enemy Services` or `Mission` ([GameManager.cs](Assets/Scripts/Game/Managers/GameManager.cs), [Mission.cs](Assets/Scripts/Game/Missions/Mission.cs)).
+- [ ] **De-duplicate & eliminate hot-path allocations:** Remove LINQ/arrays in `EnemyManager` coroutines, `AddComponent<Interpolate>()` churn in `Dodge` and `Rigging`, `new System.Random()` in `CalculationHelper`, and per-update `GetComponentInParent` calls in `PlayerAutoAttack`.
+- [ ] **Split oversized multi-responsibility classes:** Separate `PlayerController` (input vs physics/hover vs aiming), `Controller` (state machine vs actions vs buffs vs combat), and `GridBooleanDestruction` (baked data vs runtime chunk rendering vs mouse input).
+- [ ] **Fix file/class/folder mismatches and remove dead files:** Align `PersistentStatManager.cs`, `MissionEditor.cs`, `ChunkGenerator.cs`, `ClientPlayerMovement.cs`, `CalculationsHelper.cs`; move `Assets/Scripts/Controllers/HitRagdollManager.*.cs` into `Presentation/Animation/Ragdoll/`; remove shadowed legacy files (`Chunks/CapFace.cs`, `Cell.cs`, `RuntimeChunk.cs`, `V.cs`) and unused `PlayerPrefsPersistentStatStorage.cs` if unneeded.
+- [ ] **Fix Windows path in `EffectsSmokeCheck.cs`:** Replace hardcoded `"/tmp/spell-feel-smoke-result"` with `Path.Combine(Path.GetTempPath(), ...)` or a project-relative path ([EffectsSmokeCheck.cs](Assets/Scripts/Presentation/Effects/Editor/EffectsSmokeCheck.cs)).

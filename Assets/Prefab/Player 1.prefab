@@ -1102,6 +1102,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5982368655062231849}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7443924889182067114}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7443924889182067115}
   m_SourcePrefab: {fileID: 100100000, guid: cf740b00283b1411e937631663edc8a3, type: 3}
 --- !u!4 &59935706387729643 stripped
 Transform:
@@ -1245,8 +1251,11 @@ MonoBehaviour:
   RArmTarget: {fileID: 4528109879994793813}
   LLegTarget: {fileID: 5907566570369389826}
   RLegTarget: {fileID: 3061017016027350410}
+  enableArmIK: 1
   armsRig: {fileID: 2991821606628810272}
   aimRig: {fileID: 3682320434613342300}
+  torsoAimWeight: 0.4
+  armAimWeight: 0.7
   shootingPoseHoldTime: 0.25
   shootingBlendTime: 0.18
   shootingHandRotationOffset: {x: 0, y: 0, z: 0}
@@ -1260,6 +1269,7 @@ MonoBehaviour:
   LLegBoneIK: {fileID: 9111459516016128540}
   RLegBoneIK: {fileID: 5359527107298246032}
   playerController: {fileID: 2730051286634281295}
+  animationEvents: {fileID: 7443924889182067113}
 --- !u!4 &5418352305051321791 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8287428595719818766, guid: cf740b00283b1411e937631663edc8a3, type: 3}
@@ -1307,3 +1317,61 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c139e7855884889854a595bfcc9a5c9, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::AnimationEventReceiver
+--- !u!114 &7443924889182067114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408138150490491164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4516a2c2ec34c178f878ad6563a50d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IceEffect
+  effectData:
+    coverage: 1
+    iceColor: {r: 0.16, g: 0.58, b: 0.85, a: 1}
+    frostColor: {r: 0.78, g: 0.94, b: 1, a: 1}
+    opacity: 0.9
+    frostStrength: 0.65
+    thickness: 0.005
+    smoothness: 0.85
+    lightInfluence: 0.45
+    crackStrength: 0.85
+    cracksPerMetre: 12
+    crackWidth: 0.025
+    crackColor: {r: 0.25, g: 1.25, b: 2, a: 1}
+    crackGlow: 2.2
+    noisePerMetre: 24
+    noiseStrength: 0.75
+    rimPower: 2.8
+    rimStrength: 0.55
+    facetStrength: 0.4
+    stylizeStrength: 0.6
+    maskTexture: {fileID: 0}
+    radius: 0.22
+    feather: 0.09
+    freezeSeconds: 0.2
+    thawSeconds: 0.5
+    holdSeconds: 0.5
+    freezeOnEnable: 0
+  iceMaterial: {fileID: 2100000, guid: 3a847cc0890fd41de8009cadb57d3194, type: 2}
+  overrideMaterialProperties: 0
+  targetRenderers: []
+  areaCenter: {fileID: 0}
+--- !u!114 &7443924889182067115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408138150490491164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4e9c2a1f3d48509a6c8e21b5d7f304, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackHandIceEffect
+  animationEvents: {fileID: 7443924889182067113}
+  iceEffect: {fileID: 7443924889182067114}
+  clearImmediatelyOnShoot: 0

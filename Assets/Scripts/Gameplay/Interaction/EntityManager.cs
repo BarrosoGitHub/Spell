@@ -63,6 +63,8 @@ public class EntityManager : MonoBehaviour
                     Type = InteractionType.Attack,
                     Value = damageResult.Damage,
                     IsCritical = damageResult.IsCritical,
+                    ApplyOnHitEffects = context.ApplyOnHitEffects,
+                    FinalValuePercentage = context.FinalValuePercentage
                 };
                 OnInteraction?.Invoke(source, target, result);
                 return true;

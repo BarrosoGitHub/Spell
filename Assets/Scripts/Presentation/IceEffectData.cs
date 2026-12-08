@@ -27,6 +27,8 @@ public sealed class IceEffectData
     [Range(0f, 1f)] public float noiseStrength = 0.75f;
     [Range(0.5f, 8f)] public float rimPower = 3f;
     [Range(0f, 3f)] public float rimStrength = 0.4f;
+    [Range(0f, 1f)] public float facetStrength = 0.35f;
+    [Range(0f, 1f)] public float stylizeStrength = 0.5f;
 
     [Header("Area")]
     [Tooltip("Optional UV mask: white freezes, black remains unchanged.")]
@@ -37,8 +39,8 @@ public sealed class IceEffectData
     [Min(0f)] public float feather = 0.08f;
 
     [Header("Timing (scaled seconds)")]
-    [Min(0f)] public float freezeSeconds = 0.12f;
-    [Min(0f)] public float thawSeconds = 0.25f;
-    [Min(0f)] public float holdSeconds = 0.5f;
+    [Min(0f)] public float freezeSeconds = 0.25f;
+    [Min(0f)] public float thawSeconds = 0.5f;
+    [Min(0f)] public float holdSeconds = 0.6f;
     public bool freezeOnEnable;
 }

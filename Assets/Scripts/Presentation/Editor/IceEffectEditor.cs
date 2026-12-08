@@ -9,6 +9,7 @@ public sealed class IceEffectEditor : Editor
     {
         serializedObject.Update();
         EditorGUI.BeginChangeCheck();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("overrideMaterialProperties"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("effectData"), true);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("areaCenter"));
         bool appearanceChanged = EditorGUI.EndChangeCheck();

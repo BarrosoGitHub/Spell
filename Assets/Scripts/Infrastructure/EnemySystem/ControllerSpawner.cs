@@ -11,6 +11,8 @@ public class ControllerSpawner : MonoBehaviour
     public Controller SpawnController(string tag, Vector3 spawnPosition, Quaternion spawnRotation)
     {
         GameObject gameObject = Pooler.SpawnFromPool(tag, spawnPosition, spawnRotation);
+        if (gameObject == null) return null;
+
         Controller controller = gameObject.GetComponentInChildren<Controller>();
         if (controller != null)
         {

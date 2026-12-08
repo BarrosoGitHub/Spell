@@ -1,0 +1,73 @@
+# Gameplay Systems (`Assets/Scripts/Gameplay/`)
+
+Technical reference for actors, state machines, actions, combat, stats, damage formulas, skills, equipment, and currencies. All 44 scripts under `Assets/Scripts/Gameplay/` currently live in the global namespace.
+
+## 1. Actor State Machine & Action Pipeline
+
+### `Controller` & `State`
+- [Controller.cs](../Assets/Scripts/Gameplay/Actors/Controller.cs) is the abstract base for `PlayerController` and `EnemyController`. It owns:
+  - **Identity & Components:** `Entity entity`, `Collider col`, `Rigidbody rb`, `CombatHandler weaponHandler`, `StatProfile statProfile`.
+  - **State Machine:** Setting `State` runs `old.OnExitState?.Invoke()`, updates `currentStateName`, runs `new.OnEnterState?.Invoke()`, and fires `OnStateChanged?.Invoke(state)`. Assigning the same `State` reference is a no-op.
+  - **Action Execution (`PerformAction`):** Cancels any active action, sets `CurrentActionInstance`, enters `action.preparing`, invokes `action.Preparing()`, schedules `action.executing` after `actionStats.preparingTime` via `Sequence`, and completes via `CompleteAction()` after `actionStats.executingTime`.
+  - **Buff Lifecycle (`AddBuff`, `RemoveBuff`, `ClearBuffs`):** Validates active/alive entity, adds `Buff` as a `StatModifier` on `Entity`, and schedules expiry via `Sequence` (`WaitForSeconds`/scaled time).
+  - **Combat Relay:** `Shoot(Vector3)` delegates to `weaponHandler.TryExecuteAttack(this, aimPoint)` and fires `OnTryExecuteAttack`. `AttackController(...)` routes interactions through `EntityManager.Instance.TryProcessInteraction(...)` and raises `OnHit` on `Attack` results.
+- [State.cs](../Assets/Scripts/Gameplay/Actors/State.cs) holds `StateType` (`CONTINUOUS`, `PREPARING`, `EXECUTING`), `Name`, and 4 `Action` delegates (`OnEnterState`, `OnExitState`, `OnUpdate`, `OnFixedUpdate`).
+
+### `PlayerController`, `PlayerAutoAttack` & `PlayerSlowMotion`
+- [PlayerController.cs](../Assets/Scripts/Gameplay/Actors/Player/PlayerController.cs) uses `PlayerControls` (`Move`, `JumpPressed`, `AttackPressed`) and three `[Serializable]` data structs (`MovementData`, `GravityData`, `HoverData`):
+  - **Locomotion:** Reads `Move` input (`Vector2`), aligns yaw to `cam.eulerAngles.y + Atan2(x, z)`, applies `10f * Max(0f, entity.stats.MovementSpeed) * moveDirection` (`ForceMode.Acceleration`), and applies per-axis exponential drag (`Pow(drag[axis], fixedDeltaTime / baselineFixedDeltaTime)`, default `(0.9, 1, 0.9)`).
+  - **Hover Spring:** When `!rb.isKinematic`, casts a `0.1` radius sphere downward `1.35 m` against `groundMask`. `IsGrounded = hasGround && groundHit.distance <= rideHeight + 0.3f`. When grounded and `linearVelocity.y <= 0.5f`, applies spring-damper acceleration (`rideHeight = 1`, `springStrength = 300`, `springDamper = 10`); otherwise applies `gravityDirection * gravityScale` (`(0, 1, 0) * -9.81`).
+  - **Dodge:** `JumpPressed` triggers `TryDodge()`, performing `ActionInstances[0]` (`Dodge`).
+- [PlayerAutoAttack.cs](../Assets/Scripts/Gameplay/Actors/Player/PlayerAutoAttack.cs) runs during `GameState.Playing` while the player is alive, focused, and in `movingState`. Every `0.15 s` it queries `OverlapSphereNonAlloc` (growing up to `512` before falling back) within `entity.stats.Range`, filters enemies inside the camera viewport `[0, 1]^2` with clear `Physics.RaycastNonAlloc` LOS from both camera and weapon, and calls `playerController.Shoot(bounds.center)`.
+- [PlayerSlowMotion.cs](../Assets/Scripts/Gameplay/Actors/Player/PlayerSlowMotion.cs) scales `Time.timeScale` and `Time.fixedDeltaTime` by `slowMotionTimeScale` (`0.05f` clamped to `[0.01, 1]`) while RMB is held and the app is focused, restoring prior values on release, focus loss, or disable.
+
+### `EnemyController` & `ActionInstance`s
+- [EnemyController.cs](../Assets/Scripts/Gameplay/Actors/Enemies/EnemyController.cs) owns `NavMeshAgent`, `EnemyType`, and `idlingState` / `pursuingState` / `deadState`. Path updates are throttled to `0.25 s`. `SetActions()` populates `ActionInstances`:
+  - `EnemyType.Boss` -> `AttackSummonSpike` + `GettingUp`
+  - `EnemyType.Mutated` -> `AttackJump(0.9f, 0.75f)` + `GettingUp`
+  - `Normal` / `Tank` -> `AttackDirectional(0.9f, 0.5f)` + `GettingUp`
+
+| Action | File | Behavior |
+| --- | --- | --- |
+| `Dodge` | [Dodge.cs](../Assets/Scripts/Gameplay/Actions/Dodge.cs) | Kinematic `Interpolate` dash (`Speed = 6f`) with `rb.SweepTest` wall stop; restores `movingState` on complete/cancel. |
+| `AttackDirectional` | [AttackDirectional.cs](../Assets/Scripts/Gameplay/Actions/Attacking/AttackDirectional.cs) | Stops agent, faces target, checks local box/wedge (`0 <= z <= range`, `|x| <= tan(halfAngleDeg) * range`). |
+| `AttackJump` | [AttackJump.cs](../Assets/Scripts/Gameplay/Actions/Attacking/AttackJump.cs) | Subclasses `AttackDirectional` (`range = 7`, `JumpHeight = 1.5`, `HitRadius = 1`). Tracks target at `90 deg/s` in `preparing`; leaps along parabolic NavMesh-raycast-clipped arc in `executing`. |
+| `AttackSummonSpike` | [AttackSummonSpike.cs](../Assets/Scripts/Gameplay/Actions/Attacking/AttackSummonSpike.cs) | Samples NavMesh within `3 m` of target, triggers `BossSpikeEffect.ShowWarning` (`1.2 s`), then `Erupt()` (`0.9 s`, hits within `1.5 m` horizontal, `2.5 m` vertical). |
+| `AttackCircle` | [AttackCircle.cs](../Assets/Scripts/Gameplay/Actions/Attacking/AttackCircle.cs) | Radial horizontal distance check (`range = 4f`). *Currently unused by `EnemyController`.* |
+| `AttackWithCone` | [AttackWithCone.cs](../Assets/Scripts/Gameplay/Actions/Attacking/AttackWithCone.cs) | Horizontal cone dot-product check (`range = 5f`, `halfAngleDeg = 30f`). *Currently unused by `EnemyController`.* |
+| `GettingUp` | [GettingUp.cs](../Assets/Scripts/Gameplay/Actions/Events/GettingUp.cs) | Disables `navMeshAgent` during `preparing`, transitions back to `pursuingState` or `idlingState` on complete/cancel. |
+
+## 2. Stats, Formulas & Interaction Pipeline
+
+```mermaid
+flowchart LR
+    Source["Source Stats (StatProfile + Level + StatModifiers)"] -->|"GetDamage(isCritical)"| Calc["EntityManager.CalculateDamage"]
+    Ctx["InteractionContext (FinalValuePercentage)"] --> Calc
+    Calc -->|"raw * FinalValuePercentage"| Mit["Target Stats.MitigateDamage"]
+    Mit -->|"Max(0, incoming - EffectiveDefense)"| HP["Target Entity.AddHealth(-mitigated)"]
+    HP -->|"<= 0"| Die["OnControllerDied + AddExperience(target.Level)"]
+```
+
+### Stat Aggregation ([Entity.cs](../Assets/Scripts/Gameplay/Actors/Entities/Entity.cs), [Stats.cs](../Assets/Scripts/Gameplay/Actors/Entities/Stats.cs))
+`Entity.UpdateStats()` rebuilds `stats` from `StatProfile.CreateBaseStats()`, adds `StatProfile.GetBonus(Level)` (`gain * (Max(1, Level) - 1)`), and sequentially adds every active `StatModifier.Stats` (`PersistentStat`, `Equipment`, `Buff`).
+
+Derived properties in `Stats`:
+- `Damage = BaseDamage * (1f + BaseDamagePerc)`
+- `EffectiveAttackSpeed = AttackSpeed * (1f + AttackSpeedPerc)`
+- `EffectiveDefense = Defense * (1f + DefensePerc)`
+- `GetDamage(isCritical) = isCritical ? Damage * CriticalDamage : Damage`
+- `MitigateDamage(incoming) = Max(0f, incoming - EffectiveDefense)`
+- `IsInRange(origin, target)`: horizontal (`y = 0`) squared distance `<= Range * Range` (`Range > 0f`)
+- **Leveling:** `LevelUpExperience = Level * 2f`. Reaching threshold calls `SetLevel(Level + 1)` and resets `CurrentExperience = 0f`.
+
+### Known Combat Gaps
+1. **`MaxHealthPerc` Ignored:** `Stats.MaxHealthPerc` is rolled on `EquipmentDrop` but never applied in `Stats` or `Entity.AddHealth`.
+2. **Buff Stacks:** `Buff.AddStack()` increments `StackCount`, but `Entity.UpdateStats()` adds `modifier.Stats` once regardless of `StackCount`.
+
+## 3. Weapons, Skills, Equipment & Currencies
+
+- **Weapons:** [CombatHandler.cs](../Assets/Scripts/Gameplay/Combat/CombatHandler.cs) spawns `startingWeapon` under `weaponSocket`, routes `AnimationEventReceiver.ShootRequested` -> `Weapon.StartAttack(origin)` and `AttackEnded` -> `Weapon.CancelPreparedAttack()`, and relays `OnAttackConfirmed` to `Controller.AttackController`.
+- **Ice Ranged Weapon:** [IceWeapon.cs](../Assets/Scripts/Gameplay/Combat/Weapons/Ranged/IceWeapon.cs) enforces `1f / Max(0.01f, EffectiveAttackSpeed)` cooldown, fires `OnCast(origin, velocity, Range, ConfirmContact)`, spawns `MultishotChance` extra shots at `0.1 s` intervals, and bridges particle collisions via [IceParticleDamage.cs](../Assets/Scripts/Gameplay/Combat/Weapons/Ranged/IceParticleDamage.cs).
+- **Skills:** [Skill.cs](../Assets/Scripts/Gameplay/Skills/Skill.cs) (`SlowSkill` 50% slow debuff on hit; `ShatterSkill` stack trigger on hit) and [SkillProfileAsset.cs](../Assets/Scripts/Gameplay/Skills/SkillProfileAsset.cs). *Note: `Controller.skills` are not automatically enabled on spawn, and `SkillProfileAsset` is currently unused by `Skill` subclasses.*
+- **Equipment & Drops:** [Equipment.cs](../Assets/Scripts/Gameplay/Equipment/Equipment.cs) (`SlotType.Rune`, `Rarity` `Common`..`Legendary`), [Rune.cs](../Assets/Scripts/Gameplay/Equipment/Rune.cs), [EquipmentRaritySettings.cs](../Assets/Scripts/Gameplay/Equipment/EquipmentRaritySettings.cs) (1–5 stat lines), [EquipmentDrop.cs](../Assets/Scripts/Gameplay/Equipment/EquipmentDrop.cs) (non-allocating 12-bit mask line selection across 12 `Vector2` stat ranges), and [EquipmentDropTable.cs](../Assets/Scripts/Gameplay/Equipment/EquipmentDropTable.cs) (weighted drop selection).
+- **Currencies:** [Currency.cs](../Assets/Scripts/Gameplay/Currencies/Currency.cs), [EssenceCurrency.cs](../Assets/Scripts/Gameplay/Currencies/EssenceCurrency.cs), [AetherCurrency.cs](../Assets/Scripts/Gameplay/Currencies/AetherCurrency.cs), and [CurrencyData.cs](../Assets/Scripts/Gameplay/Currencies/CurrencyData.cs).

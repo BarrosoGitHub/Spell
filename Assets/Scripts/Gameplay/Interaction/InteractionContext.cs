@@ -11,5 +11,5 @@ public class InteractionContext
     public float Value { get; set; }
     public bool IsCritical { get; set; }
     public bool ApplyOnHitEffects { get; set; } = true;
-    public float FinalValuePercentage { get; set; }
+    public float FinalValuePercentage { get; set; } = 1f;
 }

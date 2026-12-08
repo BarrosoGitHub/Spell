@@ -21,6 +21,8 @@ Shader "Spell/Ice Effect"
         _NoiseStrength ("Coverage Noise Strength", Range(0, 1)) = 0.75
         _RimPower ("Rim Power", Range(0.5, 8)) = 3
         _RimStrength ("Rim Strength", Range(0, 3)) = 0.4
+        _FacetStrength ("Crystal Facet Contrast", Range(0, 1)) = 0.35
+        _StylizeStrength ("Stylized Shading", Range(0, 1)) = 0.5
 
         [Toggle] _UseSphereMask ("Use Sphere Mask", Float) = 0
         _MaskCenter ("Sphere Center (World Space)", Vector) = (0, 0, 0, 0)
@@ -78,6 +80,8 @@ Shader "Spell/Ice Effect"
                 half _NoiseStrength;
                 half _RimPower;
                 half _RimStrength;
+                half _FacetStrength;
+                half _StylizeStrength;
                 half _UseSphereMask;
                 half _UseTextureMask;
             CBUFFER_END
@@ -134,12 +138,13 @@ Shader "Spell/Ice Effect"
                 return lerp(lower, upper, blend.z);
             }
 
-            float CrackMask(float3 position)
+            float CrackMask(float3 position, out half cellTone)
             {
                 float3 cell = floor(position);
                 float3 localPosition = frac(position);
                 float closest = 8.0;
                 float secondClosest = 8.0;
+                float3 bestCell = cell;
 
                 // Nearest-cell distance differences form UV-independent fracture boundaries.
                 [unroll]
@@ -152,14 +157,24 @@ Shader "Spell/Ice Effect"
                         for (int x = -1; x <= 1; x++)
                         {
                             float3 neighbour = float3(x, y, z);
-                            float3 offset = neighbour + Hash(cell + neighbour) - localPosition;
+                            float3 cellCoord = cell + neighbour;
+                            float3 offset = neighbour + Hash(cellCoord) - localPosition;
                             float squaredDistance = dot(offset, offset);
-                            secondClosest = min(secondClosest, max(closest, squaredDistance));
-                            closest = min(closest, squaredDistance);
+                            if (squaredDistance < closest)
+                            {
+                                secondClosest = closest;
+                                closest = squaredDistance;
+                                bestCell = cellCoord;
+                            }
+                            else if (squaredDistance < secondClosest)
+                            {
+                                secondClosest = squaredDistance;
+                            }
                         }
                     }
                 }
 
+                cellTone = Hash(bestCell).x;
                 float edgeDistance = sqrt(secondClosest) - sqrt(closest);
                 float width = max(_CrackWidth, 0.001);
                 float antialiasing = max(fwidth(edgeDistance), 0.001);
@@ -208,6 +223,12 @@ Shader "Spell/Ice Effect"
                 clip(mask * saturate(_IceAmount) * _Opacity * _IceColor.a - 0.0001);
 
                 float noise = FrostNoise(input.patternPosition * max(_NoiseScale, 0.001));
+                if (_UseSphereMask > 0.5)
+                {
+                    // Break up the feathered perimeter with crystal noise while staying inside _MaskRadius.
+                    float edgeBreakup = (noise - 0.5) * saturate(_NoiseStrength) * 0.65;
+                    mask = saturate(mask + edgeBreakup * (1.0 - abs(mask * 2.0 - 1.0)));
+                }
                 float noiseFeather = max(fwidth(noise) * 1.5, 0.015);
                 float threshold = lerp(-noiseFeather, 1.0 + noiseFeather, saturate(_IceAmount));
                 float growingCoverage = 1.0 - smoothstep(threshold - noiseFeather, threshold + noiseFeather, noise);
@@ -220,24 +241,35 @@ Shader "Spell/Ice Effect"
                 half frost = saturate(_FrostStrength) * lerp(0.35h, 1.0h, noise);
                 half3 color = lerp(_IceColor.rgb, _FrostColor.rgb, frost);
 
+                half cracks = 0.0h;
+                half cellTone = 0.5h;
+                if (_CrackStrength > 0.0h || _FacetStrength > 0.0h)
+                    cracks = CrackMask(input.patternPosition * max(_CrackScale, 0.001), cellTone);
+
+                half facetShade = lerp(1.0h, lerp(0.76h, 1.24h, cellTone), saturate(_FacetStrength));
+                color *= facetShade;
+
                 Light mainLight = GetMainLight();
                 half diffuse = saturate(dot(normalWS, mainLight.direction));
-                half3 lighting = 0.3h + mainLight.color * mainLight.distanceAttenuation * (0.2h + diffuse * 0.8h);
+                half stylizedDiffuse = lerp(diffuse, smoothstep(0.15h, 0.45h, diffuse), saturate(_StylizeStrength));
+                half3 lighting = 0.3h + mainLight.color * mainLight.distanceAttenuation * (0.2h + stylizedDiffuse * 0.8h);
                 color *= lerp(half3(1, 1, 1), lighting, saturate(_LightInfluence));
 
                 half3 halfDirection = SafeNormalize(mainLight.direction + viewDirection);
                 half smoothness = saturate(_Smoothness) * (1.0h - frost * 0.6h);
                 half specular = pow(saturate(dot(normalWS, halfDirection)), lerp(8.0h, 128.0h, smoothness));
-                color += mainLight.color * specular * (0.2h + smoothness * 0.8h);
+                half stylizedSpecular = lerp(specular, smoothstep(0.25h, 0.45h, specular), saturate(_StylizeStrength) * 0.65h);
+                color += mainLight.color * stylizedSpecular * (0.2h + smoothness * 0.8h);
 
                 half rim = pow(1.0h - saturate(dot(normalWS, viewDirection)), max(_RimPower, 0.5h));
-                color += _FrostColor.rgb * rim * max(_RimStrength, 0.0h);
+                half stylizedRim = lerp(rim, smoothstep(0.3h, 0.65h, rim), saturate(_StylizeStrength) * 0.75h);
+                color += _FrostColor.rgb * stylizedRim * max(_RimStrength, 0.0h);
 
                 if (_CrackStrength > 0.0h)
                 {
-                    half cracks = CrackMask(input.patternPosition * max(_CrackScale, 0.001)) * saturate(_CrackStrength);
-                    color *= 1.0h - cracks * 0.6h;
-                    color += _CrackColor.rgb * cracks * max(_CrackGlow, 0.0h);
+                    half activeCracks = cracks * saturate(_CrackStrength);
+                    color *= 1.0h - activeCracks * 0.6h;
+                    color += _CrackColor.rgb * activeCracks * max(_CrackGlow, 0.0h);
                 }
 
                 return half4(color, alpha);

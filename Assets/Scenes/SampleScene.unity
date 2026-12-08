@@ -1478,6 +1478,10 @@ MonoBehaviour:
     prefab: {fileID: 6386950610961032804, guid: 654d262dd706f45e390483771b03e81b, type: 3}
     size: 10
     maxSize: 100
+  - tag: Mutated
+    prefab: {fileID: 4646462174189187502, guid: aa7b3fb7b473141cfaf3c96d08ce7b22, type: 3}
+    size: 5
+    maxSize: 100
 --- !u!1 &1987863751
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,79 +4,43 @@ using UnityEngine;
 public class PlayerAnimationController : MonoBehaviour
 {
     private const float AttackTriggerResetDelaySeconds = 1f;
-    private const int AttackAnimationCount = 3;
+    private const int AttackAnimationCount = 2;
+    private const string AttackLayerName = "Boxing Attacks";
+
     private static readonly WaitForSeconds AttackTriggerResetDelay = new WaitForSeconds(AttackTriggerResetDelaySeconds);
+    private static readonly int HorizontalSpeed = Animator.StringToHash("HorizontalSpeed");
+    private static readonly int VerticalSpeed = Animator.StringToHash("VerticalSpeed");
+    private static readonly int Grounded = Animator.StringToHash("Grounded");
+    private static readonly int Moving = Animator.StringToHash("Moving");
+    private static readonly int Preparing = Animator.StringToHash("Preparing");
+    private static readonly int Executing = Animator.StringToHash("Executing");
+    private static readonly int ActionIndex = Animator.StringToHash("ActionIndex");
+    private static readonly int MovingBackward = Animator.StringToHash("MovingBackward");
+    private static readonly int OnAttack = Animator.StringToHash("OnAttack");
+    private static readonly int AttackIndex = Animator.StringToHash("AttackIndex");
 
     public PlayerController playerController;
     [SerializeField] private PlayerAnimationData animationData = new();
 
     private Animator animator;
+
     private Vector3 lastVelocity;
     private Quaternion currentTilt = Quaternion.identity;
-    private static int HorizontalSpeed, VerticalSpeed, Grounded, Moving, Preparing, Executing, ActionIndex, MovingBackward, OnAttack, AttackIndex;
 
     private int attackLayerIndex = -1;
     private int nextAttackIndex;
     private Coroutine attackTriggerReset;
 
-    void Awake()
+    private void Awake()
     {
         animator = GetComponent<Animator>();
-        attackLayerIndex = animator.GetLayerIndex("Boxing Attacks");
-
-        HorizontalSpeed = Animator.StringToHash("HorizontalSpeed");
-        VerticalSpeed = Animator.StringToHash("VerticalSpeed");
-        Grounded = Animator.StringToHash("Grounded");
-        Moving = Animator.StringToHash("Moving");
-        Preparing = Animator.StringToHash("Preparing");
-        Executing = Animator.StringToHash("Executing");
-        ActionIndex = Animator.StringToHash("ActionIndex");
-        MovingBackward = Animator.StringToHash("MovingBackward");
-        OnAttack = Animator.StringToHash("OnAttack");
-        AttackIndex = Animator.StringToHash("AttackIndex");
-
+        if (animator) attackLayerIndex = animator.GetLayerIndex(AttackLayerName);
     }
 
-    public void SetMovingBackward(bool movingBackward)
-    {
-        if (animator) animator.SetBool(MovingBackward, movingBackward);
-    }
-
-    void Start()
+    private void Start()
     {
         SetOnEnterState();
         SetOnFixedUpdateState();
-    }
-
-    private void SetOnEnterState()
-    {
-        playerController.movingState.OnEnterState += () =>
-        {
-            transform.position = playerController.transform.position;
-            lastVelocity = playerController.rb.linearVelocity;
-        };
-    }
-
-    private void SetOnFixedUpdateState()
-    {
-        playerController.movingState.OnFixedUpdate += () =>
-        {
-            UpdateBodyPosition(Vector3.down * animationData.heightOffset);
-            UpdateBodyTilt();
-            UpdateBodyRotation();
-        };
-
-        playerController.ActionInstances[0].preparing.OnFixedUpdate += () =>
-        {
-            UpdateBodyPosition(Vector3.zero);
-            UpdateBodyRotation();
-        };
-
-        playerController.ActionInstances[0].executing.OnFixedUpdate += () =>
-        {
-            UpdateBodyPosition(Vector3.zero);
-            UpdateBodyRotation();
-        };
     }
 
     private void Update()
@@ -84,90 +48,184 @@ public class PlayerAnimationController : MonoBehaviour
         UpdateAnimationFloatValues();
     }
 
+    private void OnEnable()
+    {
+        if (!playerController) return;
+
+        GroundedValueChanged(playerController.IsGrounded);
+        UpdateState(playerController.State);
+
+        playerController.OnGroundedChanged += GroundedValueChanged;
+        playerController.OnActionInstancePerformed += ActionValueChanged;
+        playerController.OnStateChanged += UpdateState;
+        playerController.OnTryExecuteAttack += PlayAttackAnimation;
+    }
+
+    private void OnDisable()
+    {
+        nextAttackIndex = 0;
+        currentTilt = Quaternion.identity;
+        lastVelocity = Vector3.zero;
+        ResetAttackTrigger();
+
+        if (!playerController) return;
+
+        playerController.OnGroundedChanged -= GroundedValueChanged;
+        playerController.OnActionInstancePerformed -= ActionValueChanged;
+        playerController.OnStateChanged -= UpdateState;
+        playerController.OnTryExecuteAttack -= PlayAttackAnimation;
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeStateCallbacks();
+    }
+
+    public void SetMovingBackward(bool movingBackward)
+    {
+        if (animator) animator.SetBool(MovingBackward, movingBackward);
+    }
+
+    private void SetOnEnterState()
+    {
+        if (!playerController || playerController.movingState == null) return;
+
+        playerController.movingState.OnEnterState += EnterMovingState;
+    }
+
+    private void SetOnFixedUpdateState()
+    {
+        if (!playerController) return;
+
+        if (playerController.movingState != null)
+            playerController.movingState.OnFixedUpdate += FixedUpdateMovingState;
+
+        if (playerController.ActionInstances == null || playerController.ActionInstances.Count == 0) return;
+
+        ActionInstance primaryAction = playerController.ActionInstances[0];
+        primaryAction.preparing.OnFixedUpdate += FixedUpdateActionState;
+        primaryAction.executing.OnFixedUpdate += FixedUpdateActionState;
+    }
+
+    private void UpdateAnimationFloatValues()
+    {
+        if (!animator || !playerController || !playerController.rb) return;
+
+        Vector3 velocity = playerController.rb.linearVelocity;
+        float horizontalSpeed = new Vector3(velocity.x, 0f, velocity.z).magnitude;
+        animator.SetFloat(HorizontalSpeed, horizontalSpeed);
+        animator.SetFloat(VerticalSpeed, velocity.y);
+    }
+
     private void UpdateBodyPosition(Vector3 offset)
     {
-        Transform model = transform;
-        Transform controllerTransform = playerController.transform;
-        Vector3 targetPosition = controllerTransform.position + offset;
+        if (!playerController) return;
 
-        model.position = Vector3.Lerp(
-            model.position,
+        Vector3 targetPosition = playerController.transform.position + offset;
+        transform.position = Vector3.Lerp(
+            transform.position,
             targetPosition,
             animationData.positionFollowSpeed * Time.fixedDeltaTime
         );
     }
 
-    private void UpdateBodyRotation()
-    {
-        Transform model = transform;
-        Transform controller = playerController.transform;
-
-        Quaternion targetRotation = Quaternion.LookRotation(controller.forward, Vector3.up) * currentTilt;
-
-        model.rotation = Quaternion.Slerp(
-            model.rotation,
-            targetRotation,
-            animationData.rotationFollowSpeed * Time.fixedDeltaTime
-        );
-
-        lastVelocity = playerController.rb.linearVelocity;
-    }
-
     private void UpdateBodyTilt()
     {
-        Vector3 worldAcceleration = (playerController.rb.linearVelocity - lastVelocity) / Time.fixedDeltaTime;
+        if (!playerController || !playerController.rb) return;
+
+        Vector3 currentVelocity = playerController.rb.linearVelocity;
+        Vector3 worldAcceleration = (currentVelocity - lastVelocity) / Time.fixedDeltaTime;
         Vector3 localAcceleration = playerController.transform.InverseTransformDirection(worldAcceleration);
 
         float pitchAngle = Mathf.Clamp(
             animationData.accelerationTiltStrength,
             -animationData.maxTiltAngle,
             animationData.maxTiltAngle
-        ); float rollAngle = Mathf.Clamp(-localAcceleration.x * animationData.accelerationTiltStrength, -animationData.maxTiltAngle, animationData.maxTiltAngle);
+        );
+        float rollAngle = Mathf.Clamp(
+            -localAcceleration.x * animationData.accelerationTiltStrength,
+            -animationData.maxTiltAngle,
+            animationData.maxTiltAngle
+        );
 
         Quaternion targetTilt = Quaternion.Euler(pitchAngle, 0f, rollAngle);
-
         currentTilt = Quaternion.Slerp(
             currentTilt,
             targetTilt,
             animationData.tiltResponseSpeed * Time.fixedDeltaTime
         );
+        lastVelocity = currentVelocity;
+    }
+
+    private void UpdateBodyRotation()
+    {
+        if (!playerController) return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(playerController.transform.forward, Vector3.up) * currentTilt;
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            targetRotation,
+            animationData.rotationFollowSpeed * Time.fixedDeltaTime
+        );
     }
 
     private void UpdateState(State state)
     {
+        if (!animator || !playerController || state == null) return;
+
         if (state != playerController.movingState)
             ResetAttackTrigger();
-        animator.SetBool(Moving, state == playerController.movingState);
 
-        animator.SetBool(Preparing, playerController.State.Type == StateType.PREPARING);
-        animator.SetBool(Executing, playerController.State.Type == StateType.EXECUTING);
+        animator.SetBool(Moving, state == playerController.movingState);
+        animator.SetBool(Preparing, state.Type == StateType.PREPARING);
+        animator.SetBool(Executing, state.Type == StateType.EXECUTING);
     }
 
-    private void UpdateAnimationFloatValues()
+    private void EnterMovingState()
     {
-        animator.SetFloat(HorizontalSpeed, new Vector3(playerController.rb.linearVelocity.x, 0, playerController.rb.linearVelocity.z).magnitude);
-        animator.SetFloat(VerticalSpeed, playerController.rb.linearVelocity.y);
+        if (!playerController) return;
+
+        transform.position = playerController.transform.position;
+        if (playerController.rb)
+            lastVelocity = playerController.rb.linearVelocity;
+    }
+
+    private void FixedUpdateMovingState()
+    {
+        UpdateBodyPosition(Vector3.down * animationData.heightOffset);
+        UpdateBodyTilt();
+        UpdateBodyRotation();
+    }
+
+    private void FixedUpdateActionState()
+    {
+        UpdateBodyPosition(Vector3.zero);
+        UpdateBodyRotation();
     }
 
     private void GroundedValueChanged(bool isGrounded)
     {
         if (!isGrounded) ResetAttackTrigger();
-        animator.SetBool(Grounded, isGrounded);
+        if (animator) animator.SetBool(Grounded, isGrounded);
     }
 
     private void ActionValueChanged(ActionInstance action)
     {
+        if (!animator || !playerController || playerController.ActionInstances == null) return;
+
         animator.SetInteger(ActionIndex, playerController.ActionInstances.IndexOf(action));
     }
 
     private void PlayAttackAnimation(Weapon weapon, Vector3 aimPoint)
     {
         if (!animator) return;
+
         animator.SetInteger(AttackIndex, nextAttackIndex);
         if (attackLayerIndex >= 0) animator.SetLayerWeight(attackLayerIndex, 1f);
         animator.SetTrigger(OnAttack);
         nextAttackIndex = (nextAttackIndex + 1) % AttackAnimationCount;
-        if (attackTriggerReset != null) StopCoroutine(attackTriggerReset);
+
+        StopAttackTriggerReset();
         attackTriggerReset = StartCoroutine(ResetAttackTriggerAfterDelay());
     }
 
@@ -180,36 +238,32 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void ResetAttackTrigger()
     {
-        if (attackTriggerReset != null)
-        {
-            StopCoroutine(attackTriggerReset);
-            attackTriggerReset = null;
-        }
+        StopAttackTriggerReset();
         if (animator) animator.ResetTrigger(OnAttack);
     }
 
-    private void OnEnable()
+    private void StopAttackTriggerReset()
     {
-        if (animator)
+        if (attackTriggerReset == null) return;
+
+        StopCoroutine(attackTriggerReset);
+        attackTriggerReset = null;
+    }
+
+    private void UnsubscribeStateCallbacks()
+    {
+        if (!playerController) return;
+
+        if (playerController.movingState != null)
         {
-            GroundedValueChanged(playerController.IsGrounded);
-            if (playerController.State != null)
-                UpdateState(playerController.State);
+            playerController.movingState.OnEnterState -= EnterMovingState;
+            playerController.movingState.OnFixedUpdate -= FixedUpdateMovingState;
         }
-        playerController.OnGroundedChanged += GroundedValueChanged;
-        playerController.OnActionInstancePerformed += ActionValueChanged;
-        playerController.OnStateChanged += UpdateState;
-        playerController.OnTryExecuteAttack += PlayAttackAnimation;
-    }
 
-    private void OnDisable()
-    {
-        nextAttackIndex = 0;
-        ResetAttackTrigger();
-        playerController.OnGroundedChanged -= GroundedValueChanged;
-        playerController.OnActionInstancePerformed -= ActionValueChanged;
-        playerController.OnStateChanged -= UpdateState;
-        playerController.OnTryExecuteAttack -= PlayAttackAnimation;
-    }
+        if (playerController.ActionInstances == null || playerController.ActionInstances.Count == 0) return;
 
+        ActionInstance primaryAction = playerController.ActionInstances[0];
+        primaryAction.preparing.OnFixedUpdate -= FixedUpdateActionState;
+        primaryAction.executing.OnFixedUpdate -= FixedUpdateActionState;
+    }
 }

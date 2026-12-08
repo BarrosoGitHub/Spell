@@ -22,6 +22,8 @@ public sealed class IceEffect : MonoBehaviour
     private static readonly int NoiseStrength = Shader.PropertyToID("_NoiseStrength");
     private static readonly int RimPower = Shader.PropertyToID("_RimPower");
     private static readonly int RimStrength = Shader.PropertyToID("_RimStrength");
+    private static readonly int FacetStrength = Shader.PropertyToID("_FacetStrength");
+    private static readonly int StylizeStrength = Shader.PropertyToID("_StylizeStrength");
     private static readonly int UseSphereMask = Shader.PropertyToID("_UseSphereMask");
     private static readonly int MaskCenter = Shader.PropertyToID("_MaskCenter");
     private static readonly int MaskRadius = Shader.PropertyToID("_MaskRadius");
@@ -32,6 +34,8 @@ public sealed class IceEffect : MonoBehaviour
     [SerializeField] private IceEffectData effectData = new IceEffectData();
     [Tooltip("Leave empty to use the included ice material.")]
     [SerializeField] private Material iceMaterial;
+    [Tooltip("When off, visual shader properties come directly from the Ice Material asset. Enable to override them per object.")]
+    [SerializeField] private bool overrideMaterialProperties;
     [Tooltip("Leave empty to discover mesh and skinned-mesh renderers below this object once.")]
     [SerializeField] private Renderer[] targetRenderers;
     [Tooltip("Optional sphere center, such as a hand bone. Empty means the whole model.")]
@@ -40,6 +44,7 @@ public sealed class IceEffect : MonoBehaviour
     private enum AreaMode { Model, Anchor, Point }
 
     private IceEffectOverlay[] overlays;
+    private Material activeMaterial;
     private MaterialPropertyBlock properties;
     private AreaMode areaMode;
     private Transform areaAnchor;
@@ -53,6 +58,7 @@ public sealed class IceEffect : MonoBehaviour
     private bool appearanceDirty;
 
     public float Amount => amount;
+    public bool IsTransitioning => amount != targetAmount;
 
     private void OnEnable()
     {
@@ -67,10 +73,11 @@ public sealed class IceEffect : MonoBehaviour
         if (amount <= 0f) return;
         UpdateArea();
         if (amount <= 0f) return;
+        float activeThickness = GetActiveThickness();
         for (int i = 0; i < overlays.Length; i++)
         {
             if (!overlays[i]) continue;
-            overlays[i].Synchronize(effectData.thickness);
+            overlays[i].Synchronize(activeThickness);
             overlays[i].SetProperties(properties);
             overlays[i].SetVisible(true);
         }
@@ -101,9 +108,12 @@ public sealed class IceEffect : MonoBehaviour
 
     public void FreezeAt(Vector3 worldPosition)
     {
+        Vector3 targetLocalPoint = transform.InverseTransformPoint(worldPosition);
+        if (areaMode != AreaMode.Point || (localAreaPoint - targetLocalPoint).sqrMagnitude > 0.0001f)
+            amount = 0f;
         areaMode = AreaMode.Point;
         areaAnchor = null;
-        localAreaPoint = transform.InverseTransformPoint(worldPosition);
+        localAreaPoint = targetLocalPoint;
         BeginTransition(1f, effectData.freezeSeconds);
     }
 
@@ -114,9 +124,23 @@ public sealed class IceEffect : MonoBehaviour
             Debug.LogError("FreezeAt requires an area anchor, such as a hand bone.", this);
             return;
         }
+        if (areaMode != AreaMode.Anchor || areaAnchor != anchor)
+            amount = 0f;
         areaMode = AreaMode.Anchor;
         areaAnchor = anchor;
         BeginTransition(1f, effectData.freezeSeconds);
+    }
+
+    public void SnapFreezeAt(Transform anchor)
+    {
+        if (!anchor)
+        {
+            Debug.LogError("SnapFreezeAt requires an area anchor, such as a hand bone.", this);
+            return;
+        }
+        areaMode = AreaMode.Anchor;
+        areaAnchor = anchor;
+        BeginTransition(1f, 0f);
     }
 
     [ContextMenu("Thaw")]
@@ -135,6 +159,12 @@ public sealed class IceEffect : MonoBehaviour
     public void PlayAt(Vector3 worldPosition)
     {
         FreezeAt(worldPosition);
+        ScheduleThaw();
+    }
+
+    public void PlayAt(Transform anchor)
+    {
+        FreezeAt(anchor);
         ScheduleThaw();
     }
 
@@ -210,7 +240,7 @@ public sealed class IceEffect : MonoBehaviour
         transitionElapsed += Time.deltaTime;
         float progress = transitionDuration > 0f ? Mathf.Clamp01(transitionElapsed / transitionDuration) : 1f;
         amount = Mathf.Lerp(transitionStartAmount, targetAmount, Mathf.SmoothStep(0f, 1f, progress));
-        properties.SetFloat(IceAmount, amount * Mathf.Clamp01(effectData.coverage));
+        properties.SetFloat(IceAmount, GetEffectiveIceAmount());
         UpdateVisibility();
     }
 
@@ -223,25 +253,33 @@ public sealed class IceEffect : MonoBehaviour
     private void UpdateProperties()
     {
         appearanceDirty = false;
-        properties.SetFloat(IceAmount, amount * Mathf.Clamp01(effectData.coverage));
-        properties.SetColor(IceColor, effectData.iceColor);
-        properties.SetColor(FrostColor, effectData.frostColor);
-        properties.SetFloat(FrostStrength, Mathf.Clamp01(effectData.frostStrength));
-        properties.SetFloat(Opacity, Mathf.Clamp01(effectData.opacity));
-        properties.SetFloat(Thickness, Mathf.Max(0f, effectData.thickness));
-        properties.SetFloat(Smoothness, Mathf.Clamp01(effectData.smoothness));
-        properties.SetFloat(LightInfluence, Mathf.Clamp01(effectData.lightInfluence));
-        properties.SetFloat(CrackStrength, Mathf.Clamp01(effectData.crackStrength));
-        properties.SetFloat(CrackScale, Mathf.Max(0.001f, effectData.cracksPerMetre));
-        properties.SetFloat(CrackWidth, Mathf.Clamp(effectData.crackWidth, 0.001f, 0.2f));
-        properties.SetColor(CrackColor, effectData.crackColor);
-        properties.SetFloat(CrackGlow, Mathf.Max(0f, effectData.crackGlow));
-        properties.SetFloat(NoiseScale, Mathf.Max(0.001f, effectData.noisePerMetre));
-        properties.SetFloat(NoiseStrength, Mathf.Clamp01(effectData.noiseStrength));
-        properties.SetFloat(RimPower, Mathf.Max(0.5f, effectData.rimPower));
-        properties.SetFloat(RimStrength, Mathf.Max(0f, effectData.rimStrength));
-        properties.SetTexture(MaskTexture, effectData.maskTexture ? effectData.maskTexture : Texture2D.whiteTexture);
-        properties.SetFloat(UseTextureMask, effectData.maskTexture ? 1f : 0f);
+        properties.Clear();
+        properties.SetFloat(IceAmount, GetEffectiveIceAmount());
+
+        if (overrideMaterialProperties)
+        {
+            properties.SetColor(IceColor, effectData.iceColor);
+            properties.SetColor(FrostColor, effectData.frostColor);
+            properties.SetFloat(FrostStrength, Mathf.Clamp01(effectData.frostStrength));
+            properties.SetFloat(Opacity, Mathf.Clamp01(effectData.opacity));
+            properties.SetFloat(Thickness, Mathf.Max(0f, effectData.thickness));
+            properties.SetFloat(Smoothness, Mathf.Clamp01(effectData.smoothness));
+            properties.SetFloat(LightInfluence, Mathf.Clamp01(effectData.lightInfluence));
+            properties.SetFloat(CrackStrength, Mathf.Clamp01(effectData.crackStrength));
+            properties.SetFloat(CrackScale, Mathf.Max(0.001f, effectData.cracksPerMetre));
+            properties.SetFloat(CrackWidth, Mathf.Clamp(effectData.crackWidth, 0.001f, 0.2f));
+            properties.SetColor(CrackColor, effectData.crackColor);
+            properties.SetFloat(CrackGlow, Mathf.Max(0f, effectData.crackGlow));
+            properties.SetFloat(NoiseScale, Mathf.Max(0.001f, effectData.noisePerMetre));
+            properties.SetFloat(NoiseStrength, Mathf.Clamp01(effectData.noiseStrength));
+            properties.SetFloat(RimPower, Mathf.Max(0.5f, effectData.rimPower));
+            properties.SetFloat(RimStrength, Mathf.Max(0f, effectData.rimStrength));
+            properties.SetFloat(FacetStrength, Mathf.Clamp01(effectData.facetStrength));
+            properties.SetFloat(StylizeStrength, Mathf.Clamp01(effectData.stylizeStrength));
+            properties.SetTexture(MaskTexture, effectData.maskTexture ? effectData.maskTexture : Texture2D.whiteTexture);
+            properties.SetFloat(UseTextureMask, effectData.maskTexture ? 1f : 0f);
+        }
+
         UpdateArea();
         for (int i = 0; i < overlays.Length; i++)
             if (overlays[i]) overlays[i].SetProperties(properties);
@@ -257,8 +295,28 @@ public sealed class IceEffect : MonoBehaviour
         Vector3 center = areaMode == AreaMode.Anchor ? areaAnchor.position : transform.TransformPoint(localAreaPoint);
         properties.SetFloat(UseSphereMask, areaMode == AreaMode.Model ? 0f : 1f);
         properties.SetVector(MaskCenter, center);
-        properties.SetFloat(MaskRadius, Mathf.Max(0.001f, effectData.radius));
-        properties.SetFloat(MaskFeather, Mathf.Max(0f, effectData.feather));
+        if (overrideMaterialProperties)
+        {
+            properties.SetFloat(MaskRadius, Mathf.Max(0.001f, effectData.radius));
+            properties.SetFloat(MaskFeather, Mathf.Max(0f, effectData.feather));
+        }
+    }
+
+    private float GetEffectiveIceAmount()
+    {
+        float coverage = overrideMaterialProperties ? Mathf.Clamp01(effectData.coverage) : 1f;
+        return amount * coverage;
+    }
+
+    private float GetActiveThickness()
+    {
+        if (overrideMaterialProperties)
+            return effectData.thickness;
+
+        if (activeMaterial && activeMaterial.HasProperty(Thickness))
+            return activeMaterial.GetFloat(Thickness);
+
+        return effectData.thickness;
     }
 
     private bool EnsureOverlays()
@@ -275,6 +333,7 @@ public sealed class IceEffect : MonoBehaviour
             Debug.LogError("IceEffect requires the supplied IceEffect material or a material using Spell/Ice Effect.", this);
             return false;
         }
+        activeMaterial = material;
         Renderer[] sources = targetRenderers != null && targetRenderers.Length > 0
             ? targetRenderers : GetComponentsInChildren<Renderer>(true);
         List<IceEffectOverlay> created = new List<IceEffectOverlay>(sources.Length);
@@ -305,6 +364,7 @@ public sealed class IceEffect : MonoBehaviour
             else DestroyImmediate(overlayObject);
         }
         overlays = null;
+        activeMaterial = null;
         properties = null;
         appearanceDirty = false;
     }

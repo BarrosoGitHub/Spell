@@ -23,9 +23,12 @@ public sealed class ShatterSkill : Skill
 
     private void Shatter(Controller target, InteractionContext shot)
     {
+        if (target == null || shot?.Source == null) return;
+
         shot.Source.AttackController(target, new InteractionContext
         {
             Type = InteractionType.Attack,
+            ApplyOnHitEffects = false,
             FinalValuePercentage = shot.FinalValuePercentage //Skill damage
         });
     }

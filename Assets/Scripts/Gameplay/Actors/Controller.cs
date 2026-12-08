@@ -132,7 +132,11 @@ public abstract class Controller : MonoBehaviour
 
     public void AttackController(Controller target)
     {
-        Interact(target, new InteractionContext { Type = InteractionType.Attack });
+        Interact(target, new InteractionContext
+        {
+            Type = InteractionType.Attack,
+            FinalValuePercentage = 1f
+        });
     }
 
     public void AttackController(Controller target, InteractionContext context)
@@ -149,7 +153,7 @@ public abstract class Controller : MonoBehaviour
             return;
         }
 
-        if (result.Type == InteractionType.Attack)
+        if (result.Type == InteractionType.Attack && result.ApplyOnHitEffects)
             OnHit?.Invoke(other, result);
     }
 

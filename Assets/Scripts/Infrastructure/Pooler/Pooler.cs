@@ -25,6 +25,11 @@ public class Pooler : MonoBehaviour
 
         foreach (Pool pool in pools)
         {
+            if (pool == null || string.IsNullOrEmpty(pool.tag) || pool.prefab == null)
+                continue;
+            if (poolDictionary.ContainsKey(pool.tag))
+                continue;
+
             ObjectPool<GameObject> objectPool = new(() => 
                 {
                     GameObject instance = Instantiate(pool.prefab);
@@ -63,14 +68,27 @@ public class Pooler : MonoBehaviour
 
     public static GameObject SpawnFromPool(string tag, Vector3 position, Quaternion rotation)
     {
-        GameObject gameObject = poolDictionary[tag].Get();
-        gameObject.transform.SetPositionAndRotation(position, rotation);
+        if (poolDictionary == null || string.IsNullOrEmpty(tag) || !poolDictionary.TryGetValue(tag, out ObjectPool<GameObject> pool))
+        {
+            Debug.LogError($"Pooler has no pool registered for tag '{tag}'.");
+            return null;
+        }
+
+        GameObject gameObject = pool.Get();
+        if (gameObject != null)
+            gameObject.transform.SetPositionAndRotation(position, rotation);
 
         return gameObject;
     }
 
     public static void DespawnToPool(string tag, GameObject objectToDespawn)
     {
-        poolDictionary[tag].Release(objectToDespawn);
+        if (objectToDespawn == null || poolDictionary == null || string.IsNullOrEmpty(tag) || !poolDictionary.TryGetValue(tag, out ObjectPool<GameObject> pool))
+        {
+            Debug.LogError($"Pooler cannot despawn '{tag}' because no matching pool is registered.");
+            return;
+        }
+
+        pool.Release(objectToDespawn);
     }
 }

@@ -1,8 +1,10 @@
-using UnityEngine.Animations.Rigging;
 using UnityEngine;
+using UnityEngine.Animations.Rigging;
 
 public class PlayerRiggingController : MonoBehaviour
 {
+    private const float LegResetBlendTime = 0.1f;
+
     [Header("Targets")]
     public Transform AimTarget;
     public Transform LArmTarget;
@@ -12,11 +14,13 @@ public class PlayerRiggingController : MonoBehaviour
 
     [Header("Rigs")]
     [Tooltip("Enable arm IK for shooting. Leave disabled to play authored punch animations.")]
-    [SerializeField] private bool enableArmIK;
+    [SerializeField] private bool enableArmIK = true;
     [SerializeField] private Rig armsRig;
     [SerializeField] private Rig aimRig;
 
     [Header("Shooting Aim")]
+    [SerializeField, Range(0f, 1f)] private float torsoAimWeight = 0.4f;
+    [SerializeField, Range(0f, 1f)] private float armAimWeight = 0.7f;
     [SerializeField, Min(0f)] private float shootingPoseHoldTime = 0.25f;
     [SerializeField, Min(0f)] private float shootingBlendTime = 0.18f;
     [Tooltip("Additional rotation after aligning each hand from its rest pose.")]
@@ -26,20 +30,127 @@ public class PlayerRiggingController : MonoBehaviour
     [Tooltip("How quickly the shooting pose follows changes in aim, per second.")]
     [SerializeField, Min(0f)] private float shootingAimFollowSpeed = 14f;
 
-    private Sequence shootingReleaseSequence;
-    private Interpolate shootingArmTween, shootingRigTween, shootingLookTween;
-    private Interpolate otherArmTween;
+    [Header("Constraints")]
+    [SerializeField] private MultiAimConstraint HeadConstraint;
+    [SerializeField] private MultiAimConstraint ChestConstraint;
+    [SerializeField] private TwoBoneIKConstraint LArmBoneIK;
+    [SerializeField] private TwoBoneIKConstraint RArmBoneIK;
+    [SerializeField] private TwoBoneIKConstraint LLegBoneIK;
+    [SerializeField] private TwoBoneIKConstraint RLegBoneIK;
+
+    public PlayerController playerController;
+    [SerializeField] private AnimationEventReceiver animationEvents;
+
+    private PlayerAnimationController playerAnimationController;
     private TwoBoneIKConstraint shootingArm;
-    private Quaternion leftHandAlignment, rightHandAlignment;
-    private float leftArmLength, rightArmLength;
-    private Vector3 shootingAimPoint, smoothedShootingAimPoint;
+    private Quaternion leftHandAlignment;
+    private Quaternion rightHandAlignment;
+    private float leftArmLength;
+    private float rightArmLength;
+    private Vector3 currentAimPoint;
+    private float releaseAtTime = float.PositiveInfinity;
+
     private bool ArmIKEnabled => enableArmIK && isActiveAndEnabled;
 
     private void Awake()
     {
         CacheShootingArm(LArmBoneIK, out leftArmLength, out leftHandAlignment);
         CacheShootingArm(RArmBoneIK, out rightArmLength, out rightHandAlignment);
+        ApplyTorsoAimWeight();
         if (!enableArmIK) ResetArmIK();
+    }
+
+    private void Start()
+    {
+        SetOnEnterState();
+    }
+
+    private void Update()
+    {
+        if (Time.time >= releaseAtTime)
+        {
+            ReleaseShootingPose();
+            return;
+        }
+
+        if (ArmIKEnabled && shootingArm)
+            UpdateShootingTarget(shootingArm, currentAimPoint);
+    }
+
+    private void OnEnable()
+    {
+        if (!playerController)
+            playerController = GetComponent<PlayerController>();
+        if (!animationEvents)
+            animationEvents = GetComponent<AnimationEventReceiver>();
+        playerAnimationController = GetComponent<PlayerAnimationController>();
+
+        ApplyTorsoAimWeight();
+        if (!enableArmIK) ResetArmIK();
+        if (playerController)
+            playerController.OnTryExecuteAttack += AimShootingArm;
+        if (animationEvents)
+        {
+            animationEvents.ShootStarted += HandleShootHand;
+            animationEvents.ShootRequested += HandleShootHand;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (playerController)
+            playerController.OnTryExecuteAttack -= AimShootingArm;
+        if (animationEvents)
+        {
+            animationEvents.ShootStarted -= HandleShootHand;
+            animationEvents.ShootRequested -= HandleShootHand;
+        }
+
+        ReleaseShootingPose();
+    }
+
+    private void OnDestroy()
+    {
+        if (playerController && playerController.movingState != null)
+            playerController.movingState.OnEnterState -= ResetConstraintsOnMove;
+    }
+
+    private void OnValidate()
+    {
+        ApplyTorsoAimWeight();
+        if (!enableArmIK) ResetArmIK();
+    }
+
+    private void SetOnEnterState()
+    {
+        if (!playerController || playerController.movingState == null) return;
+
+        playerController.movingState.OnEnterState += ResetConstraintsOnMove;
+    }
+
+    private void ResetConstraintsOnMove()
+    {
+        ResetConstraintWeight(LArmBoneIK);
+        ResetConstraintWeight(RArmBoneIK);
+        ResetConstraintWeight(LLegBoneIK);
+        ResetConstraintWeight(RLegBoneIK);
+    }
+
+    private void ResetConstraintWeight(TwoBoneIKConstraint constraint)
+    {
+        if (!constraint) return;
+
+        bool isArm = constraint == LArmBoneIK || constraint == RArmBoneIK;
+        if (isArm && !ArmIKEnabled)
+        {
+            constraint.weight = 0f;
+            return;
+        }
+
+        if (playerController)
+            playerController.gameObject.ToFloat(() => constraint.weight, x => constraint.weight = x, 0f, LegResetBlendTime).SetEase(Ease.Linear);
+        else
+            constraint.weight = 0f;
     }
 
     private void CacheShootingArm(TwoBoneIKConstraint arm, out float length, out Quaternion alignment)
@@ -57,51 +168,55 @@ public class PlayerRiggingController : MonoBehaviour
         alignment = Quaternion.Inverse(Quaternion.LookRotation(forearm, transform.up)) * data.tip.rotation;
     }
 
-    private void Update()
+    private void AimShootingArm(Weapon weapon, Vector3 aimPoint)
     {
-        if (shootingReleaseSequence == null) return;
+        currentAimPoint = aimPoint;
+        bool aimingBackward = Vector3.Dot(transform.forward, aimPoint - transform.position) < 0f;
+        playerAnimationController?.SetMovingBackward(aimingBackward);
 
-        float blend = 1f - Mathf.Exp(-shootingAimFollowSpeed * Time.deltaTime);
-        smoothedShootingAimPoint = Vector3.Lerp(smoothedShootingAimPoint, shootingAimPoint, blend);
-        if (ArmIKEnabled && shootingArm)
-            UpdateShootingTarget(shootingArm, smoothedShootingAimPoint);
-        else if (AimTarget)
-            AimTarget.position = smoothedShootingAimPoint;
+        if (AimTarget) AimTarget.position = aimPoint;
+        ApplyTorsoAimWeight();
+        if (aimRig) aimRig.weight = 1f;
+
+        if (!ArmIKEnabled)
+        {
+            ScheduleShootingRelease();
+            return;
+        }
+
+        var (arm, target) = ChooseShootingArm(aimPoint, aimingBackward);
+        if (arm && target)
+            ApplyArmAim(arm, aimPoint);
+
+        ScheduleShootingRelease();
     }
 
-    private void UpdateShootingTarget(TwoBoneIKConstraint arm, Vector3 aimPoint)
+    private void HandleShootHand(Transform hand)
     {
-        bool left = arm == LArmBoneIK;
-        Transform target = left ? LArmTarget : RArmTarget;
+        if (!ArmIKEnabled || !hand || !animationEvents || Time.time >= releaseAtTime) return;
+
+        TwoBoneIKConstraint arm = null;
+        if (hand == animationEvents.LeftHand) arm = LArmBoneIK;
+        else if (hand == animationEvents.RightHand) arm = RArmBoneIK;
+
+        if (arm) ApplyArmAim(arm, currentAimPoint);
+    }
+
+    private void ApplyArmAim(TwoBoneIKConstraint arm, Vector3 aimPoint)
+    {
+        if (!arm || !arm.data.root) return;
+        Transform target = arm == LArmBoneIK ? LArmTarget : RArmTarget;
+        if (!target) return;
         Vector3 direction = aimPoint - arm.data.root.position;
         if (direction.sqrMagnitude <= Mathf.Epsilon) return;
 
-        // Leave a small elbow bend instead of solving against an unreachable enemy position.
-        float reach = (left ? leftArmLength : rightArmLength) * shootingArmExtension;
-        target.position = arm.data.root.position + direction.normalized * Mathf.Min(direction.magnitude, reach);
-        Vector3 up = Mathf.Abs(Vector3.Dot(direction.normalized, Vector3.up)) > 0.99f
-            ? transform.forward : Vector3.up;
-        target.rotation = Quaternion.LookRotation(direction, up)
-            * (left ? leftHandAlignment : rightHandAlignment)
-            * Quaternion.Euler(shootingHandRotationOffset);
-        if (AimTarget) AimTarget.position = aimPoint;
-    }
+        if (shootingArm && shootingArm != arm)
+            shootingArm.weight = 0f;
 
-    [Header("Constraints")]
-    [SerializeField] private MultiAimConstraint HeadConstraint;
-    [SerializeField] private MultiAimConstraint ChestConstraint;
-    [SerializeField] private TwoBoneIKConstraint LArmBoneIK;
-    [SerializeField] private TwoBoneIKConstraint RArmBoneIK;
-    [SerializeField] private TwoBoneIKConstraint LLegBoneIK;
-    [SerializeField] private TwoBoneIKConstraint RLegBoneIK;
-
-    private PlayerAnimationController playerAnimationController;
-  
-    public PlayerController playerController;
-    
-    void Start()
-    {
-        SetOnEnterState();
+        shootingArm = arm;
+        UpdateShootingTarget(arm, aimPoint);
+        arm.weight = armAimWeight;
+        if (armsRig) armsRig.weight = 1f;
     }
 
     private (TwoBoneIKConstraint arm, Transform target) ChooseShootingArm(Vector3 aimPoint, bool aimingBackward)
@@ -115,114 +230,41 @@ public class PlayerRiggingController : MonoBehaviour
             : (LArmBoneIK, LArmTarget);
     }
 
-    private void AimShootingArm(Weapon weapon, Vector3 aimPoint)
+    private void UpdateShootingTarget(TwoBoneIKConstraint arm, Vector3 aimPoint)
     {
-        bool aimingBackward = Vector3.Dot(transform.forward, aimPoint - transform.position) < 0f;
-        if (!ArmIKEnabled)
-        {
-            // Head/chest aiming remains independent from the disabled arm constraints.
-            shootingAimPoint = aimPoint;
-            if (shootingReleaseSequence == null) smoothedShootingAimPoint = aimPoint;
-            if (AimTarget) AimTarget.position = smoothedShootingAimPoint;
-            playerAnimationController?.SetMovingBackward(aimingBackward);
-            if (shootingLookTween) shootingLookTween.Cancel();
-            shootingLookTween = SetRigWeight(aimRig, 1f, shootingBlendInTime);
-            ScheduleShootingRelease(null);
-            return;
-        }
-        var (arm, target) = ChooseShootingArm(aimPoint, aimingBackward);
-        if (!arm || !target || !arm.data.root) return;
+        bool left = arm == LArmBoneIK;
+        Transform target = left ? LArmTarget : RArmTarget;
+        if (!target) return;
         Vector3 direction = aimPoint - arm.data.root.position;
         if (direction.sqrMagnitude <= Mathf.Epsilon) return;
 
-        shootingAimPoint = aimPoint;
-        if (shootingReleaseSequence == null) smoothedShootingAimPoint = aimPoint;
-        UpdateShootingTarget(arm, smoothedShootingAimPoint);
-        playerAnimationController?.SetMovingBackward(aimingBackward);
-
-        if (shootingArmTween) shootingArmTween.Cancel();
-        if (shootingRigTween) shootingRigTween.Cancel();
-        if (shootingLookTween) shootingLookTween.Cancel();
-        
-        if (shootingArm != arm)
-        {
-            if (otherArmTween) otherArmTween.Cancel();
-            otherArmTween = SetRigWeight(shootingArm, 0f, shootingBlendTime);
-        }
-        shootingArm = arm;
-        shootingArmTween = SetRigWeight(arm, 1f, shootingBlendInTime);
-        shootingRigTween = SetRigWeight(armsRig, 1f, shootingBlendInTime);
-        shootingLookTween = SetRigWeight(aimRig, 1f, shootingBlendInTime);
-        ScheduleShootingRelease(arm);
+        // Leave a small elbow bend instead of solving against an unreachable enemy position.
+        float reach = (left ? leftArmLength : rightArmLength) * shootingArmExtension;
+        target.position = arm.data.root.position + direction.normalized * Mathf.Min(direction.magnitude, reach);
+        Vector3 up = Mathf.Abs(Vector3.Dot(direction.normalized, Vector3.up)) > 0.99f
+            ? transform.forward : Vector3.up;
+        target.rotation = Quaternion.LookRotation(direction, up)
+            * (left ? leftHandAlignment : rightHandAlignment)
+            * Quaternion.Euler(shootingHandRotationOffset);
     }
 
-    private void ScheduleShootingRelease(TwoBoneIKConstraint arm)
+    private void ApplyTorsoAimWeight()
     {
-        shootingReleaseSequence?.Cancel();
-        shootingReleaseSequence = new Sequence()
-            .AppendInterval(shootingPoseHoldTime)
-            .AppendCallback(() =>
-            {
-                if (shootingArmTween) shootingArmTween.Cancel();
-                if (shootingRigTween) shootingRigTween.Cancel();
-                if (shootingLookTween) shootingLookTween.Cancel();
-                shootingArmTween = SetRigWeight(arm, 0f, shootingBlendTime);
-                shootingRigTween = SetRigWeight(armsRig, 0f, shootingBlendTime);
-                shootingLookTween = SetRigWeight(aimRig, 0f, 0.4f);
-            })
-            .AppendInterval(0.4f)
-            .AppendCallback(() =>
-            {
-                playerAnimationController?.SetMovingBackward(false);
-                shootingReleaseSequence = null;
-            });
-        StartCoroutine(shootingReleaseSequence.ExecuteActions());
+        if (ChestConstraint) ChestConstraint.weight = torsoAimWeight;
     }
 
-    private void SetOnEnterState()
+    private void ScheduleShootingRelease()
     {
-        playerController.movingState.OnEnterState += () =>
-        {
-
-            SetRigWeight(LArmBoneIK, 0, 0.1f);
-            SetRigWeight(RArmBoneIK, 0, 0.1f);
-            SetRigWeight(LLegBoneIK, 0, 0.1f);
-            SetRigWeight(RLegBoneIK, 0, 0.1f);
-
-            if (ArmIKEnabled)
-            {
-                LArmTarget.SetParent(null);
-                RArmTarget.SetParent(null);
-            }
-
-        };
+        releaseAtTime = Time.time + shootingPoseHoldTime;
     }
 
-
-    private Interpolate SetRigWeight(Rig rig, float weight, float time)
+    private void ReleaseShootingPose()
     {
-        if (!rig) return null;
-        bool isArmRig = rig == armsRig;
-        if (isArmRig && !ArmIKEnabled)
-        {
-            rig.weight = 0f;
-            return null;
-        }
-        return playerController.gameObject.ToFloat(() => rig.weight,
-            x => rig.weight = isArmRig && !ArmIKEnabled ? 0f : x, weight, time).SetEase(Ease.Linear);
-    }
-
-    private Interpolate SetRigWeight(TwoBoneIKConstraint constraint, float weight, float time)
-    {
-        if (!constraint) return null;
-        bool isArm = constraint == LArmBoneIK || constraint == RArmBoneIK;
-        if (isArm && !ArmIKEnabled)
-        {
-            constraint.weight = 0f;
-            return null;
-        }
-        return playerController.gameObject.ToFloat(() => constraint.weight,
-            x => constraint.weight = isArm && !ArmIKEnabled ? 0f : x, weight, time).SetEase(Ease.Linear);
+        releaseAtTime = float.PositiveInfinity;
+        shootingArm = null;
+        if (aimRig) aimRig.weight = 0f;
+        ResetArmIK();
+        playerAnimationController?.SetMovingBackward(false);
     }
 
     private void ResetArmIK()
@@ -230,45 +272,5 @@ public class PlayerRiggingController : MonoBehaviour
         if (LArmBoneIK) LArmBoneIK.weight = 0f;
         if (RArmBoneIK) RArmBoneIK.weight = 0f;
         if (armsRig) armsRig.weight = 0f;
-    }
-
-    private void OnEnable()
-    {
-        if (!playerController)
-            playerController = GetComponent<PlayerController>();
-        if (!enableArmIK) ResetArmIK();
-        playerAnimationController = GetComponent<PlayerAnimationController>();
-        if (playerController)
-        {
-            playerController.OnTryExecuteAttack += AimShootingArm;
-        }
-    }
-
-    private void OnDisable()
-    {
-        StopAllCoroutines();
-        if (playerController)
-        {
-            playerController.OnTryExecuteAttack -= AimShootingArm;
-        }
-        bool wasShooting = shootingReleaseSequence != null || shootingArmTween || shootingRigTween
-            || shootingLookTween || otherArmTween;
-        if (shootingArmTween) shootingArmTween.Cancel();
-        if (shootingRigTween) shootingRigTween.Cancel();
-        if (shootingLookTween) shootingLookTween.Cancel();
-        if (otherArmTween) otherArmTween.Cancel();
-        shootingArmTween = shootingRigTween = shootingLookTween = otherArmTween = null;
-        shootingArm = null;
-        ResetArmIK();
-        if (wasShooting)
-        {
-            shootingReleaseSequence?.Cancel();
-            shootingReleaseSequence = null;
-            SetRigWeight(LArmBoneIK, 0f, 0f);
-            SetRigWeight(RArmBoneIK, 0f, 0f);
-            SetRigWeight(armsRig, 0f, 0f);
-            SetRigWeight(aimRig, 0f, 0f);
-            playerAnimationController?.SetMovingBackward(false);
-        }
     }
 }

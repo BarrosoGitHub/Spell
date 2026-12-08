@@ -98,7 +98,8 @@ public class IceWeapon : Weapon
         if (!source.entity.stats.IsInRange(source.transform.position, target.transform.position)) return true;
         ConfirmAttack(target, new InteractionContext
         {
-            Type = InteractionType.Attack
+            Type = InteractionType.Attack,
+            FinalValuePercentage = 1f
         });
         return true;
     }

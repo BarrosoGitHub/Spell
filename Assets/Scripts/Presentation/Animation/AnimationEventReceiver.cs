@@ -5,18 +5,24 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public sealed class AnimationEventReceiver : MonoBehaviour
 {
+    private const string AttackLayerName = "Boxing Attacks";
+
+    public event Action<Transform> ShootStarted;
     public event Action<Transform> ShootRequested;
     public event Action AttackEnded;
 
     private Animator animator;
     private Transform leftHand;
     private Transform rightHand;
-    private int attackLayerIndex;
+    private int attackLayerIndex = -1;
+
+    public Transform LeftHand => leftHand;
+    public Transform RightHand => rightHand;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
-        attackLayerIndex = animator.GetLayerIndex("Boxing Attacks");
+        attackLayerIndex = animator.GetLayerIndex(AttackLayerName);
         if (animator.isHuman)
         {
             leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
@@ -29,23 +35,57 @@ public sealed class AnimationEventReceiver : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        AttackEnded?.Invoke();
+    }
+
+    public void StartShoot(AnimationEvent animationEvent)
+    {
+        if (!TryGetHandBone(animationEvent, nameof(StartShoot), out Transform hand)) return;
+
+        ShootStarted?.Invoke(hand);
+    }
+
     public void Shoot(AnimationEvent animationEvent)
     {
-        if (!IsCurrentAttackEvent(animationEvent)) return;
-        string hand = animationEvent.stringParameter;
-        if (string.Equals(hand, "Right", StringComparison.OrdinalIgnoreCase)) ShootRequested?.Invoke(rightHand);
-        else if (string.Equals(hand, "Left", StringComparison.OrdinalIgnoreCase)) ShootRequested?.Invoke(leftHand);
-        else
+        if (!TryGetHandBone(animationEvent, nameof(Shoot), out Transform hand))
         {
-            Debug.LogError("Shoot animation event must specify Right or Left.", this);
-            AttackEnded?.Invoke();
+            if (IsCurrentAttackEvent(animationEvent))
+                AttackEnded?.Invoke();
+            return;
         }
+
+        ShootRequested?.Invoke(hand);
     }
 
     public void EndAttackAnimation(AnimationEvent animationEvent)
     {
         if (!IsCurrentAttackEvent(animationEvent)) return;
+
         AttackEnded?.Invoke();
+    }
+
+    private bool TryGetHandBone(AnimationEvent animationEvent, string eventName, out Transform hand)
+    {
+        hand = null;
+        if (!IsCurrentAttackEvent(animationEvent)) return false;
+
+        string handName = animationEvent.stringParameter;
+        if (string.Equals(handName, "Right", StringComparison.OrdinalIgnoreCase))
+        {
+            hand = rightHand;
+            return true;
+        }
+
+        if (string.Equals(handName, "Left", StringComparison.OrdinalIgnoreCase))
+        {
+            hand = leftHand;
+            return true;
+        }
+
+        Debug.LogError($"{eventName} animation event must specify Right or Left.", this);
+        return false;
     }
 
     private bool IsCurrentAttackEvent(AnimationEvent animationEvent)
@@ -56,10 +96,5 @@ public sealed class AnimationEventReceiver : MonoBehaviour
             ? animator.GetNextAnimatorStateInfo(attackLayerIndex)
             : animator.GetCurrentAnimatorStateInfo(attackLayerIndex);
         return animationEvent.animatorStateInfo.fullPathHash == state.fullPathHash;
-    }
-
-    private void OnDisable()
-    {
-        AttackEnded?.Invoke();
     }
 }

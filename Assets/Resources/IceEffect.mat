@@ -29,22 +29,24 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _CrackGlow: 1.5
-    - _CrackScale: 8
-    - _CrackStrength: 0.8
-    - _CrackWidth: 0.025
-    - _FrostStrength: 0.65
+    - _CrackGlow: 0.86
+    - _CrackScale: 13.57
+    - _CrackStrength: 0.179
+    - _CrackWidth: 0.001
+    - _FacetStrength: 0.657
+    - _FrostStrength: 1
     - _IceAmount: 1
-    - _LightInfluence: 0.5
-    - _MaskFeather: 0.08
-    - _MaskRadius: 0.25
+    - _LightInfluence: 0.685
+    - _MaskFeather: 0.64
+    - _MaskRadius: 0.35
     - _NoiseScale: 20
-    - _NoiseStrength: 0.75
-    - _Opacity: 0.85
-    - _RimPower: 3
-    - _RimStrength: 0.4
-    - _Smoothness: 0.8
-    - _Thickness: 0.003
+    - _NoiseStrength: 0.794
+    - _Opacity: 0.728
+    - _RimPower: 0.5
+    - _RimStrength: 0.38
+    - _Smoothness: 1
+    - _StylizeStrength: 0.302
+    - _Thickness: 0
     - _UseSphereMask: 0
     - _UseTextureMask: 0
     m_Colors:
