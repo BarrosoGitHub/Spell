@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 public class PlayerController : Controller
 {
+    public event Action<bool> OnStrafingChanged;
+
     private PlayerControls inputControls;
 
     [Header("Slow Motion")]
@@ -43,7 +46,16 @@ public class PlayerController : Controller
     [FormerlySerializedAs("jumpData")]
     [SerializeField] private GravityData gravityData = GravityData.Default;
     [SerializeField] private HoverData hoverData = HoverData.Default;
+    [Header("Strafe")]
+    [SerializeField, Min(0f)] private float strafeLockDuration = 2f;
     public RaycastHit groundHit;
+
+    private bool isStrafing;
+    private float strafeEndTime;
+    private Controller strafeTarget;
+    private Vector3 strafeAimPoint;
+
+    public bool IsStrafing => isStrafing;
 
 
     protected override void Awake()
@@ -120,6 +132,7 @@ public class PlayerController : Controller
     private void Update()
     {
         slowMotion.Update(slowMotionTimeScale);
+        UpdateStrafing();
         State.OnUpdate?.Invoke();
 
         ManageInput();
@@ -200,15 +213,18 @@ public class PlayerController : Controller
     {
         float angle = Mathf.Atan2(horizontalDirection.x, horizontalDirection.z) * Mathf.Rad2Deg + cam.eulerAngles.y;
 
-        if (horizontalDirection.magnitude >= 0.1f)
+        if (isStrafing && TryGetStrafeLookDirection(out Vector3 lookDirection))
+        {
+            transform.rotation = Quaternion.LookRotation(lookDirection, Vector3.up);
+        }
+        else if (horizontalDirection.magnitude >= 0.1f)
         {
             transform.rotation = Quaternion.Euler(0f, angle, 0f);
-            moveDirection = Quaternion.Euler(0, angle, 0) * Vector3.forward;
         }
-        else
-        {
-            moveDirection = Vector3.zero;
-        }
+
+        moveDirection = horizontalDirection.magnitude >= 0.1f
+            ? Quaternion.Euler(0, angle, 0) * Vector3.forward
+            : Vector3.zero;
     }
 
     private void ManageDodge()
@@ -238,17 +254,91 @@ public class PlayerController : Controller
         return Quaternion.Euler(0, cam.eulerAngles.y, 0) * horizontalDirection;
     }
 
+    public override void OnDied()
+    {
+        StopStrafing();
+        base.OnDied();
+    }
+
     protected override void OnEnable()
     {
         base.OnEnable();
+        OnTryExecuteAttack += HandleShotExecuted;
         inputControls?.Enable();
     }
 
     protected override void OnDisable()
     {
         slowMotion.Restore();
+        OnTryExecuteAttack -= HandleShotExecuted;
+        StopStrafing();
         base.OnDisable();
         inputControls?.Disable();
+    }
+
+    private void HandleShotExecuted(Weapon weapon, Vector3 aimPoint)
+    {
+        if (strafeLockDuration <= 0f) return;
+
+        strafeAimPoint = aimPoint;
+        strafeTarget = IsShootingTrackedTarget(aimPoint) ? Target : null;
+        strafeEndTime = Time.time + strafeLockDuration;
+
+        if (isStrafing) return;
+
+        isStrafing = true;
+        OnStrafingChanged?.Invoke(true);
+    }
+
+    private bool IsShootingTrackedTarget(Vector3 aimPoint)
+    {
+        if (!IsAliveTarget(Target)) return false;
+        if (Target.col != null)
+            return (Target.col.ClosestPoint(aimPoint) - aimPoint).sqrMagnitude <= 0.25f;
+
+        return (Target.transform.position - aimPoint).sqrMagnitude <= 4f;
+    }
+
+    private void UpdateStrafing()
+    {
+        if (!isStrafing) return;
+
+        if (IsAliveTarget(strafeTarget))
+            strafeAimPoint = strafeTarget.transform.position;
+        else
+            strafeTarget = null;
+
+        if (Time.time >= strafeEndTime)
+            StopStrafing();
+    }
+
+    private void StopStrafing()
+    {
+        strafeTarget = null;
+        if (!isStrafing) return;
+
+        isStrafing = false;
+        OnStrafingChanged?.Invoke(false);
+    }
+
+    private bool TryGetStrafeLookDirection(out Vector3 lookDirection)
+    {
+        Vector3 toTarget = strafeAimPoint - transform.position;
+        toTarget.y = 0f;
+        if (toTarget.sqrMagnitude <= Mathf.Epsilon)
+        {
+            lookDirection = transform.forward;
+            return false;
+        }
+
+        lookDirection = toTarget.normalized;
+        return true;
+    }
+
+    private static bool IsAliveTarget(Controller candidate)
+    {
+        return candidate != null && candidate.isActiveAndEnabled &&
+            candidate.entity != null && candidate.entity.CurrentHealth > 0f;
     }
 
     private void OnDestroy()

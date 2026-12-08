@@ -1,8 +1,14 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class PlayerAnimationController : MonoBehaviour
 {
+    public Action<bool> OnPreparingShooting;
+    public Action<bool> OnExecutingShooting;
+    public event Action OnStrafingStarted;
+    public event Action OnStrafingEnded;
+
     private const float AttackTriggerResetDelaySeconds = 1f;
     private const int AttackAnimationCount = 2;
     private const string AttackLayerName = "Boxing Attacks";
@@ -18,9 +24,13 @@ public class PlayerAnimationController : MonoBehaviour
     private static readonly int MovingBackward = Animator.StringToHash("MovingBackward");
     private static readonly int OnAttack = Animator.StringToHash("OnAttack");
     private static readonly int AttackIndex = Animator.StringToHash("AttackIndex");
+    private static readonly int Strafing = Animator.StringToHash("Strafing");
+    private static readonly int StrafeX = Animator.StringToHash("StrafeX");
+    private static readonly int StrafeZ = Animator.StringToHash("StrafeZ");
 
     public PlayerController playerController;
     [SerializeField] private PlayerAnimationData animationData = new();
+    [SerializeField] private AnimationEventReceiver animationEvents;
 
     private Animator animator;
 
@@ -30,10 +40,12 @@ public class PlayerAnimationController : MonoBehaviour
     private int attackLayerIndex = -1;
     private int nextAttackIndex;
     private Coroutine attackTriggerReset;
+    private bool isStrafing;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        if (!animationEvents) animationEvents = GetComponent<AnimationEventReceiver>();
         if (animator) attackLayerIndex = animator.GetLayerIndex(AttackLayerName);
     }
 
@@ -50,23 +62,38 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (animationEvents)
+        {
+            animationEvents.ShootStarted += HandleShootStarted;
+            animationEvents.ShootRequested += HandleShootRequested;
+        }
+
         if (!playerController) return;
 
         GroundedValueChanged(playerController.IsGrounded);
         UpdateState(playerController.State);
+        StrafingValueChanged(playerController.IsStrafing);
 
         playerController.OnGroundedChanged += GroundedValueChanged;
         playerController.OnActionInstancePerformed += ActionValueChanged;
         playerController.OnStateChanged += UpdateState;
         playerController.OnTryExecuteAttack += PlayAttackAnimation;
+        playerController.OnStrafingChanged += StrafingValueChanged;
     }
 
     private void OnDisable()
     {
+        if (animationEvents)
+        {
+            animationEvents.ShootStarted -= HandleShootStarted;
+            animationEvents.ShootRequested -= HandleShootRequested;
+        }
+
         nextAttackIndex = 0;
         currentTilt = Quaternion.identity;
         lastVelocity = Vector3.zero;
         ResetAttackTrigger();
+        ResetStrafeState();
 
         if (!playerController) return;
 
@@ -74,6 +101,7 @@ public class PlayerAnimationController : MonoBehaviour
         playerController.OnActionInstancePerformed -= ActionValueChanged;
         playerController.OnStateChanged -= UpdateState;
         playerController.OnTryExecuteAttack -= PlayAttackAnimation;
+        playerController.OnStrafingChanged -= StrafingValueChanged;
     }
 
     private void OnDestroy()
@@ -115,6 +143,21 @@ public class PlayerAnimationController : MonoBehaviour
         float horizontalSpeed = new Vector3(velocity.x, 0f, velocity.z).magnitude;
         animator.SetFloat(HorizontalSpeed, horizontalSpeed);
         animator.SetFloat(VerticalSpeed, velocity.y);
+        UpdateStrafeFloatValues(velocity);
+    }
+
+    private void UpdateStrafeFloatValues(Vector3 worldVelocity)
+    {
+        Vector3 flatWorldVelocity = new Vector3(worldVelocity.x, 0f, worldVelocity.z);
+        Vector3 localVelocity = playerController.transform.InverseTransformDirection(flatWorldVelocity);
+        float referenceSpeed = Mathf.Max(0.1f, animationData.strafeReferenceSpeed);
+        Vector2 strafeInput = Vector2.ClampMagnitude(
+            new Vector2(localVelocity.x, localVelocity.z) / referenceSpeed,
+            1f
+        );
+
+        animator.SetFloat(StrafeX, strafeInput.x, animationData.strafeDampTime, Time.deltaTime);
+        animator.SetFloat(StrafeZ, strafeInput.y, animationData.strafeDampTime, Time.deltaTime);
     }
 
     private void UpdateBodyPosition(Vector3 offset)
@@ -229,6 +272,48 @@ public class PlayerAnimationController : MonoBehaviour
         attackTriggerReset = StartCoroutine(ResetAttackTriggerAfterDelay());
     }
 
+    private void HandleShootStarted(Transform hand)
+    {
+        if (TryGetIsRightHand(hand, out bool isRight))
+            OnPreparingShooting?.Invoke(isRight);
+    }
+
+    private void HandleShootRequested(Transform hand)
+    {
+        if (TryGetIsRightHand(hand, out bool isRight))
+            OnExecutingShooting?.Invoke(isRight);
+    }
+
+    private void StrafingValueChanged(bool strafing)
+    {
+        if (animator) animator.SetBool(Strafing, strafing);
+        if (isStrafing == strafing) return;
+
+        isStrafing = strafing;
+        if (isStrafing)
+            OnStrafingStarted?.Invoke();
+        else
+            OnStrafingEnded?.Invoke();
+    }
+
+    private bool TryGetIsRightHand(Transform hand, out bool isRight)
+    {
+        if (animationEvents && hand == animationEvents.RightHand)
+        {
+            isRight = true;
+            return true;
+        }
+
+        if (animationEvents && hand == animationEvents.LeftHand)
+        {
+            isRight = false;
+            return true;
+        }
+
+        isRight = false;
+        return false;
+    }
+
     private IEnumerator ResetAttackTriggerAfterDelay()
     {
         yield return AttackTriggerResetDelay;
@@ -248,6 +333,21 @@ public class PlayerAnimationController : MonoBehaviour
 
         StopCoroutine(attackTriggerReset);
         attackTriggerReset = null;
+    }
+
+    private void ResetStrafeState()
+    {
+        if (animator && animator.isActiveAndEnabled)
+        {
+            animator.SetBool(Strafing, false);
+            animator.SetFloat(StrafeX, 0f);
+            animator.SetFloat(StrafeZ, 0f);
+        }
+
+        if (!isStrafing) return;
+
+        isStrafing = false;
+        OnStrafingEnded?.Invoke();
     }
 
     private void UnsubscribeStateCallbacks()

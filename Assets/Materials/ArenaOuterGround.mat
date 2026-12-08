@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ArenaOuterGround
+  m_Shader: {fileID: 4800000, guid: 91d8e4a2b7c34f5082e1d4a7c9b3f103, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 8c75ba30e5f76df4fb30725e4c9bf38a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ArenaHalfExtent: 32
+    - _MacroScale: 0.045
+    - _MacroStrength: 0.28
+    - _TileSize: 5
+    m_Colors:
+    - _BorderShadowColor: {r: 0.55, g: 0.62, b: 0.54, a: 1}
+    - _FarColor: {r: 0.42, g: 0.56, b: 0.46, a: 1}
+    - _NearColor: {r: 0.78, g: 0.92, b: 0.76, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1255,7 +1255,7 @@ MonoBehaviour:
   armsRig: {fileID: 2991821606628810272}
   aimRig: {fileID: 3682320434613342300}
   torsoAimWeight: 0.4
-  armAimWeight: 0.7
+  armAimWeight: 1
   shootingPoseHoldTime: 0.25
   shootingBlendTime: 0.18
   shootingHandRotationOffset: {x: 0, y: 0, z: 0}

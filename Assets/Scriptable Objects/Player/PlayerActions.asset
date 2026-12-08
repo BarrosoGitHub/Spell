@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Dodge:
     preparingTime: 0
-    executingTime: 0.5
+    executingTime: 0.15

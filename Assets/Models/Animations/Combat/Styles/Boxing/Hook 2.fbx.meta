@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 06ea430264ccf45d58e9d9b4243a3d2d
+guid: ea9e40128412fd049ad3ec5746e288eb
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,27 +32,27 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: mixamo.com
+      name: Left Hook
       takeName: mixamo.com
       internalID: -203655887218126122
-      firstFrame: 9.4
-      lastFrame: 17
+      firstFrame: 14
+      lastFrame: 27
       wrapMode: 0
-      orientationOffsetY: -15.26
+      orientationOffsetY: 0
       level: 0
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 0
       loopBlend: 0
-      loopBlendOrientation: 1
+      loopBlendOrientation: 0
       loopBlendPositionY: 1
       loopBlendPositionXZ: 1
       keepOriginalOrientation: 1
       keepOriginalPositionY: 0
       keepOriginalPositionXZ: 0
       heightFromFeet: 0
-      mirror: 0
+      mirror: 1
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
       curves: []
       events:
@@ -63,7 +63,7 @@ ModelImporter:
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.70382255
+      - time: 0.5657147
         functionName: Shoot
         data: Right
         objectReferenceParameter: {instanceID: 0}

@@ -57,6 +57,12 @@ public sealed class PlayerAutoAttack : MonoBehaviour
         {
             playerController.Shoot(currentCollider.bounds.center);
         }
+        else if (currentEnemy != null)
+        {
+            currentEnemy = null;
+            currentCollider = null;
+            SetControllerTarget(null);
+        }
     }
 
     private void FindTarget(Weapon weapon)
@@ -101,6 +107,7 @@ public sealed class PlayerAutoAttack : MonoBehaviour
         }
         // Do not retain references to despawned candidates between scans.
         System.Array.Clear(overlapBuffer, 0, overlapBuffer.Length);
+        SetControllerTarget(currentEnemy);
     }
 
     private bool CanSeeEnemy(EnemyController enemy, Collider targetCollider, Weapon weapon)
@@ -173,5 +180,12 @@ public sealed class PlayerAutoAttack : MonoBehaviour
         currentEnemy = null;
         currentCollider = null;
         nextSearchTime = 0f;
+        SetControllerTarget(null);
+    }
+
+    private void SetControllerTarget(Controller target)
+    {
+        if (playerController != null && playerController.Target != target)
+            playerController.Target = target;
     }
 }

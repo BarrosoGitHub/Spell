@@ -102,16 +102,24 @@ public static class NatureArenaBuilder
         foreach (Light light in UnityEngine.Object.FindObjectsByType<Light>())
         {
             if (light.type != LightType.Directional) continue;
-            light.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
-            light.color = new Color(1f, 0.95f, 0.86f);
-            light.intensity = 1.2f;
+            light.transform.rotation = Quaternion.Euler(44f, -42f, 0f);
+            light.color = new Color(1f, 0.93f, 0.8f);
+            light.intensity = 2.35f;
             light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.92f;
         }
-        RenderSettings.fog = false;
+        Material skybox = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/ArenaSkybox.mat");
+        if (skybox != null) RenderSettings.skybox = skybox;
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = new Color(0.56f, 0.72f, 0.78f);
+        RenderSettings.fogDensity = 0.0085f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.55f, 0.65f, 0.75f);
-        RenderSettings.ambientEquatorColor = new Color(0.42f, 0.47f, 0.37f);
-        RenderSettings.ambientGroundColor = new Color(0.23f, 0.27f, 0.21f);
+        RenderSettings.ambientSkyColor = new Color(0.25f, 0.37f, 0.56f);
+        RenderSettings.ambientEquatorColor = new Color(0.2f, 0.26f, 0.27f);
+        RenderSettings.ambientGroundColor = new Color(0.09f, 0.11f, 0.08f);
+        RenderSettings.ambientIntensity = 0.95f;
+        RenderSettings.reflectionIntensity = 0.9f;
         Physics.SyncTransforms();
         NavMeshSurface navigation = map.gameObject.AddComponent<NavMeshSurface>();
         navigation.collectObjects = CollectObjects.Children;
@@ -301,22 +309,43 @@ public static class NatureArenaBuilder
                         AssetDatabase.CreateAsset(variant, path);
                     }
                     string name = original.name.ToLowerInvariant();
-                    bool foliage = name.Contains("leav") || name.Contains("foliage") || name.Contains("grass") || name.Contains("leaf");
-                    if (foliage && variant.HasProperty("_CUSTOMCOLORSTINTING"))
+                    bool grassTufts = name.Contains("grass");
+                    bool treeFoliage = name.Contains("leav") || name.Contains("foliage") || name.Contains("leaf");
+                    if (treeFoliage && variant.HasProperty("_CUSTOMCOLORSTINTING"))
+                    {
+                        variant.SetFloat("_CUSTOMCOLORSTINTING", 0f);
+                        variant.DisableKeyword("_CUSTOMCOLORSTINTING_ON");
+                        variant.SetColor("_TopColor", new Color(0.34f, 0.56f, 0.22f));
+                        variant.SetColor("_GroundColor", new Color(0.14f, 0.28f, 0.1f));
+                    }
+                    if (treeFoliage && variant.HasProperty("_TransAmbient"))
+                    {
+                        variant.SetFloat("_TransAmbient", 0.06f);
+                        variant.SetFloat("_TransDirect", 0.85f);
+                        variant.SetFloat("_TransScattering", 4.5f);
+                        variant.SetFloat("_TransShadow", 0.75f);
+                        variant.SetFloat("_Translucency", 1.35f);
+                    }
+                    if (grassTufts && variant.HasProperty("_CUSTOMCOLORSTINTING"))
                     {
                         variant.SetFloat("_CUSTOMCOLORSTINTING", 1f);
-                        variant.EnableKeyword("_CUSTOMCOLORSTINTING_ON");
-                        variant.SetColor("_TopColor", new Color(0.22f, 0.32f, 0.14f));
-                        variant.SetColor("_GroundColor", new Color(0.08f, 0.14f, 0.07f));
+                        variant.SetColor("_TopColor", new Color(0.34f, 0.56f, 0.22f));
+                        variant.SetColor("_GroundColor", new Color(0.14f, 0.28f, 0.1f));
                     }
                     if (name.Contains("rock") && variant.HasProperty("_GRADIENTONOFF"))
                     {
                         variant.SetFloat("_GRADIENTONOFF", 1f);
                         variant.EnableKeyword("_GRADIENTONOFF_ON");
-                        variant.SetColor("_TopColor", new Color(0.65f, 0.61f, 0.5f));
-                        variant.SetColor("_GroundColor", new Color(0.35f, 0.38f, 0.3f));
+                        variant.SetColor("_TopColor", new Color(0.58f, 0.57f, 0.52f));
+                        variant.SetColor("_GroundColor", new Color(0.26f, 0.28f, 0.25f));
+                        if (variant.HasProperty("_TOPPROJECTIONONOFF"))
+                        {
+                            variant.SetFloat("_TOPPROJECTIONONOFF", 1f);
+                            variant.EnableKeyword("_TOPPROJECTIONONOFF_ON");
+                        }
                     }
-                    if (variant.HasProperty("_Smoothness")) variant.SetFloat("_Smoothness", 0.15f);
+                    if (variant.HasProperty("_Smoothness"))
+                        variant.SetFloat("_Smoothness", name.Contains("rock") ? 0.34f : 0.22f);
                     EditorUtility.SetDirty(variant);
                     variants.Add(original, variant);
                 }
@@ -328,11 +357,12 @@ public static class NatureArenaBuilder
         foreach (TerrainLayer layer in UnityEngine.Object.FindAnyObjectByType<Terrain>().terrainData.terrainLayers)
         {
             layer.diffuseRemapMin = Vector4.zero;
-            layer.diffuseRemapMax = layer.name == "Grass" ? new Vector4(0.82f, 0.67f, 0.58f, 1f) : new Vector4(0.8f, 0.76f, 0.66f, 1f);
+            layer.diffuseRemapMax = layer.name == "Grass" ? new Vector4(0.86f, 0.96f, 0.82f, 1f) : new Vector4(0.85f, 0.78f, 0.68f, 1f);
+            layer.smoothness = layer.name == "Grass" ? 0.08f : 0.14f;
             EditorUtility.SetDirty(layer);
         }
-        TintCharacter("Assets/Materials/Characters/Materials/Hooded Shadowwalker.mat", new Color(0.66f, 0.73f, 0.68f), 0.25f);
-        TintCharacter("Assets/Materials/Characters/Materials/Crimson Wraith.mat", new Color(0.82f, 0.65f, 0.57f), 0.3f);
+        TintCharacter("Assets/Materials/Characters/Materials/Hooded Shadowwalker.mat", new Color(0.84f, 0.89f, 0.94f), 0.34f, 0.06f);
+        TintCharacter("Assets/Materials/Characters/Materials/Crimson Wraith.mat", new Color(0.96f, 0.78f, 0.74f), 0.35f, 0.06f);
 
         string profilePath = palettePath + "/Woodland Grade.asset";
         VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
@@ -341,33 +371,51 @@ public static class NatureArenaBuilder
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             profile.name = "Woodland Grade";
             AssetDatabase.CreateAsset(profile, profilePath);
-            ColorAdjustments colors = profile.Add<ColorAdjustments>();
-            colors.saturation.Override(-22f);
-            colors.contrast.Override(14f);
-            colors.colorFilter.Override(new Color(1f, 0.98f, 0.94f));
+        }
+        if (!profile.TryGet(out ColorAdjustments colors))
+        {
+            colors = profile.Add<ColorAdjustments>();
             AssetDatabase.AddObjectToAsset(colors, profile);
-            WhiteBalance balance = profile.Add<WhiteBalance>();
-            balance.temperature.Override(5f);
+        }
+        colors.postExposure.Override(0.12f);
+        colors.saturation.Override(12f);
+        colors.contrast.Override(16f);
+        colors.colorFilter.Override(new Color(1f, 0.99f, 0.97f));
+        EditorUtility.SetDirty(colors);
+        if (!profile.TryGet(out WhiteBalance balance))
+        {
+            balance = profile.Add<WhiteBalance>();
             AssetDatabase.AddObjectToAsset(balance, profile);
         }
+        balance.temperature.Override(4f);
+        balance.tint.Override(2f);
+        EditorUtility.SetDirty(balance);
+        if (!profile.TryGet(out Tonemapping tonemapping))
+        {
+            tonemapping = profile.Add<Tonemapping>();
+            AssetDatabase.AddObjectToAsset(tonemapping, profile);
+        }
+        tonemapping.mode.Override(TonemappingMode.ACES);
+        EditorUtility.SetDirty(tonemapping);
         if (!profile.TryGet(out Bloom bloom))
         {
             bloom = profile.Add<Bloom>();
             AssetDatabase.AddObjectToAsset(bloom, profile);
         }
-        bloom.threshold.Override(0.65f);
-        bloom.intensity.Override(0.65f);
-        bloom.scatter.Override(0.55f);
-        bloom.highQualityFiltering.Override(false);
-        bloom.maxIterations.Override(4);
+        bloom.threshold.Override(0.95f);
+        bloom.intensity.Override(0.48f);
+        bloom.scatter.Override(0.65f);
+        bloom.highQualityFiltering.Override(true);
+        bloom.maxIterations.Override(6);
         EditorUtility.SetDirty(bloom);
         if (!profile.TryGet(out Vignette vignette))
         {
             vignette = profile.Add<Vignette>();
             AssetDatabase.AddObjectToAsset(vignette, profile);
         }
-        vignette.intensity.Override(0.3f);
-        vignette.smoothness.Override(0.5f);
+        vignette.color.Override(new Color(0.03f, 0.05f, 0.09f));
+        vignette.intensity.Override(0.22f);
+        vignette.smoothness.Override(0.45f);
         EditorUtility.SetDirty(vignette);
         Transform grade = map.Find("05 - Woodland color grade");
         if (grade == null) grade = Group("05 - Woodland color grade", map);
@@ -377,20 +425,26 @@ public static class NatureArenaBuilder
         volume.priority = 10f;
         volume.sharedProfile = profile;
         foreach (Camera camera in UnityEngine.Object.FindObjectsByType<Camera>())
-            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        {
+            UniversalAdditionalCameraData cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderPostProcessing = true;
+            cameraData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            cameraData.antialiasingQuality = AntialiasingQuality.High;
+            cameraData.dithering = true;
+        }
         EditorUtility.SetDirty(profile);
         FinishGround();
-        Debug.Log("Woodland palette applied: moss foliage, warm stone, charcoal/olive player, rust-red enemy and shared low-saturation grading.");
+        Debug.Log("Woodland palette applied: rich foliage, mossy stone, clean cloth shading, ACES tonemapping, and crisp bloom.");
     }
 
-    private static void TintCharacter(string path, Color tint, float smoothness)
+    private static void TintCharacter(string path, Color tint, float smoothness, float metallic)
     {
         Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null) throw new InvalidOperationException("Missing character material: " + path);
         material.SetColor("_BaseColor", tint);
         material.SetColor("_Color", tint);
         material.SetFloat("_Smoothness", smoothness);
-        material.SetFloat("_Metallic", 0.25f);
+        material.SetFloat("_Metallic", metallic);
         EditorUtility.SetDirty(material);
     }
 
@@ -441,8 +495,7 @@ public static class NatureArenaBuilder
         camera.transform.LookAt(new Vector3(0f, 0f, 0f));
         camera.fieldOfView = 50f;
         camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-        camera.backgroundColor = new Color(0.23f, 0.32f, 0.37f);
-        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.clearFlags = CameraClearFlags.Skybox;
         var target = new RenderTexture(1500, 1200, 24);
         var image = new Texture2D(1500, 1200, TextureFormat.RGB24, false);
         RenderTexture previous = RenderTexture.active;

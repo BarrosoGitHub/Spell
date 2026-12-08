@@ -3,9 +3,32 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public static class ArenaLightingBaker
 {
+    private const string SkyboxMaterialPath = "Assets/Materials/ArenaSkybox.mat";
+    private const string OuterGroundMaterialPath = "Assets/Materials/ArenaOuterGround.mat";
+
+    [MenuItem("Tools/Arena/Apply Enhanced Lighting & Atmosphere")]
+    public static void ApplyEnhancedLighting()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (!scene.IsValid()) return;
+
+        ApplySceneAtmosphere(LightmapBakeType.Realtime);
+        EnsureOuterForestFloor();
+        EnsureReflectionProbe();
+        EnsureCameraPostProcessing();
+        QualitySettings.realtimeReflectionProbes = true;
+        QualitySettings.softParticles = true;
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
+        Debug.Log($"Enhanced lighting and atmosphere applied to {scene.name}.");
+    }
+
     [MenuItem("Tools/Arena/Bake Lighting")]
     public static void Bake()
     {
@@ -13,14 +36,10 @@ public static class ArenaLightingBaker
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         if (scene.name != "Nature Square Arena") return;
 
-        var sun = GameObject.Find("Directional Light").GetComponent<Light>();
-        sun.transform.rotation = Quaternion.Euler(55f, -55f, 0f);
-        sun.color = new Color(1f, 0.96f, 0.89f);
-        sun.intensity = 1.25f;
-        sun.lightmapBakeType = LightmapBakeType.Mixed;
-        sun.shadows = LightShadows.Soft;
-        sun.shadowStrength = 0.9f;
-        RenderSettings.sun = sun;
+        ApplySceneAtmosphere(LightmapBakeType.Mixed);
+        EnsureOuterForestFloor();
+        EnsureReflectionProbe();
+        EnsureCameraPostProcessing();
 
         const string path = "Assets/Maps/NatureSquareArena/Arena Lighting.lighting";
         var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(path);
@@ -89,6 +108,92 @@ public static class ArenaLightingBaker
         Lightmapping.bakeCompleted -= OnBakeCompleted;
         Lightmapping.bakeCompleted += OnBakeCompleted;
         Lightmapping.BakeAsync();
+    }
+
+    private static void ApplySceneAtmosphere(LightmapBakeType bakeType)
+    {
+        var sunObject = GameObject.Find("Directional Light");
+        if (sunObject != null && sunObject.TryGetComponent(out Light sun))
+        {
+            sun.transform.rotation = Quaternion.Euler(44f, -42f, 0f);
+            sun.color = new Color(1f, 0.93f, 0.8f);
+            sun.intensity = 2.35f;
+            sun.lightmapBakeType = bakeType;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.92f;
+            sun.shadowBias = 0.03f;
+            sun.shadowNormalBias = 0.18f;
+            RenderSettings.sun = sun;
+            if (sun.TryGetComponent(out UniversalAdditionalLightData lightData))
+                lightData.softShadowQuality = SoftShadowQuality.UsePipelineSettings;
+        }
+
+        Material skybox = AssetDatabase.LoadAssetAtPath<Material>(SkyboxMaterialPath);
+        if (skybox != null) RenderSettings.skybox = skybox;
+
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = new Color(0.56f, 0.72f, 0.78f);
+        RenderSettings.fogDensity = 0.0085f;
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.25f, 0.37f, 0.56f);
+        RenderSettings.ambientEquatorColor = new Color(0.2f, 0.26f, 0.27f);
+        RenderSettings.ambientGroundColor = new Color(0.09f, 0.11f, 0.08f);
+        RenderSettings.ambientIntensity = 0.95f;
+        RenderSettings.reflectionIntensity = 0.9f;
+    }
+
+    private static void EnsureOuterForestFloor()
+    {
+        if (GameObject.Find("Nature Square Arena - 64m x 64m") == null) return;
+        Material outerMaterial = AssetDatabase.LoadAssetAtPath<Material>(OuterGroundMaterialPath);
+        if (outerMaterial == null) return;
+
+        GameObject floor = GameObject.Find("OuterForestFloor");
+        if (floor == null)
+        {
+            floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = "OuterForestFloor";
+            Collider collider = floor.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+        }
+        floor.transform.position = new Vector3(0f, -0.08f, 0f);
+        floor.transform.localScale = new Vector3(45f, 1f, 45f);
+        if (floor.TryGetComponent(out MeshRenderer renderer))
+        {
+            renderer.sharedMaterial = outerMaterial;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = true;
+        }
+    }
+
+    private static void EnsureReflectionProbe()
+    {
+        GameObject probeObject = GameObject.Find("Arena Reflection Probe");
+        if (probeObject == null) probeObject = new GameObject("Arena Reflection Probe");
+        probeObject.transform.position = new Vector3(0f, 6f, 0f);
+
+        ReflectionProbe probe = probeObject.GetComponent<ReflectionProbe>();
+        if (probe == null) probe = probeObject.AddComponent<ReflectionProbe>();
+        probe.mode = ReflectionProbeMode.Realtime;
+        probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+        probe.resolution = 256;
+        probe.size = new Vector3(120f, 40f, 120f);
+        probe.hdr = true;
+        probe.blendDistance = 2f;
+        probe.shadowDistance = 70f;
+    }
+
+    private static void EnsureCameraPostProcessing()
+    {
+        foreach (Camera camera in Object.FindObjectsByType<Camera>())
+        {
+            UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+            data.dithering = true;
+        }
     }
 
     private static void OnBakeCompleted()

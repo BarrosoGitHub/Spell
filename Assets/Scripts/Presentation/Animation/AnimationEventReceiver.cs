@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -6,15 +7,24 @@ using UnityEngine;
 public sealed class AnimationEventReceiver : MonoBehaviour
 {
     private const string AttackLayerName = "Boxing Attacks";
+    private const float ZeroTimeEventEpsilon = 0.0001f;
 
     public event Action<Transform> ShootStarted;
     public event Action<Transform> ShootRequested;
     public event Action AttackEnded;
 
+    private readonly Dictionary<AnimationClip, Transform> zeroTimeStartShootHands = new Dictionary<AnimationClip, Transform>();
+    private readonly List<AnimatorClipInfo> clipInfoBuffer = new List<AnimatorClipInfo>(4);
+
     private Animator animator;
     private Transform leftHand;
     private Transform rightHand;
     private int attackLayerIndex = -1;
+    private bool wasAttackLayerActive;
+    private int lastAttackStateHash;
+    private float lastAttackNormalizedTime;
+    private int lastStartShootFrame = -1;
+    private int lastStartShootStateHash;
 
     public Transform LeftHand => leftHand;
     public Transform RightHand => rightHand;
@@ -35,8 +45,46 @@ public sealed class AnimationEventReceiver : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (!animator || !animator.isActiveAndEnabled || attackLayerIndex < 0) return;
+
+        if (animator.GetLayerWeight(attackLayerIndex) <= 0f)
+        {
+            ResetAttackStateTracking();
+            return;
+        }
+
+        bool inTransition = animator.IsInTransition(attackLayerIndex);
+        AnimatorStateInfo state = inTransition
+            ? animator.GetNextAnimatorStateInfo(attackLayerIndex)
+            : animator.GetCurrentAnimatorStateInfo(attackLayerIndex);
+
+        bool enteredState = !wasAttackLayerActive
+            || state.fullPathHash != lastAttackStateHash
+            || state.normalizedTime < lastAttackNormalizedTime;
+
+        wasAttackLayerActive = true;
+        lastAttackStateHash = state.fullPathHash;
+        lastAttackNormalizedTime = state.normalizedTime;
+
+        if (!enteredState) return;
+        if (lastStartShootFrame == Time.frameCount && lastStartShootStateHash == state.fullPathHash) return;
+
+        // Unity can skip AnimationEvents placed at time 0 on zero-duration AnyState transitions.
+        Transform hand = GetZeroTimeStartShootHand(inTransition);
+        if (!hand) return;
+
+        lastStartShootFrame = Time.frameCount;
+        lastStartShootStateHash = state.fullPathHash;
+        ShootStarted?.Invoke(hand);
+    }
+
     private void OnDisable()
     {
+        ResetAttackStateTracking();
+        lastStartShootFrame = -1;
+        lastStartShootStateHash = 0;
         AttackEnded?.Invoke();
     }
 
@@ -44,6 +92,8 @@ public sealed class AnimationEventReceiver : MonoBehaviour
     {
         if (!TryGetHandBone(animationEvent, nameof(StartShoot), out Transform hand)) return;
 
+        lastStartShootFrame = Time.frameCount;
+        lastStartShootStateHash = animationEvent.animatorStateInfo.fullPathHash;
         ShootStarted?.Invoke(hand);
     }
 
@@ -96,5 +146,52 @@ public sealed class AnimationEventReceiver : MonoBehaviour
             ? animator.GetNextAnimatorStateInfo(attackLayerIndex)
             : animator.GetCurrentAnimatorStateInfo(attackLayerIndex);
         return animationEvent.animatorStateInfo.fullPathHash == state.fullPathHash;
+    }
+
+    private Transform GetZeroTimeStartShootHand(bool inTransition)
+    {
+        clipInfoBuffer.Clear();
+        if (inTransition)
+            animator.GetNextAnimatorClipInfo(attackLayerIndex, clipInfoBuffer);
+        else
+            animator.GetCurrentAnimatorClipInfo(attackLayerIndex, clipInfoBuffer);
+
+        if (clipInfoBuffer.Count == 0) return null;
+
+        AnimationClip clip = clipInfoBuffer[0].clip;
+        if (!clip) return null;
+
+        if (!zeroTimeStartShootHands.TryGetValue(clip, out Transform hand))
+        {
+            hand = FindZeroTimeStartShootHand(clip);
+            zeroTimeStartShootHands[clip] = hand;
+        }
+
+        return hand;
+    }
+
+    private Transform FindZeroTimeStartShootHand(AnimationClip clip)
+    {
+        AnimationEvent[] events = clip.events;
+        for (int i = 0; i < events.Length; i++)
+        {
+            AnimationEvent evt = events[i];
+            if (!string.Equals(evt.functionName, nameof(StartShoot), StringComparison.Ordinal)) continue;
+            if (evt.time > ZeroTimeEventEpsilon) continue;
+
+            if (string.Equals(evt.stringParameter, "Right", StringComparison.OrdinalIgnoreCase))
+                return rightHand;
+            if (string.Equals(evt.stringParameter, "Left", StringComparison.OrdinalIgnoreCase))
+                return leftHand;
+        }
+
+        return null;
+    }
+
+    private void ResetAttackStateTracking()
+    {
+        wasAttackLayerActive = false;
+        lastAttackStateHash = 0;
+        lastAttackNormalizedTime = 0f;
     }
 }

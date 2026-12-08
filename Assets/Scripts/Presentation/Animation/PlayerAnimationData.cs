@@ -11,4 +11,8 @@ public sealed class PlayerAnimationData
     [Min(0f)] public float maxTiltAngle = 12f;
     [Min(0f)] public float tiltResponseSpeed = 4f;
     public float heightOffset = 1f;
+
+    [Header("Strafe locomotion")]
+    [Min(0.1f)] public float strafeReferenceSpeed = 2.2f;
+    [Min(0f)] public float strafeDampTime = 0.08f;
 }

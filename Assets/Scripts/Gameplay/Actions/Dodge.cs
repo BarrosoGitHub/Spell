@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class Dodge : ActionInstance
 {
-    private const float Speed = 6f;
+    private const float Speed = 10f;
     private readonly PlayerController controller;
     private Vector3 direction;
     private Vector3 savedVelocity;
