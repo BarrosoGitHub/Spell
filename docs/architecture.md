@@ -9,7 +9,7 @@ Currently, all project scripts compile into the default `Assembly-CSharp` assemb
 ```mermaid
 flowchart TD
     Game["Assets/Scripts/Game (Composition Root, Cloud, Missions, Rewards)"]
-    Gameplay["Assets/Scripts/Gameplay (Actors, Actions, Combat, Stats, Skills, Equipment)"]
+    Gameplay["Assets/Scripts/Gameplay (Actors, Actions, Combat, Stats, Spells, Equipment)"]
     Infra["Assets/Scripts/Infrastructure + Misc (Pooling, Enemy Spawning, Chunks, NavMesh, Tweens, Input, Netcode)"]
     Pres["Assets/Scripts/Presentation + Controllers (Animation, Rigging, FootIK, Ragdoll, Feel Effects, VFX, UI, Debug)"]
     Cloud["CloudCode/ (UGS Cloud Code JS + JSON Rules)"]
@@ -28,7 +28,7 @@ flowchart TD
 | Folder | Owns | Must NOT Own |
 | --- | --- | --- |
 | `Assets/Scripts/Game/` | App lifecycle (`GameManager`), `GameState`, UGS auth/cloud storage, transactions, reward queuing, optimization toggles, mission flow. | Combat math, physics locomotion, Feel/VFX/UI rendering. |
-| `Assets/Scripts/Gameplay/` | Pure simulation rules: `Controller`/`State`, `ActionInstance`s, `Entity`/`Stats`/`StatModifier`s, `EntityManager`, `Weapon`s, `Skill`s, `Equipment`, `Currency`. | `Feel` / `MoreMountains` references, Unity UI, Cloud Save/Code SDK calls, `Camera.main` presentation logic. |
+| `Assets/Scripts/Gameplay/` | Pure simulation rules: `Controller`/`State`, `ActionInstance`s, `Entity`/`Stats`/`StatModifier`s, `EntityManager`, `Weapon`s, `Spell`s, `Equipment`, `Currency`. | `Feel` / `MoreMountains` references, Unity UI, Cloud Save/Code SDK calls, `Camera.main` presentation logic. |
 | `Assets/Scripts/Infrastructure/` | Domain-agnostic technical utilities: `Pooler`, `ControllerSpawner`, `EnemyManager`/`EnemyGroup`, `GridBooleanDestruction`, NavMesh bakers, `Interpolate`/`Sequence`/`Ease`, Input wrapper, `Client`. | Game-specific reward/mission rules or HUD presentation. |
 | `Assets/Scripts/Presentation/` | Read-only observers of gameplay state: animation, rigging, `FootPlacementIK`, `HitRagdollManager`, `EffectsManager` modules, VFX/ice overlays, camera, UI, audio, debug overlays. | Mutating gameplay health, stats, mission outcomes, or dispatching controller attacks (except UI selection commands like `RewardManager.SelectReward`). |
 | `Assets/Scripts/Controllers/` | *Legacy placement* holding `HitRagdollManager.Setup.cs` and `HitRagdollManager.Recovery.cs` (should reside with `HitRagdollManager.cs` in `Presentation/Animation/Ragdoll/`). | New scripts. |

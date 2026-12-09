@@ -89,12 +89,17 @@ public class EnemyManager : MonoBehaviour
     {
         EnemyController enemyController = controllerSpawner.SpawnController(enemyType.ToString(), position, rotation) as EnemyController;
         if (!enemyController) return null;
+        if (enemyController.Type != enemyType)
+        {
+            Debug.LogError($"Pool {enemyType} produced an enemy with controller type {enemyController.Type}.", enemyController);
+            controllerSpawner.DespawnController(enemyType.ToString(), enemyController);
+            return null;
+        }
 
         availableControllers.Add(enemyController);
         spawnedEnemies.Add(enemyController);
 
         enemyController.entity.SetLevel(level);
-        enemyController.enemyType = enemyType;
         enemyController.SetIdleTarget(GameManager.Instance != null ? GameManager.Instance.playerController : null);
         enemyController.Target = null;
         enemyController.State = enemyController.idlingState;
@@ -136,7 +141,7 @@ public class EnemyManager : MonoBehaviour
         availableControllers.Remove(enemyController);
 
         enemyController.SetIdleTarget(null);
-        controllerSpawner.DespawnController(enemyController.enemyType.ToString(), enemyController);
+        controllerSpawner.DespawnController(enemyController.Type.ToString(), enemyController);
     }
 
     private IEnumerator PerformEnemyGroupAttackCoroutine(EnemyGroup enemyGroup)
@@ -236,7 +241,7 @@ public class EnemyManager : MonoBehaviour
     {
         return Physics.OverlapSphere(position, radius)
             .Select(c => c.GetComponent<EnemyController>())
-            .Where(e => e != null && spawnedEnemies.Contains(e) && e.enemyType == group.EnemyType && !retainedMembers.Contains(e) &&
+            .Where(e => e != null && spawnedEnemies.Contains(e) && e.Type == group.EnemyType && !retainedMembers.Contains(e) &&
                 (e.State == e.idlingState || e.State == e.pursuingState) &&
                 (!memberships.TryGetValue(e, out EnemyGroup owner) || owner == group))
             .Distinct()

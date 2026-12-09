@@ -17,7 +17,12 @@ public static class MutatedEnemyBuilder
         try
         {
             enemy.name = "Enemy_mutated";
-            enemy.GetComponentInChildren<EnemyController>(true).enemyType = EnemyType.Mutated;
+            EnemyNormalController controller = enemy.GetComponentInChildren<EnemyNormalController>(true);
+            MonoScript mutatedScript = AssetDatabase.LoadAssetAtPath<MonoScript>(
+                "Assets/Scripts/Gameplay/Actors/Enemies/EnemyMutatedController.cs");
+            SerializedObject serializedController = new SerializedObject(controller);
+            serializedController.FindProperty("m_Script").objectReferenceValue = mutatedScript;
+            serializedController.ApplyModifiedPropertiesWithoutUndo();
             SkinnedMeshRenderer source = model.GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(renderer => renderer.bones.Count(bone => bone.name.Contains("mixamorig"))).First();
             SkinnedMeshRenderer destination = enemy.GetComponentInChildren<SkinnedMeshRenderer>(true);
             Transform[] hierarchy = enemy.GetComponentsInChildren<Transform>(true);
@@ -52,7 +57,7 @@ public static class MutatedEnemyBuilder
                 UnityEditor.SceneManagement.EditorSceneManager.SaveScene(pooler.gameObject.scene);
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("Created Mutated enemy prefab with normal enemy behavior and animations.");
+            Debug.Log("Created Mutated enemy prefab with a mutated enemy controller and normal enemy animations.");
         }
         finally
         {

@@ -9,8 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 275d3d9155574afaa0decc2e9813f36b, type: 3}
-  m_Name: SlowSkill
-  m_EditorClassIdentifier: 
-  chance: 0.25
-  slowBuff: {fileID: 11400000, guid: 37cd8c1da00c41ccb2906a851368e6db, type: 2}
+  m_Script: {fileID: 11500000, guid: 08003b22fdc644589f79364a241a944d, type: 3}
+  m_Name: ShatterSpellProfile
+  m_EditorClassIdentifier: Assembly-CSharp::SpellProfileAsset
+  data:
+    id: 
+    baseDamageMultiplier: 0
+    damageGainPerLevel: 0
+    maxLevel: 1

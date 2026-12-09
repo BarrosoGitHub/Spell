@@ -1,6 +1,6 @@
 # Gameplay Systems (`Assets/Scripts/Gameplay/`)
 
-Technical reference for actors, state machines, actions, combat, stats, damage formulas, skills, equipment, and currencies. All 44 scripts under `Assets/Scripts/Gameplay/` currently live in the global namespace.
+Technical reference for actors, state machines, actions, combat, stats, damage formulas, spells, equipment, and currencies. All scripts under `Assets/Scripts/Gameplay/` currently live in the global namespace.
 
 ## 1. Actor State Machine & Action Pipeline
 
@@ -22,10 +22,10 @@ Technical reference for actors, state machines, actions, combat, stats, damage f
 - [PlayerSlowMotion.cs](../Assets/Scripts/Gameplay/Actors/Player/PlayerSlowMotion.cs) scales `Time.timeScale` and `Time.fixedDeltaTime` by `slowMotionTimeScale` (`0.05f` clamped to `[0.01, 1]`) while RMB is held and the app is focused, restoring prior values on release, focus loss, or disable.
 
 ### `EnemyController` & `ActionInstance`s
-- [EnemyController.cs](../Assets/Scripts/Gameplay/Actors/Enemies/EnemyController.cs) owns `NavMeshAgent`, `EnemyType`, and `idlingState` / `pursuingState` / `deadState`. Path updates are throttled to `0.25 s`. `SetActions()` populates `ActionInstances`:
-  - `EnemyType.Boss` -> `AttackSummonSpike` + `GettingUp`
-  - `EnemyType.Mutated` -> `AttackJump(0.9f, 0.75f)` + `GettingUp`
-  - `Normal` / `Tank` -> `AttackDirectional(0.9f, 0.5f)` + `GettingUp`
+- [EnemyController.cs](../Assets/Scripts/Gameplay/Actors/Enemies/EnemyController.cs) provides shared navigation, idle/pursuit/death states, and `GettingUp` recovery. Path updates are throttled to `0.25 s`. The concrete prefab controllers identify their enemy type and select their primary attack:
+  - `EnemyNormalController` and `EnemyTankController` use the shared `AttackDirectional(0.9f, 0.5f)`.
+  - `EnemyMutatedController` uses `AttackJump(0.9f, 0.75f)`.
+  - `EnemyBossController` uses `AttackSummonSpike`.
 
 | Action | File | Behavior |
 | --- | --- | --- |
@@ -64,10 +64,14 @@ Derived properties in `Stats`:
 1. **`MaxHealthPerc` Ignored:** `Stats.MaxHealthPerc` is rolled on `EquipmentDrop` but never applied in `Stats` or `Entity.AddHealth`.
 2. **Buff Stacks:** `Buff.AddStack()` increments `StackCount`, but `Entity.UpdateStats()` adds `modifier.Stats` once regardless of `StackCount`.
 
-## 3. Weapons, Skills, Equipment & Currencies
+## 3. Weapons, Spells, Equipment & Currencies
 
 - **Weapons:** [CombatHandler.cs](../Assets/Scripts/Gameplay/Combat/CombatHandler.cs) spawns `startingWeapon` under `weaponSocket`, routes `AnimationEventReceiver.ShootRequested` -> `Weapon.StartAttack(origin)` and `AttackEnded` -> `Weapon.CancelPreparedAttack()`, and relays `OnAttackConfirmed` to `Controller.AttackController`.
 - **Ice Ranged Weapon:** [IceWeapon.cs](../Assets/Scripts/Gameplay/Combat/Weapons/Ranged/IceWeapon.cs) enforces `1f / Max(0.01f, EffectiveAttackSpeed)` cooldown, fires `OnCast(origin, velocity, Range, ConfirmContact)`, spawns `MultishotChance` extra shots at `0.1 s` intervals, and bridges particle collisions via [IceParticleDamage.cs](../Assets/Scripts/Gameplay/Combat/Weapons/Ranged/IceParticleDamage.cs).
-- **Skills:** [Skill.cs](../Assets/Scripts/Gameplay/Skills/Skill.cs) (`SlowSkill` 50% slow debuff on hit; `ShatterSkill` stack trigger on hit) and [SkillProfileAsset.cs](../Assets/Scripts/Gameplay/Skills/SkillProfileAsset.cs). *Note: `Controller.skills` are not automatically enabled on spawn, and `SkillProfileAsset` is currently unused by `Skill` subclasses.*
+- **Spells (`Assets/Scripts/Gameplay/Spells/`):**
+  - **Definitions:** [Spell.cs](../Assets/Scripts/Gameplay/Spells/Spell.cs) (`SpellType`: `Passive`, `Active`), [PassiveSpell.cs](../Assets/Scripts/Gameplay/Spells/PassiveSpell.cs), [ActiveSpell.cs](../Assets/Scripts/Gameplay/Spells/ActiveSpell.cs) (per-controller `Cooldown`, `CanCast`, `GetRemainingCooldown`, `TryCast`, `Cast(Controller)`), and [SpellProfileAsset.cs](../Assets/Scripts/Gameplay/Spells/SpellProfileAsset.cs).
+  - **Passive Implementations (`Passive/`):** [SlowSpell.cs](../Assets/Scripts/Gameplay/Spells/Passive/SlowSpell.cs) (50% slow debuff on hit) and [ShatterSpell.cs](../Assets/Scripts/Gameplay/Spells/Passive/ShatterSpell.cs) (stack trigger on hit).
+  - **Active Implementations (`Active/`):** [IceSpikeSpell.cs](../Assets/Scripts/Gameplay/Spells/Active/IceSpikeSpell.cs) targets `controller.Target` (clamped to `castRange`, or `fallbackDistance` forward), snaps to ground, optionally waits `eruptDelay` (`OnPrepareArea`), then triggers `OnErupt` and deals `damagePercentage` (`FinalValuePercentage`) AoE damage inside `areaRadius`.
+  - *Note: `Controller.spells` are not automatically enabled on spawn, active input casting is not yet wired, and `SpellProfileAsset` is currently unused by `Spell` subclasses.*
 - **Equipment & Drops:** [Equipment.cs](../Assets/Scripts/Gameplay/Equipment/Equipment.cs) (`SlotType.Rune`, `Rarity` `Common`..`Legendary`), [Rune.cs](../Assets/Scripts/Gameplay/Equipment/Rune.cs), [EquipmentRaritySettings.cs](../Assets/Scripts/Gameplay/Equipment/EquipmentRaritySettings.cs) (1–5 stat lines), [EquipmentDrop.cs](../Assets/Scripts/Gameplay/Equipment/EquipmentDrop.cs) (non-allocating 12-bit mask line selection across 12 `Vector2` stat ranges), and [EquipmentDropTable.cs](../Assets/Scripts/Gameplay/Equipment/EquipmentDropTable.cs) (weighted drop selection).
 - **Currencies:** [Currency.cs](../Assets/Scripts/Gameplay/Currencies/Currency.cs), [EssenceCurrency.cs](../Assets/Scripts/Gameplay/Currencies/EssenceCurrency.cs), [AetherCurrency.cs](../Assets/Scripts/Gameplay/Currencies/AetherCurrency.cs), and [CurrencyData.cs](../Assets/Scripts/Gameplay/Currencies/CurrencyData.cs).

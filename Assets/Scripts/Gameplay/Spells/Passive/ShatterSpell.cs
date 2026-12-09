@@ -1,6 +1,7 @@
-public sealed class ShatterSkill : Skill
+public sealed class ShatterSpell : PassiveSpell
 {
     public BuffDefinition shatterBuff;
+
     public override void Enable(Controller controller)
     {
         controller.OnHit += ApplyShatter;
@@ -29,7 +30,7 @@ public sealed class ShatterSkill : Skill
         {
             Type = InteractionType.Attack,
             ApplyOnHitEffects = false,
-            FinalValuePercentage = shot.FinalValuePercentage //Skill damage
+            FinalValuePercentage = shot.FinalValuePercentage //Spell damage
         });
     }
 }

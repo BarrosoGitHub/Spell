@@ -69,16 +69,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 440327720469107286}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdccc7d048452f54f8864756c61efd39, type: 3}
+  m_Script: {fileID: 11500000, guid: 6ab124bab12740489f322d361afbfe7e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMutatedController
   currentStateName: 
   col: {fileID: 3705726388220822941}
   rb: {fileID: 0}
   weaponHandler: {fileID: 0}
   navMeshAgent: {fileID: 4549190804523720699}
   idleStoppingDistance: 3
-  enemyType: 3
   levelProgression: {fileID: 11400000, guid: 34be48bc3269477990db17be4567063e, type: 2}
 --- !u!195 &4549190804523720699
 NavMeshAgent:

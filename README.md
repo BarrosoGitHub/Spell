@@ -23,7 +23,7 @@ Verified from [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) and [mani
 | Path | Responsibility |
 | --- | --- |
 | [Assets/Scripts/Game/](Assets/Scripts/Game/) | Composition root (`GameManager`), `GameState`, UGS auth/cloud storage, transactions, currencies, rewards, `OptimizationManager`, and mission orchestration. |
-| [Assets/Scripts/Gameplay/](Assets/Scripts/Gameplay/) | Domain rules and actors: `Controller`/`State`, `PlayerController`, `EnemyController`, `ActionInstance`s, `Entity`/`Stats`/`StatModifier`s, `EntityManager`, `CombatHandler`/`Weapon`, `Skill`s, `Equipment`, and `Currency`. |
+| [Assets/Scripts/Gameplay/](Assets/Scripts/Gameplay/) | Domain rules and actors: `Controller`/`State`, `PlayerController`, `EnemyController`, `ActionInstance`s, `Entity`/`Stats`/`StatModifier`s, `EntityManager`, `CombatHandler`/`Weapon`, `Spell`s, `Equipment`, and `Currency`. |
 | [Assets/Scripts/Infrastructure/](Assets/Scripts/Infrastructure/) | Reusable technical systems: `Pooler`, `ControllerSpawner`, `EnemyManager`/`EnemyGroup`, destructible voxel chunks (`ChunkGenerator.cs`), `BuildingNavMeshBaker`, `Interpolate`/`Sequence`/`Ease`, Input System actions, networking, and arena/enemy editor builders. |
 | [Assets/Scripts/Presentation/](Assets/Scripts/Presentation/) | View and feedback systems: animation & rigging, `FootPlacementIK`, `HitRagdollManager` & `RagdollHitbox`, Feel `EffectsManager` modules, ice/VFX shaders & overlays, camera input, UI, audio, and debug overlays. |
 | [Assets/Scripts/Controllers/](Assets/Scripts/Controllers/) | Partial class extensions `HitRagdollManager.Setup.cs` and `HitRagdollManager.Recovery.cs` (legacy folder placement). |
@@ -31,7 +31,7 @@ Verified from [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) and [mani
 | [CloudCode/](CloudCode/) | Server-side UGS Cloud Code JavaScript functions (`InitializePlayerData.js`, `GetPersistentStats.js`, `ProcessTransaction.js`), stat profile config, and JS tests. |
 | [Assets/Scenes/](Assets/Scenes/) | Playable and test scenes (`SampleScene`, `Nature Square Arena`, `Cliffstone Basin`, `Enemy Hit Reactions`, `Test 1`). |
 | [Assets/Prefab/](Assets/Prefab/) | Player, enemy, camera, weapon, UI, and manager prefabs. |
-| [Assets/Scriptable Objects/](Assets/Scriptable%20Objects/) | `StatProfile` assets, `EquipmentDropTable` / `EquipmentDrop` / `EquipmentRaritySettings`, `BuffDefinition`s, `SkillProfileAsset`, and `PlayerActions.asset`. |
+| [Assets/Scriptable Objects/](Assets/Scriptable%20Objects/) | `StatProfile` assets, `EquipmentDropTable` / `EquipmentDrop` / `EquipmentRaritySettings`, `BuffDefinition`s, `SpellProfileAsset`, and `PlayerActions.asset`. |
 | [GeneratedAssets/](GeneratedAssets/) | Concept art references, Meshy prompts, and procedural Blender `SmallGrunt` source/validation files. |
 
 ## Scenes
@@ -52,7 +52,7 @@ Start with [AGENTS.md](AGENTS.md) for contributor rules, runtime performance sta
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | Layer boundaries, dependency flow, single responsibility, decoupling, lifecycle/pooling contracts, and code style rules. |
 | [docs/game-features.md](docs/game-features.md) | High-level feature catalog, player loop, controls, scenes, and verified runtime implementation status. |
-| [docs/gameplay-systems.md](docs/gameplay-systems.md) | Actors, state machine, actions, combat, stats, formulas, skills, equipment, and currencies (`Assets/Scripts/Gameplay/`). |
+| [docs/gameplay-systems.md](docs/gameplay-systems.md) | Actors, state machine, actions, combat, stats, formulas, spells, equipment, and currencies (`Assets/Scripts/Gameplay/`). |
 | [docs/game-flow-and-cloud.md](docs/game-flow-and-cloud.md) | `GameManager` bootstrap, UGS Cloud Code/Save, persistent stat transactions, rewards, and missions (`Assets/Scripts/Game/`, `CloudCode/`). |
 | [docs/infrastructure.md](docs/infrastructure.md) | Pooling, enemy group spawning, voxel chunk destruction, NavMesh baking, tweening, input, and editor builders (`Assets/Scripts/Infrastructure/`, `Misc/`). |
 | [docs/presentation-and-effects.md](docs/presentation-and-effects.md) | Animation, rigging, Foot IK, active ragdoll, Feel effects modules, ice/damage VFX, UI, camera, debug, and audio (`Assets/Scripts/Presentation/`, `Controllers/`). |

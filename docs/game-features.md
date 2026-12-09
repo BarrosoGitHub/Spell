@@ -28,7 +28,7 @@ High-level overview of implemented features in **Spell**, verified directly agai
 ## Combat, Enemies & World Systems
 
 - **Player Combat:** `CombatHandler` equips `IceWeapon` onto the player's weapon socket and synchronizes firing with `"Boxing Attacks"` animation events (`AnimationEventReceiver`). `IceWeapon` supports attack speed cooldowns and `MultishotChance` extra shots; `IceProjectileDisplay` and `IceImpactDisplay` emit particle lances and embed up to 128 pooled icicle shards into hit surfaces or ragdoll bones.
-- **Skills & Buffs:** `SlowSkill` (50% chance slow debuff) and `ShatterSkill` (stacking debuff triggering bonus attack at 3 stacks) exist as ScriptableObject `Skill` assets (`Assets/Scriptable Objects/Modifiers/`), and `Controller` manages `Buff` stacking/expiry.
+- **Spells & Buffs:** `Spell` definitions (`SpellType`, `PassiveSpell`, `ActiveSpell` with per-controller cooldown tracking) live under `Assets/Scripts/Gameplay/Spells/`, separated from concrete implementations under `Passive/` (`SlowSpell` 50% chance slow debuff, `ShatterSpell` stacking debuff triggering bonus attack at 3 stacks) and `Active/` (`IceSpikeSpell` area `% damage` eruption emitting `OnPrepareArea` / `OnErupt`), backed by ScriptableObject assets in `Assets/Scriptable Objects/Modifiers/` while `Controller` manages `Buff` stacking/expiry.
 - **Enemy Archetypes (`EnemyType`):**
   - `Normal` (`Enemy_normal.prefab`, `NormalStats.asset`) — uses `AttackDirectional`
   - `Tank` (`Enemy_tank.prefab`, `TankStats.asset`) — uses `AttackDirectional`
@@ -48,7 +48,7 @@ Verified against current C# code (not inferred from old docs):
 | --- | --- | --- |
 | **Hover movement, slow-mo, dodge, camera** | Implemented | `Dodge.Cancel()` forces `movingState` even on death/disable; `PlayerSlowMotion` runs in `PlayerController.Update()`. |
 | **Auto-attack & mouse aiming** | Implemented | `PlayerAutoAttack` uses non-allocating queries; `IceWeapon` cooldown & multishot work. |
-| **Combat damage & Shatter skill** | Partial | Standard attack scaling (`FinalValuePercentage = 1f`), mitigation, and non-recursive `ShatterSkill` bonus hits work; `MaxHealthPerc` is unused and `Controller.skills` are not auto-enabled. |
+| **Combat damage & Shatter spell** | Partial | Standard attack scaling (`FinalValuePercentage = 1f`), mitigation, and non-recursive `ShatterSpell` bonus hits work; `MaxHealthPerc` is unused and `Controller.spells` are not auto-enabled. |
 | **Enemy spawning & group AI** | Implemented | `EnemyManager` groups & throttled `NavMeshAgent` pursuit work; `EnemyController` lacks pool-reuse `OnEnable` reset; `AttackCircle` & `AttackWithCone` are unused. |
 | **Missions (`EndlessWaves`, `MobTest`)** | Partial | `EndlessWaves` calls `GetComponent<ControllerSpawner>()` on the Mission GO where none is added; `Exterminate` and `Survival` lack completion/spawning logic. |
 | **Cloud Auth, Save & Transactions** | Implemented | `InitializePlayerData.js`, `GetPersistentStats.js`, `ProcessTransaction.js` + C# clients are complete; `PlayerPrefsPersistentStatStorage` is unused. |

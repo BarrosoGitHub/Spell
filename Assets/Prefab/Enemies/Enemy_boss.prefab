@@ -382,10 +382,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 7891838437934459480}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdccc7d048452f54f8864756c61efd39, type: 3}
+  m_Script: {fileID: 11500000, guid: ca475733f0d3432ab1ad71be499781cc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  skills: []
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBossController
+  spells: []
   statProfile: {fileID: 11400000, guid: ad4f9e3cf06c4f2ea976e1ae1fc7b2b0, type: 2}
   currentStateName: 
   col: {fileID: 1252012219121478564}
@@ -393,7 +393,6 @@ MonoBehaviour:
   weaponHandler: {fileID: 0}
   navMeshAgent: {fileID: 1528276455151762527}
   idleStoppingDistance: 3
-  enemyType: 2
 --- !u!195 &1528276455151762527
 NavMeshAgent:
   m_ObjectHideFlags: 0

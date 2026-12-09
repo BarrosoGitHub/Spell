@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class EnemyController : Controller
+public abstract class EnemyController : Controller
 {
     public NavMeshAgent navMeshAgent;
     public State idlingState = new State("Idling");
@@ -23,7 +23,7 @@ public class EnemyController : Controller
         idleTarget = controller;
     }
 
-    public EnemyType enemyType;
+    public abstract EnemyType Type { get; }
     protected override void Awake()
     {
         base.Awake();
@@ -103,13 +103,14 @@ public class EnemyController : Controller
     {
         ActionInstances = new List<ActionInstance>
         {
-            enemyType == EnemyType.Boss
-                ? new AttackSummonSpike(this, GetComponent<BossSpikeEffect>())
-                : enemyType == EnemyType.Mutated
-                ? new AttackJump(this, 0.9f, 0.75f)
-                : new AttackDirectional(this, 0.9f, 0.5f),
+            CreatePrimaryAttack(),
             new GettingUp(this, 2f, 2f)
         };
+    }
+
+    protected virtual ActionInstance CreatePrimaryAttack()
+    {
+        return new AttackDirectional(this, 0.9f, 0.5f);
     }
 
     public void Attack()

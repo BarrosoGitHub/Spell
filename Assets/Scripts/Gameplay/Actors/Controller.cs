@@ -5,8 +5,9 @@ using System.Collections.Generic;
 
 public abstract class Controller : MonoBehaviour
 {
-    [SerializeField] private List<Skill> skills = new();
-    public IReadOnlyList<Skill> Skills => skills;
+    [FormerlySerializedAs("skills")]
+    [SerializeField] private List<Spell> spells = new();
+    public IReadOnlyList<Spell> Spells => spells;
     public event Action<Weapon, Vector3> OnTryExecuteAttack;
     public event Action<Weapon, Vector3> OnExecuteAttack;
     

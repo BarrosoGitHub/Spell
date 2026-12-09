@@ -25,7 +25,7 @@ Actionable backlog verified directly against the current C# scripts, `CloudCode/
 ## Incomplete & Unwired Features
 
 - [ ] **Wire `GameplayEffect.Dodge` in `PlayerEffectsModule`:** `GameplayEffect.Dodge` exists in `EffectsManager` and `ArenaEffectsSetup`, but nothing triggers it at runtime ([PlayerEffectsModule.cs](Assets/Scripts/Presentation/Effects/PlayerEffectsModule.cs)).
-- [ ] **Enable `Controller.skills`:** `Controller.skills` is serialized and `EntityManager.AddSkill` exists, but nothing enables serialized skills on spawn ([Controller.cs](Assets/Scripts/Gameplay/Actors/Controller.cs)).
+- [ ] **Enable `Controller.spells`:** `Controller.spells` is serialized and `EntityManager.AddSpell` exists, but nothing enables serialized spells on spawn ([Controller.cs](Assets/Scripts/Gameplay/Actors/Controller.cs)).
 - [ ] **Complete `Exterminate` and `Survival` missions:** `Exterminate` spawns 5 enemies without death tracking or completion; `Survival` has no enemy spawning or win condition ([Exterminate.cs](Assets/Scripts/Game/Missions/MissionTypes/Exterminate.cs), [Survival.cs](Assets/Scripts/Game/Missions/MissionTypes/Survival.cs)).
 - [ ] **Implement or remove `AudioManager` stub:** `RegisterController`/`DeregisterController` are empty, `Play` is unused/allocating, and `SoundGroup` is not `[Serializable]` ([AudioManager.cs](Assets/Scripts/Presentation/Audio/AudioManager.cs), [Sounds.cs](Assets/Scripts/Presentation/Audio/Sounds.cs)).
 - [ ] **Wire `EnemyType` variants and `SmallGrunt` asset:** `AttackCircle` and `AttackWithCone` are unused by `EnemyController`; `SmallGrunt.fbx` is not yet wired into an enemy prefab ([EnemyController.cs](Assets/Scripts/Gameplay/Actors/Enemies/EnemyController.cs), [docs/character-style.md](docs/character-style.md)).

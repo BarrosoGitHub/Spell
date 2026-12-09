@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6a30b4d7c124e5fc9a43f1b2d0e5033, type: 3}
+  m_Name: IceSpikeSpell
+  m_EditorClassIdentifier: Assembly-CSharp::IceSpikeSpell
+  cooldown: 5
+  areaRadius: 2.5
+  castRange: 12
+  fallbackDistance: 4
+  targetMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  eruptDelay: 0.45
+  spikeDuration: 0.85
+  damagePercentage: 1.5
+  applyOnHitEffects: 0

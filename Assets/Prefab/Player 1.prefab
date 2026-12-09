@@ -133,7 +133,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b1086536dd89dd4ea1383fbbddae104, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  skills:
+  spells:
   - {fileID: 11400000, guid: 888fd590982743a8a9e7a82b35e5ef30, type: 2}
   statProfile: {fileID: 11400000, guid: c6407ec6fea141fb9ea9a1ae561b0738, type: 2}
   currentStateName: 
@@ -863,6 +863,8 @@ Transform:
   m_Children:
   - {fileID: 4940421230634509184}
   - {fileID: 4718412505533759467}
+  - {fileID: 6188621617095108022}
+  - {fileID: 6188621617095108012}
   m_Father: {fileID: 4631459988106711974}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2991821606628810272
@@ -879,6 +881,135 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Weight: 1
   m_Effectors: []
+--- !u!1 &6188621617095108021
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6188621617095108022}
+  - component: {fileID: 6188621617095108023}
+  m_Layer: 0
+  m_Name: Hook Spine
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6188621617095108022
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6188621617095108021}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2678181880226038933}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6188621617095108023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6188621617095108021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccfe01ffae7e46e79bd74c5343b9c7c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HookSpineConstraint
+  m_Weight: 1
+  m_Data:
+    spine: {fileID: 0}
+    chest: {fileID: 0}
+    upperChest: {fileID: 0}
+    head: {fileID: 59935706387729643}
+    minLeanAngle: -14
+    maxLeanAngle: 24
+    minLeanDelta: 12
+    maxSideLeanAngle: 10
+    minRotationAngle: -16
+    maxRotationAngle: 30
+    minRotationDelta: 16
+    blendFraction: 0.18
+    spineShare: 0.25
+    chestShare: 0.35
+    upperChestShare: 0.4
+    headStabilization: 0.35
+    leanAngle: 0
+    sideLeanAngle: 0
+    rotationAngle: 0
+  animationEvents: {fileID: 7443924889182067113}
+--- !u!1 &6188621617095108011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6188621617095108012}
+  - component: {fileID: 6188621617095108013}
+  m_Layer: 0
+  m_Name: Hook Height
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6188621617095108012
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6188621617095108011}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2678181880226038933}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6188621617095108013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6188621617095108011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccfe01ffae7e46e79bd74c5343b9c7c2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HookHeightConstraint
+  m_Weight: 1
+  m_Data:
+    leftShoulder: {fileID: 0}
+    leftUpperArm: {fileID: 6772606007105860914}
+    leftHand: {fileID: 7400843119588275286}
+    rightShoulder: {fileID: 0}
+    rightUpperArm: {fileID: 2147270464195283084}
+    rightHand: {fileID: 1006111427849239888}
+    minAngle: -40
+    maxAngle: 42
+    minAngleDelta: 24
+    shoulderPitchShare: 0.32
+    maxRollAngle: 18
+    blendFraction: 0.15
+    leftAngle: 0
+    rightAngle: 0
+    leftRoll: 0
+    rightRoll: 0
+  animationEvents: {fileID: 7443924889182067113}
 --- !u!1 &7546500105943044520
 GameObject:
   m_ObjectHideFlags: 0

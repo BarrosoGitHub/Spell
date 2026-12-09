@@ -49,6 +49,8 @@ sequenceDiagram
 - [EquipmentManager.cs](../Assets/Scripts/Game/Managers/EquipmentManager.cs): Wraps `EquipmentDropTable` to roll random `Equipment` (overall or by `Rarity`).
 - [RewardManager.cs](../Assets/Scripts/Game/Managers/RewardManager.cs): Subscribes to `EntityManager.OnControllerLeveledUp`, generates 3 random `Equipment` options per level-up, maintains a per-`Controller` `Queue<IReadOnlyList<Equipment>>` for multi-level-ups, emits `OnRewardsGenerated`, and applies the chosen option via `EntityManager.AddEquipment` when `SelectReward(controller, equipment)` is called (emitting `OnRewardSelected`).
 
+- [RewardDisplay.cs](../Assets/Scripts/Presentation/UI/RewardDisplay.cs) shows three rune icons at the bottom of the screen. Clicking an icon previews its stat gains and replaces any open preview. Clicking the previewed icon again equips the rune and clears the preview before the next queued choice appears.
+
 ## 4. Missions (`Assets/Scripts/Game/Missions/`)
 
 ```mermaid

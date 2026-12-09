@@ -105,14 +105,14 @@ public class EntityManager : MonoBehaviour
         return controller != null ? controller.AddBuff(buff) : 0;
     }
 
-    public void AddSkill(Controller controller, Skill skill)
+    public void AddSpell(Controller controller, Spell spell)
     {
-        if (controller == null || skill == null)
+        if (controller == null || spell == null)
         {
             return;
         }
 
-        skill.Enable(controller);
+        spell.Enable(controller);
     }
 
     private DamageResult Attack(Controller source, Controller target, InteractionContext context)

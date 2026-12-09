@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [System.Serializable]
-public sealed class SkillProfileData
+public sealed class SpellProfileData
 {
     public string id;
     [Tooltip("Fraction of attack damage: 0.1 means 10%.")]
@@ -11,9 +11,9 @@ public sealed class SkillProfileData
     [Min(1)] public int maxLevel = 1;
 }
 
-[CreateAssetMenu(fileName = "SkillProfile", menuName = "Skills/Profile")]
-public sealed class SkillProfileAsset : ScriptableObject
+[CreateAssetMenu(fileName = "SpellProfile", menuName = "Spells/Profile")]
+public sealed class SpellProfileAsset : ScriptableObject
 {
-    [SerializeField] private SkillProfileData data = new SkillProfileData();
-    public SkillProfileData Data => data;
+    [SerializeField] private SpellProfileData data = new SpellProfileData();
+    public SpellProfileData Data => data;
 }
