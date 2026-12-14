@@ -46,6 +46,7 @@ public sealed class IceEffect : MonoBehaviour
     private IceEffectOverlay[] overlays;
     private Material activeMaterial;
     private MaterialPropertyBlock properties;
+    private IceEffectData appearanceOverride;
     private AreaMode areaMode;
     private Transform areaAnchor;
     private Vector3 localAreaPoint;
@@ -59,10 +60,12 @@ public sealed class IceEffect : MonoBehaviour
 
     public float Amount => amount;
     public bool IsTransitioning => amount != targetAmount;
+    private IceEffectData ActiveData => appearanceOverride ?? effectData;
+    private bool ShouldApplyDataProperties => overrideMaterialProperties || appearanceOverride != null;
 
     private void OnEnable()
     {
-        if (Application.IsPlaying(gameObject) && effectData.freezeOnEnable) Freeze();
+        if (Application.IsPlaying(gameObject) && ActiveData.freezeOnEnable) Freeze();
     }
 
     private void LateUpdate()
@@ -103,7 +106,7 @@ public sealed class IceEffect : MonoBehaviour
     public void Freeze()
     {
         ConfigureArea();
-        BeginTransition(1f, effectData.freezeSeconds);
+        BeginTransition(1f, ActiveData.freezeSeconds);
     }
 
     public void FreezeAt(Vector3 worldPosition)
@@ -114,7 +117,7 @@ public sealed class IceEffect : MonoBehaviour
         areaMode = AreaMode.Point;
         areaAnchor = null;
         localAreaPoint = targetLocalPoint;
-        BeginTransition(1f, effectData.freezeSeconds);
+        BeginTransition(1f, ActiveData.freezeSeconds);
     }
 
     public void FreezeAt(Transform anchor)
@@ -128,7 +131,7 @@ public sealed class IceEffect : MonoBehaviour
             amount = 0f;
         areaMode = AreaMode.Anchor;
         areaAnchor = anchor;
-        BeginTransition(1f, effectData.freezeSeconds);
+        BeginTransition(1f, ActiveData.freezeSeconds);
     }
 
     public void SnapFreezeAt(Transform anchor)
@@ -146,7 +149,7 @@ public sealed class IceEffect : MonoBehaviour
     [ContextMenu("Thaw")]
     public void Thaw()
     {
-        BeginTransition(0f, effectData.thawSeconds);
+        BeginTransition(0f, ActiveData.thawSeconds);
     }
 
     [ContextMenu("Play Ice Pulse")]
@@ -191,6 +194,22 @@ public sealed class IceEffect : MonoBehaviour
             if (overlays[i]) overlays[i].SetVisible(false);
     }
 
+    public void SetAppearanceOverride(IceEffectData overrideData)
+    {
+        if (ReferenceEquals(appearanceOverride, overrideData)) return;
+
+        appearanceOverride = overrideData;
+        RefreshAppearance();
+    }
+
+    public void ClearAppearanceOverride()
+    {
+        if (appearanceOverride == null) return;
+
+        appearanceOverride = null;
+        RefreshAppearance();
+    }
+
     public void RefreshAppearance()
     {
         appearanceDirty = true;
@@ -230,7 +249,7 @@ public sealed class IceEffect : MonoBehaviour
     private void ScheduleThaw()
     {
         if (!Application.IsPlaying(gameObject)) return;
-        thawAt = Time.time + transitionDuration + Mathf.Max(0f, effectData.holdSeconds);
+        thawAt = Time.time + transitionDuration + Mathf.Max(0f, ActiveData.holdSeconds);
     }
 
     private void UpdateTransition()
@@ -256,28 +275,29 @@ public sealed class IceEffect : MonoBehaviour
         properties.Clear();
         properties.SetFloat(IceAmount, GetEffectiveIceAmount());
 
-        if (overrideMaterialProperties)
+        if (ShouldApplyDataProperties)
         {
-            properties.SetColor(IceColor, effectData.iceColor);
-            properties.SetColor(FrostColor, effectData.frostColor);
-            properties.SetFloat(FrostStrength, Mathf.Clamp01(effectData.frostStrength));
-            properties.SetFloat(Opacity, Mathf.Clamp01(effectData.opacity));
-            properties.SetFloat(Thickness, Mathf.Max(0f, effectData.thickness));
-            properties.SetFloat(Smoothness, Mathf.Clamp01(effectData.smoothness));
-            properties.SetFloat(LightInfluence, Mathf.Clamp01(effectData.lightInfluence));
-            properties.SetFloat(CrackStrength, Mathf.Clamp01(effectData.crackStrength));
-            properties.SetFloat(CrackScale, Mathf.Max(0.001f, effectData.cracksPerMetre));
-            properties.SetFloat(CrackWidth, Mathf.Clamp(effectData.crackWidth, 0.001f, 0.2f));
-            properties.SetColor(CrackColor, effectData.crackColor);
-            properties.SetFloat(CrackGlow, Mathf.Max(0f, effectData.crackGlow));
-            properties.SetFloat(NoiseScale, Mathf.Max(0.001f, effectData.noisePerMetre));
-            properties.SetFloat(NoiseStrength, Mathf.Clamp01(effectData.noiseStrength));
-            properties.SetFloat(RimPower, Mathf.Max(0.5f, effectData.rimPower));
-            properties.SetFloat(RimStrength, Mathf.Max(0f, effectData.rimStrength));
-            properties.SetFloat(FacetStrength, Mathf.Clamp01(effectData.facetStrength));
-            properties.SetFloat(StylizeStrength, Mathf.Clamp01(effectData.stylizeStrength));
-            properties.SetTexture(MaskTexture, effectData.maskTexture ? effectData.maskTexture : Texture2D.whiteTexture);
-            properties.SetFloat(UseTextureMask, effectData.maskTexture ? 1f : 0f);
+            IceEffectData data = ActiveData;
+            properties.SetColor(IceColor, data.iceColor);
+            properties.SetColor(FrostColor, data.frostColor);
+            properties.SetFloat(FrostStrength, Mathf.Clamp01(data.frostStrength));
+            properties.SetFloat(Opacity, Mathf.Clamp01(data.opacity));
+            properties.SetFloat(Thickness, Mathf.Max(0f, data.thickness));
+            properties.SetFloat(Smoothness, Mathf.Clamp01(data.smoothness));
+            properties.SetFloat(LightInfluence, Mathf.Clamp01(data.lightInfluence));
+            properties.SetFloat(CrackStrength, Mathf.Clamp01(data.crackStrength));
+            properties.SetFloat(CrackScale, Mathf.Max(0.001f, data.cracksPerMetre));
+            properties.SetFloat(CrackWidth, Mathf.Clamp(data.crackWidth, 0.001f, 0.2f));
+            properties.SetColor(CrackColor, data.crackColor);
+            properties.SetFloat(CrackGlow, Mathf.Max(0f, data.crackGlow));
+            properties.SetFloat(NoiseScale, Mathf.Max(0.001f, data.noisePerMetre));
+            properties.SetFloat(NoiseStrength, Mathf.Clamp01(data.noiseStrength));
+            properties.SetFloat(RimPower, Mathf.Max(0.5f, data.rimPower));
+            properties.SetFloat(RimStrength, Mathf.Max(0f, data.rimStrength));
+            properties.SetFloat(FacetStrength, Mathf.Clamp01(data.facetStrength));
+            properties.SetFloat(StylizeStrength, Mathf.Clamp01(data.stylizeStrength));
+            properties.SetTexture(MaskTexture, data.maskTexture ? data.maskTexture : Texture2D.whiteTexture);
+            properties.SetFloat(UseTextureMask, data.maskTexture ? 1f : 0f);
         }
 
         UpdateArea();
@@ -295,23 +315,24 @@ public sealed class IceEffect : MonoBehaviour
         Vector3 center = areaMode == AreaMode.Anchor ? areaAnchor.position : transform.TransformPoint(localAreaPoint);
         properties.SetFloat(UseSphereMask, areaMode == AreaMode.Model ? 0f : 1f);
         properties.SetVector(MaskCenter, center);
-        if (overrideMaterialProperties)
+        if (ShouldApplyDataProperties)
         {
-            properties.SetFloat(MaskRadius, Mathf.Max(0.001f, effectData.radius));
-            properties.SetFloat(MaskFeather, Mathf.Max(0f, effectData.feather));
+            IceEffectData data = ActiveData;
+            properties.SetFloat(MaskRadius, Mathf.Max(0.001f, data.radius));
+            properties.SetFloat(MaskFeather, Mathf.Max(0f, data.feather));
         }
     }
 
     private float GetEffectiveIceAmount()
     {
-        float coverage = overrideMaterialProperties ? Mathf.Clamp01(effectData.coverage) : 1f;
+        float coverage = ShouldApplyDataProperties ? Mathf.Clamp01(ActiveData.coverage) : 1f;
         return amount * coverage;
     }
 
     private float GetActiveThickness()
     {
-        if (overrideMaterialProperties)
-            return effectData.thickness;
+        if (ShouldApplyDataProperties)
+            return ActiveData.thickness;
 
         if (activeMaterial && activeMaterial.HasProperty(Thickness))
             return activeMaterial.GetFloat(Thickness);

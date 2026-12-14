@@ -8,15 +8,15 @@ Verified from [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) and [mani
 
 | Component | Version / Package |
 | --- | --- |
-| **Unity Editor** | `6000.6.7f1` |
-| **Render Pipeline** | Universal RP (`com.unity.render-pipelines.universal` `17.6.0`) |
-| **Input** | Input System (`com.unity.inputsystem` `1.20.1`) |
-| **Camera** | Cinemachine (`com.unity.cinemachine` `6.6.0`) |
-| **Animation & Rigging** | Animation Rigging (`com.unity.animation.rigging` `6.6.0`) |
-| **Navigation** | AI Navigation (`com.unity.ai.navigation` `2.0.16`) |
-| **Networking** | Netcode for GameObjects (`com.unity.netcode.gameobjects` `2.13.3`) |
-| **Backend Services** | Authentication `3.8.0`, Cloud Save `3.4.0`, Cloud Code `2.10.4` |
-| **VFX & Feedback** | Visual Effect Graph `17.6.0`, Feel (`Assets/Feel/`, vendored) |
+| **Unity Editor** | `6000.7.0f1` |
+| **Render Pipeline** | Universal RP (`com.unity.render-pipelines.universal` `17.7.0`) |
+| **Input** | Input System (`com.unity.inputsystem` `6.7.0`) |
+| **Camera** | Cinemachine (`com.unity.cinemachine` `6.7.0`) |
+| **Animation & Rigging** | Animation Rigging (`com.unity.animation.rigging` `6.7.0`) |
+| **Navigation** | AI Navigation (`com.unity.ai.navigation` `2.0.17`) |
+| **Networking** | Netcode for GameObjects (`com.unity.netcode.gameobjects` `3.2.1`) |
+| **Backend Services** | Authentication `3.9.0`, Cloud Save `3.4.2`, Cloud Code `3.1.1` |
+| **VFX & Feedback** | Visual Effect Graph `17.7.0`, Feel (`Assets/Feel/`, vendored) |
 
 ## Repository Hierarchy
 

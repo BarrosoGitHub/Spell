@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -30,6 +31,8 @@ public class GameManager : MonoBehaviour
     private CloudSaveCurrencyStorage currencyStorage;
     private ControllerSpawner controllerSpawner;
     private DebugManager debugManager;
+    private CombinationManager combinations;
+    private SpellCombinationInput spellInput;
 
     [SerializeField]
     private GameState gameState;
@@ -148,7 +151,30 @@ public class GameManager : MonoBehaviour
         equipment.Initialize(equipmentDropTable);
         var rewards = services.AddComponent<RewardManager>();
         rewards.Initialize(interactions, equipment);
+        combinations = services.AddComponent<CombinationManager>();
+        spellInput = services.AddComponent<SpellCombinationInput>();
+        BindSpellServices();
+        SceneManager.sceneLoaded += HandleSceneLoaded;
         services.SetActive(true);
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (playerController != null) return;
+
+        GetPlayerController();
+        BindSpellServices();
+    }
+
+    private void BindSpellServices()
+    {
+        combinations.Initialize(playerController);
+        spellInput.Initialize(playerController, combinations);
     }
 
     private void InitializeEnemyServices()

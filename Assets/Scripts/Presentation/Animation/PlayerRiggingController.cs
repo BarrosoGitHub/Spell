@@ -9,6 +9,7 @@ public class PlayerRiggingController : MonoBehaviour
     private const float AimBlendInDuration = 0.1f;
     private const float AimBlendOutDuration = 0.2f;
     private const float AimOutDelaySeconds = 1f;
+    private const float ShootingYawOffsetDegrees = 20f;
 
     [Header("Targets")]
     public Transform AimTarget;
@@ -34,10 +35,14 @@ public class PlayerRiggingController : MonoBehaviour
 
     private readonly Dictionary<Component, Interpolate> activeTweens = new();
     private Coroutine aimOutDelay;
+    private float baseChestAimYaw;
+    private float targetChestAimYawOffset;
+    private Interpolate chestAimYawTween;
 
     private void Awake()
     {
         playerAnimationController = GetComponent<PlayerAnimationController>();
+        if (ChestConstraint) baseChestAimYaw = ChestConstraint.data.offset.y;
         if (aimRig) aimRig.weight = 0f;
     }
 
@@ -66,6 +71,10 @@ public class PlayerRiggingController : MonoBehaviour
 
         CancelAllTweens();
         if (aimRig) aimRig.weight = 0f;
+        if (chestAimYawTween) chestAimYawTween.Cancel();
+        chestAimYawTween = null;
+        targetChestAimYawOffset = 0f;
+        SetChestAimYawOffset(0f);
     }
 
     public Coroutine Delay(Action callback, float seconds)
@@ -80,14 +89,46 @@ public class PlayerRiggingController : MonoBehaviour
 
     private void HandlePreparingShooting(bool isRight)
     {
+        UpdateShootingAimOffset();
+        Debug.Log("HandlePreparingShooting: " + isRight);
         CancelAimOutDelay();
         SetRigWeight(aimRig, 1f, AimBlendInDuration);
     }
 
     private void HandleShooting(bool isRight)
     {
+        UpdateShootingAimOffset();
+        Debug.Log("HandlePreparingShooting: " + isRight);
+
         CancelAimOutDelay();
         aimOutDelay = Delay(SmoothOutAim, AimOutDelaySeconds);
+    }
+
+    private void UpdateShootingAimOffset()
+    {
+        bool mirrored = !playerAnimationController.IsAttackMirrored;
+        if (!ChestConstraint) return;
+
+        float degrees = mirrored ? ShootingYawOffsetDegrees : -ShootingYawOffsetDegrees;
+        if (Mathf.Approximately(degrees, targetChestAimYawOffset)) return;
+
+        targetChestAimYawOffset = degrees;
+        if (chestAimYawTween) chestAimYawTween.Cancel();
+        Debug.Log("SetChestAimYawOffset: " + degrees);
+        chestAimYawTween = gameObject.ToFloat(
+            () => ChestConstraint.data.offset.y - baseChestAimYaw,
+            SetChestAimYawOffset,
+            degrees,
+            AimBlendInDuration
+        ).SetEase(Ease.EaseInOutSine);
+    }
+
+    private void SetChestAimYawOffset(float degrees)
+    {
+        if (!ChestConstraint) return;
+        Vector3 offset = ChestConstraint.data.offset;
+        offset.y = baseChestAimYaw + degrees;
+        ChestConstraint.data.offset = offset;
     }
 
     private void SmoothOutAim()

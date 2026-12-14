@@ -395,17 +395,51 @@ public static class NatureArenaBuilder
             tonemapping = profile.Add<Tonemapping>();
             AssetDatabase.AddObjectToAsset(tonemapping, profile);
         }
-        tonemapping.mode.Override(TonemappingMode.ACES);
+        tonemapping.mode.Override(TonemappingMode.AgX);
+        tonemapping.agxContrast.Override(1.32f);
+        tonemapping.agxMidGrey.Override(0.175f);
         EditorUtility.SetDirty(tonemapping);
+        if (!profile.TryGet(out SurfaceCacheGIVolumeOverride surfaceCache))
+        {
+            surfaceCache = profile.Add<SurfaceCacheGIVolumeOverride>();
+            AssetDatabase.AddObjectToAsset(surfaceCache, profile);
+        }
+        surfaceCache.active = true;
+        surfaceCache.ApplyPreset(SurfaceCacheGIVolumeOverride.PresetQuality.High);
+        surfaceCache.enabled.Override(true);
+        surfaceCache.intensity.Override(1.0f);
+        surfaceCache.volumeSize.Override(80.0f);
+        surfaceCache.patchFilteringPostTemporalEnabled.Override(true);
+        surfaceCache.volumePatchWarpingEnabled.Override(true);
+        EditorUtility.SetDirty(surfaceCache);
+        if (!profile.TryGet(out ScreenSpaceReflectionVolumeSettings ssr))
+        {
+            ssr = profile.Add<ScreenSpaceReflectionVolumeSettings>();
+            AssetDatabase.AddObjectToAsset(ssr, profile);
+        }
+        ssr.active = true;
+        ssr.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.OpaquesOnly);
+        ssr.reflectionStrength.Override(0.65f);
+        ssr.resolution.Override(ScreenSpaceReflectionVolumeSettings.Resolution.Half);
+        ssr.upscalingMethod.Override(ScreenSpaceReflectionVolumeSettings.UpscalingMethod.Bilateral);
+        ssr.marchingMethod.Override(ScreenSpaceReflectionVolumeSettings.MarchingMethod.Hierarchical);
+        ssr.roughnessFilter.Override(ScreenSpaceReflectionVolumeSettings.RoughReflectionsQuality.GaussianBlur);
+        ssr.minimumSmoothness.Override(0.2f);
+        ssr.smoothnessFadeStart.Override(0.35f);
+        ssr.screenEdgeFadeDistance.Override(0.25f);
+        ssr.temporalFiltering.Override(true);
+        ssr.baseBlendFactor.Override(0.88f);
+        EditorUtility.SetDirty(ssr);
         if (!profile.TryGet(out Bloom bloom))
         {
             bloom = profile.Add<Bloom>();
             AssetDatabase.AddObjectToAsset(bloom, profile);
         }
-        bloom.threshold.Override(0.95f);
-        bloom.intensity.Override(0.48f);
-        bloom.scatter.Override(0.65f);
+        bloom.threshold.Override(0.9f);
+        bloom.intensity.Override(0.55f);
+        bloom.scatter.Override(0.68f);
         bloom.highQualityFiltering.Override(true);
+        bloom.filter.Override(BloomFilterMode.Gaussian);
         bloom.maxIterations.Override(6);
         EditorUtility.SetDirty(bloom);
         if (!profile.TryGet(out Vignette vignette))

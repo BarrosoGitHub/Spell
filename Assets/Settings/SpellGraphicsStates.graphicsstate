@@ -1,0 +1,2923 @@
+{
+    "m_ObjectHideFlags": 0,
+    "m_CorrespondingSourceObject": {
+        "instanceID": 0
+    },
+    "m_PrefabInstance": {
+        "instanceID": 0
+    },
+    "m_PrefabAsset": {
+        "instanceID": 0
+    },
+    "m_Name": "",
+    "serializedVersion": "2",
+    "m_Version": 0,
+    "m_DeviceRenderer": 4,
+    "m_RuntimePlatform": 54,
+    "m_QualityLevelName": "",
+    "m_VariantInfoMap": [
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "0a602765acca87a50ea7308b4fad0b79"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f12f6fa99a75f327f68cf1c21cd2a3c6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "7ec0b75e31199a2872fe21a6628d308b"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "164775f6deb224418917a13c8b84e868",
+                    "type": 3
+                },
+                "shaderName": "Custom/EnemyCircleTelegraph_URP",
+                "shaderAssetGUID": "164775f6deb224418917a13c8b84e868",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "b5909bed844e941f3b8e84163fcb93a4"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 9,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "ef208667d27ca4c2c766fe099e8e8210"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "16819f89c15e311025c6468142e2788c"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "1961aaa45156f5e3e44ebfb5978b9c70"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "32a1fbfdc0998b9e2e7a359970b488f9"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "4ad1d3a5f788ca8a5eacc27c9ec293a2"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "91d8e4a2b7c34f5082e1d4a7c9b3f103",
+                    "type": 3
+                },
+                "shaderName": "Spell/Arena Outer Ground",
+                "shaderAssetGUID": "91d8e4a2b7c34f5082e1d4a7c9b3f103",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _MAIN_LIGHT_SHADOWS_CASCADE _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "4701cb59ae7b7fd77f0ef1d0db29b71b"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2952b589e7cef31b13fda1fee7616d45"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "3522cef84470a06b9d57a962081bc298"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 46,
+                    "guid": "0000000000000000f000000000000000",
+                    "type": 0
+                },
+                "shaderName": "Standard",
+                "shaderAssetGUID": "65df84028e671ab45a8d627525c43364",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 UNITY_HDR_ON _EMISSION",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "43b2172995f1e994cd5d8c5c91bf75ef"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "694240244a6a768a1a86ead1ba91960d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "91d8e4a2b7c34f5082e1d4a7c9b3f103",
+                    "type": 3
+                },
+                "shaderName": "Spell/Arena Outer Ground",
+                "shaderAssetGUID": "91d8e4a2b7c34f5082e1d4a7c9b3f103",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _MAIN_LIGHT_SHADOWS_CASCADE _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "62424629606c428c19cb63ccc2411f09"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "87428928a5324c767762bf279f8dfb62"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "8e22865bac575c8a4e7f90667d457b50"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "bc22e954921d77c4cc6693bbefa3089a"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "d1921e649b4919a864384c1dcfa5dde8"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "1b038eb84405359aee1f17061a287f7d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "24f3ea0e689aba6a8f078b05f385c3b3"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2663ac6b28f9d8482d3c93ac82f0446c"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "33f3e58bfe8fc0934e393a14402f2969"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2e031c1044b2041e9ba87b5661e163b9"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "547329bec6e1005e1a0724297e9dc8a0"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "89e36dc96ec33a271c189b478b9d5ca8"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "9f430e0b59343f004f9edba33961719a"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "a7c38585ebfdd7d997eed13deeca1019"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "c6d36a1e3c363c4d21f88e00e376f16c"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "0406db5a14f94604a8c57ccfbc9f3b46",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Unlit",
+                "shaderAssetGUID": "0406db5a14f94604a8c57ccfbc9f3b46",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "e9831b3f74e1e7ceb9a57b14db04639b"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "0884251d8a53e9d629006f157c6320d1"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "18c997bb4362347268ae4d3ae2d27587",
+                    "type": 3
+                },
+                "shaderName": "Spell/Feedback Glow",
+                "shaderAssetGUID": "18c997bb4362347268ae4d3ae2d27587",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2514a23351f655887c9440ec611fd3bc"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "55641cf3b1bb1dad861b863c52a630cc"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "5cc46f0d57501966fd81805baf968bad"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "7ad43e6f8b8236b4b431011a249ab7c6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "88f4a01a592e7df99ec3933c4e743794"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "9a64b86e96848e0cb1ea473360e546bf"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "91d8e4a2b7c34f5082e1d4a7c9b3f103",
+                    "type": 3
+                },
+                "shaderName": "Spell/Arena Outer Ground",
+                "shaderAssetGUID": "91d8e4a2b7c34f5082e1d4a7c9b3f103",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _MAIN_LIGHT_SHADOWS_CASCADE _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "972452c38091af5bfeb682a3f58ef4e6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "c994c28584b350ed8a5608e1d3416fa7"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "76d4ae6be615664e6f372573c408b728"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "0406db5a14f94604a8c57ccfbc9f3b46",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Unlit",
+                "shaderAssetGUID": "0406db5a14f94604a8c57ccfbc9f3b46",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "e8449d580f8e0c6cace5968166a62971"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "0c95903a1aaa2894aac246e0d820d9a0"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "44a5e9be82ea229230ce97646b0f9358"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "5ec5134113cee3a3f9c4153cf5c03901"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "6de5e7d42891c4052fc89c79c51a7d7d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "6875325c8c62ca10c97880d89f5f6edb"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "9a25cbc3c3a63780fda79b7bd3efd618"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "49518152ba2e54a8f835ea7e292d2cba",
+                    "type": 3
+                },
+                "shaderName": "Custom/EnemyDirectionalTelegraph_URP",
+                "shaderAssetGUID": "49518152ba2e54a8f835ea7e292d2cba",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "9b5515231ebf1e174d8a0e92bdfbacec"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "abd5179559ff38ed4da1503f5711f31d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "c595dec98922083a8776245fd7d2af7e"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 46,
+                    "guid": "0000000000000000f000000000000000",
+                    "type": 0
+                },
+                "shaderName": "Standard",
+                "shaderAssetGUID": "65df84028e671ab45a8d627525c43364",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 UNITY_HDR_ON _EMISSION",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "e735e2a394514313b3bb18dcab3d7900"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "fb45d3bfeee67f907240c5b0ed89ce0a"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "0a664a644fce6577f1eefc9786463219"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "fce5670da8cc5463b7b049e2f8e94c07"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 9,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "64568a70e9b45cdc788cc0ecaf65c317"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "8076c9aed76843f549913f12dd7fab69"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "9136561229e3eefe421623849bb719d3"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "62b4e8c33391b11452d5fc44a5afc4ff"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "c23663490d6da74837a4f02399884b03"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "ec8601ad6e33033b65761db9fb5b5e27"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "ed9657a0bfafdf40b1d062a9c69e787d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f196289e21a9fa8910c6ee6679cfcb28"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "10476090995c369a228f3f82cb46b808"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "91d8e4a2b7c34f5082e1d4a7c9b3f101",
+                    "type": 3
+                },
+                "shaderName": "Spell/Stylized Arena Skybox",
+                "shaderAssetGUID": "91d8e4a2b7c34f5082e1d4a7c9b3f101",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "78e75f29073b7b75bcd179a3312a9b14"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "9d97af5183f6ad17505516ac85cc8890"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "bfc7ddddfc5470edb19d0552b3339c05"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 46,
+                    "guid": "0000000000000000f000000000000000",
+                    "type": 0
+                },
+                "shaderName": "Standard",
+                "shaderAssetGUID": "65df84028e671ab45a8d627525c43364",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 UNITY_HDR_ON _EMISSION",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "cba7eeb39407f00559b6e9f9c70bc565"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "fa2774945fd2a3b25ee35f762a49b5d5"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f797c6d7dca42582d579b2b12ff4c7ab"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "10683e098b25ac197138ae927aeac80a"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2de831d6c4d0d2baaef1286b1e1e96f6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "125865bc5afdce014e63e6c407f8603f"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "5cf8ddf84cc724a95f71490ecb3fc775"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "63e8e14768d303943f74cdf2cbdb1028"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "7ed8112a2d99c4365ee7a5f67d8818b1"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "5b78517ca58e52d6bc2ed58d4bb773e7"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "1a88adf295db352d7a1fc8a61728db25"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "ccd88ee37ddd4ea010d95f7dd036ec4a"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "e9a82f360b6ba961e4ac8d03323facb4"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "0f8946d6d438325b2c8bf2bc4226cd3d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "1a090e35d3cdabb4ee6e466c363dd0a3"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2d392378c2bd61aa3d18f050e9e5e6a3"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 9,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "3aa92e24b387f62c6852ac1987077bdf"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "1b19809942452bc9275f05743dedccce"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "6f19d3bde2d5d7cdc3d0bd86f318ea2f"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "0406db5a14f94604a8c57ccfbc9f3b46",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Unlit",
+                "shaderAssetGUID": "0406db5a14f94604a8c57ccfbc9f3b46",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "14c9a285f8e319594269889b685a5149"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "0406db5a14f94604a8c57ccfbc9f3b46",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Unlit",
+                "shaderAssetGUID": "0406db5a14f94604a8c57ccfbc9f3b46",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "8cc93142f65d77eff014a234ae1f1cde"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "ab89161de9311f73897a298845ba5254"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "fff705886c24f4e80bd4d5746b2283f5",
+                    "type": 3
+                },
+                "shaderName": "Spell/Ice Cross Impact",
+                "shaderAssetGUID": "fff705886c24f4e80bd4d5746b2283f5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "bb39d07a2c4edf00be4aea480182bbf6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "cbe98d7e932fba5bf5b29817aae057a4"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "da690c1fc0634b2d8c6fa75bb5f95f6e"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f85916f50e6c51d860e768f84c1905df"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "13fadba1154809ae8a35240a682c429f"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2a1af542379f00e7730749c8458d8eb6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "217abf13ffafc22a3bc8a4d39227e96f"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 46,
+                    "guid": "0000000000000000f000000000000000",
+                    "type": 0
+                },
+                "shaderName": "Standard",
+                "shaderAssetGUID": "65df84028e671ab45a8d627525c43364",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 UNITY_HDR_ON _EMISSION",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "81aa2f57ffef54419426265381fdefcc"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "bdaa25129ecca4b2b298d67eff4de735"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "eb8ab1045b57d98b44b8210f3e49637d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f3ca4a163c3dd9aa47cd4f87494512b6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "05ebe0818ef257695c185636689d04c2"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "7bfb47ad6bbaad8b06acc04a923e52ff"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "a9fb6ac3bbe075df95e10ebf9b77c4b4"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "b7839dad95683814aa64166edc107ae2",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Lit",
+                "shaderAssetGUID": "b7839dad95683814aa64166edc107ae2",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "b17b15b01d8c90d703d679aa05611780"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 46,
+                    "guid": "0000000000000000f000000000000000",
+                    "type": 0
+                },
+                "shaderName": "Standard",
+                "shaderAssetGUID": "65df84028e671ab45a8d627525c43364",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 UNITY_HDR_ON _EMISSION",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "e96b7c9f0853b9ed2783cdd4d5277242"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f07be22f389a370484a2a02c7014c2d7"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "fe3b22866a09d5c8e6c4529565331752"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "1fecbece29104f108adc5f38108fa86a"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "28fce3c07e30b497ba350f596a0666d4"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "0b5c88a88345a22f5e593cc7b8269d68"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "43ccb5f941a3cfdf4cb9a6d02467a815"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 4,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "777c92ceef88716b294befa959032178"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "255b400e6b8ac644588946664da1ff3f",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/ PT_Medieval Buildings Shader PBR",
+                "shaderAssetGUID": "255b400e6b8ac644588946664da1ff3f",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "80bcee13fb289bc63b50bc64f7b2b157"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "952ca94478733a4590d772d7ddf0bdaa"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "7f3ce16d0d6d878d8694b53699fe7316"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "b37c8d1f943a763d11e8b314f2f2f60d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69c1f799e772cb6438f56c23efccb782",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Terrain/Lit",
+                "shaderAssetGUID": "69c1f799e772cb6438f56c23efccb782",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "bc3c35acf19958826c88784bdf76ffad"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "e69c8dab643fd3b608858d278e9b63dd"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "15ddaf41aa3f8fd9885ed99e3774c8e5"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "421db82fbd9ec7df51b5688374fceb85"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "77e1a76a38ecd5a46a270afb12894dd5",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Foliage_Shader",
+                "shaderAssetGUID": "77e1a76a38ecd5a46a270afb12894dd5",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "85ed3a3f9b5b294ef15c5f368f2ddf1d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "86ed8bdf23cf84d0389d5b3d2872bc75"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "233be0623027421449b81f7423abaf79",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Plants_Shader",
+                "shaderAssetGUID": "233be0623027421449b81f7423abaf79",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f3adc359b0e601ce54522e9a73f0ccfa"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "650dd9526735d5b46b79224bc6e94025",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Unlit",
+                "shaderAssetGUID": "650dd9526735d5b46b79224bc6e94025",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f0cd1944c0f90ddfda38dec2c4d02bcc"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "0406db5a14f94604a8c57ccfbc9f3b46",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Unlit",
+                "shaderAssetGUID": "0406db5a14f94604a8c57ccfbc9f3b46",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "271e0f12ac921656ddbae5da5cc8a853"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "344ecb0669a96411f7a3f5af1362fad6"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "4b9e17c4f56688e56f0d4979d43e231e"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "238e3281447f13dd89b19440d8f780f3"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _DETAIL_SCALED _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "790e62a16e995537ce98a4f654086af5"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "7607dbcafff9a4e8c95e77c489c19d97",
+                    "type": 3
+                },
+                "shaderName": "Custom/EnemyConeTelegraph_URP",
+                "shaderAssetGUID": "7607dbcafff9a4e8c95e77c489c19d97",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "893ecc8366ed254f9672666d143fac4d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "a65e3ca64a1b9cfae3747972006952fc"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "b7ce92c4e68f3e91e83a2e9e11444bda"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "21ae47c467071f63855ed75df11a8f3c"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "099f0868f8ed785b3267c278bd67fbe0"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 8,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "23de702adc92bea96004834fd2225091"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "181fe1b82232d0cccf7f83cf04623019"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 7,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "3def0d9211486435e2789ff9ba2f169c"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "41df488e5381a0f1279c45512d288255"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "270965b004462ae41bd125bc783c0fa6",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Opaque_Shader",
+                "shaderAssetGUID": "270965b004462ae41bd125bc783c0fa6",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "641fe58a123b614f4426b4db74647e5e"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "69e2e8c890f00e04e945ccd10e764372",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Vegetation_Flowers_Shader",
+                "shaderAssetGUID": "69e2e8c890f00e04e945ccd10e764372",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CUSTOMWIND_ON _FORWARD_PLUS _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TRANSLUCENCYONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "64ef4438be6525d3c31d9a8ebaf11f9d"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "8f5fcabb0aab77c6ef8509122fcd24fa"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "39ff8d98e223eca4a90c6eff6efb64ab"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "ba2fa3519f62a8d68d4835b6d10aa02f"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "0406db5a14f94604a8c57ccfbc9f3b46",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Particles/Unlit",
+                "shaderAssetGUID": "0406db5a14f94604a8c57ccfbc9f3b46",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _FOG_ANALYTIC _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "689f17beab3271e3256c52673d798d72"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 5,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "eb8f3543e0869c8016f07ba37aea145f"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "cd18bd550ff6630468660d0150eed511",
+                    "type": 3
+                },
+                "shaderName": "Polytope Studio/PT_Rock_Shader",
+                "shaderAssetGUID": "cd18bd550ff6630468660d0150eed511",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _DECALSONOFF_ON _DETAILTEXTUREONOFF_ON _FORWARD_PLUS _GRADIENTONOFF_ON _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT _TOPPROJECTIONONOFF_ON",
+                "subShaderIndex": 0,
+                "passIndex": 2,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "f8ef1870418f595dc9a9a5daebb36834"
+            },
+            "second": {
+                "shader": {
+                    "fileID": 4800000,
+                    "guid": "933532a4fcc9baf4fa0491de14d08ed7",
+                    "type": 3
+                },
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 6,
+                "graphicsStateInfoSet": []
+            }
+        }
+    ],
+    "m_VertexLayoutInfoMap": [],
+    "m_RenderPassInfoMap": [],
+    "m_RenderStateMap": []
+}

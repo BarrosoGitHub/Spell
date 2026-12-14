@@ -8,6 +8,7 @@ public abstract class Controller : MonoBehaviour
     [FormerlySerializedAs("skills")]
     [SerializeField] private List<Spell> spells = new();
     public IReadOnlyList<Spell> Spells => spells;
+    public event Action<ActiveSpell> OnSpellAdded;
     public event Action<Weapon, Vector3> OnTryExecuteAttack;
     public event Action<Weapon, Vector3> OnExecuteAttack;
     
@@ -266,8 +267,29 @@ public abstract class Controller : MonoBehaviour
         OnCancelActionInstance?.Invoke(action);
     }
 
+    public void AddActiveSpell(ActiveSpell spell)
+    {
+        if (!spell || spells.Contains(spell)) return;
+
+        spells.Add(spell);
+        if (isActiveAndEnabled)
+            RegisterActiveSpell(spell);
+    }
+
+    private void RegisterActiveSpell(ActiveSpell spell)
+    {
+        spell.Enable(this);
+        OnSpellAdded?.Invoke(spell);
+    }
+
     protected virtual void OnEnable()
     {
+        foreach (Spell spell in spells)
+        {
+            if (spell is ActiveSpell active && active)
+                RegisterActiveSpell(active);
+        }
+
         if (weaponHandler != null) weaponHandler.OnAttackConfirmed += AttackController;
         if (entity != null)
         {
@@ -277,6 +299,12 @@ public abstract class Controller : MonoBehaviour
 
     protected virtual void OnDisable()
     {
+        foreach (Spell spell in spells)
+        {
+            if (spell is ActiveSpell active && active)
+                active.Disable(this);
+        }
+
         ClearBuffs();
         if (weaponHandler != null) weaponHandler.OnAttackConfirmed -= AttackController;
         CancelAction();

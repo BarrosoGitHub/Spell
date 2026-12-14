@@ -8,6 +8,7 @@ public class PlayerController : Controller
     public event Action<bool> OnStrafingChanged;
 
     private PlayerControls inputControls;
+    internal PlayerControls.PlayerActions InputActions => (inputControls ??= new PlayerControls()).Player;
 
     [Header("Slow Motion")]
     [Tooltip("Game speed while holding the right mouse button. 0.05 is 20 times slower.")]
@@ -64,7 +65,7 @@ public class PlayerController : Controller
         base.Awake();
         cam = Camera.main.transform;
 
-        inputControls = new PlayerControls();
+        inputControls ??= new PlayerControls();
 
         SetStates();
     }

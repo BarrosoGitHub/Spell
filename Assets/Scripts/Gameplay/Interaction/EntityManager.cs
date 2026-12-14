@@ -112,7 +112,10 @@ public class EntityManager : MonoBehaviour
             return;
         }
 
-        spell.Enable(controller);
+        if (spell is ActiveSpell active)
+            controller.AddActiveSpell(active);
+        else
+            spell.Enable(controller);
     }
 
     private DamageResult Attack(Controller source, Controller target, InteractionContext context)

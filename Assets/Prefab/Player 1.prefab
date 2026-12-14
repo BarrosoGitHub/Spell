@@ -43,6 +43,7 @@ GameObject:
   - component: {fileID: 1815894476020583550}
   - component: {fileID: 2704533220009322641}
   - component: {fileID: 2730051286634281295}
+  - component: {fileID: 57002901877243113}
   - component: {fileID: 912345678000002}
   - component: {fileID: 1413618686336848245}
   - component: {fileID: 6146028939581774910}
@@ -121,6 +122,22 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 1
+--- !u!114 &57002901877243113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 373741526835933733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9db46b99d52b5054c905786a5f0ef20d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::IceSpikeDisplay
+  spell: {fileID: 11400000, guid: 19d63e70af454182f2d76c4e50318366, type: 2}
+  wave: {fileID: 4300000, guid: 8c3ef4dd5ea424d42b22f43f48196ed2, type: 2}
+  crystal: {fileID: 2100000, guid: 962e9f59bd3472d49a97469cc2d07b5e, type: 2}
+  frost: {fileID: 2100000, guid: 2c0ef8b290693d844b370b047c037887, type: 2}
 --- !u!114 &2730051286634281295
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,6 +152,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   spells:
   - {fileID: 11400000, guid: 888fd590982743a8a9e7a82b35e5ef30, type: 2}
+  - {fileID: 11400000, guid: 19d63e70af454182f2d76c4e50318366, type: 2}
   statProfile: {fileID: 11400000, guid: c6407ec6fea141fb9ea9a1ae561b0738, type: 2}
   currentStateName: 
   col: {fileID: 0}
@@ -863,8 +881,6 @@ Transform:
   m_Children:
   - {fileID: 4940421230634509184}
   - {fileID: 4718412505533759467}
-  - {fileID: 6188621617095108022}
-  - {fileID: 6188621617095108012}
   m_Father: {fileID: 4631459988106711974}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2991821606628810272
@@ -881,135 +897,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Weight: 1
   m_Effectors: []
---- !u!1 &6188621617095108021
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6188621617095108022}
-  - component: {fileID: 6188621617095108023}
-  m_Layer: 0
-  m_Name: Hook Spine
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6188621617095108022
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6188621617095108021}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2678181880226038933}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6188621617095108023
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6188621617095108021}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ccfe01ffae7e46e79bd74c5343b9c7c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HookSpineConstraint
-  m_Weight: 1
-  m_Data:
-    spine: {fileID: 0}
-    chest: {fileID: 0}
-    upperChest: {fileID: 0}
-    head: {fileID: 59935706387729643}
-    minLeanAngle: -14
-    maxLeanAngle: 24
-    minLeanDelta: 12
-    maxSideLeanAngle: 10
-    minRotationAngle: -16
-    maxRotationAngle: 30
-    minRotationDelta: 16
-    blendFraction: 0.18
-    spineShare: 0.25
-    chestShare: 0.35
-    upperChestShare: 0.4
-    headStabilization: 0.35
-    leanAngle: 0
-    sideLeanAngle: 0
-    rotationAngle: 0
-  animationEvents: {fileID: 7443924889182067113}
---- !u!1 &6188621617095108011
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6188621617095108012}
-  - component: {fileID: 6188621617095108013}
-  m_Layer: 0
-  m_Name: Hook Height
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6188621617095108012
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6188621617095108011}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2678181880226038933}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6188621617095108013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6188621617095108011}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ccfe01ffae7e46e79bd74c5343b9c7c2, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::HookHeightConstraint
-  m_Weight: 1
-  m_Data:
-    leftShoulder: {fileID: 0}
-    leftUpperArm: {fileID: 6772606007105860914}
-    leftHand: {fileID: 7400843119588275286}
-    rightShoulder: {fileID: 0}
-    rightUpperArm: {fileID: 2147270464195283084}
-    rightHand: {fileID: 1006111427849239888}
-    minAngle: -40
-    maxAngle: 42
-    minAngleDelta: 24
-    shoulderPitchShare: 0.32
-    maxRollAngle: 18
-    blendFraction: 0.15
-    leftAngle: 0
-    rightAngle: 0
-    leftRoll: 0
-    rightRoll: 0
-  animationEvents: {fileID: 7443924889182067113}
 --- !u!1 &7546500105943044520
 GameObject:
   m_ObjectHideFlags: 0
@@ -1239,6 +1126,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7443924889182067115}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7443924889182067116}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7443924889182067117}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7443924889182067118}
   m_SourcePrefab: {fileID: 100100000, guid: cf740b00283b1411e937631663edc8a3, type: 3}
 --- !u!4 &59935706387729643 stripped
 Transform:
@@ -1504,5 +1400,124 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttackHandIceEffect
   animationEvents: {fileID: 7443924889182067113}
+  combatHandler: {fileID: 1413618686336848245}
   iceEffect: {fileID: 7443924889182067114}
   clearImmediatelyOnShoot: 0
+--- !u!114 &7443924889182067116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408138150490491164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a4c6e81b2f47a39e5d1c8b7f4a2061, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StanceVariance
+  animationEvents: {fileID: 7443924889182067113}
+  weight: 1
+  varianceData:
+    leftShoulder: {fileID: 0}
+    leftUpperArm: {fileID: 6772606007105860914}
+    leftHand: {fileID: 7400843119588275286}
+    rightShoulder: {fileID: 0}
+    rightUpperArm: {fileID: 2147270464195283084}
+    rightHand: {fileID: 1006111427849239888}
+    minArmAngle: -40
+    maxArmAngle: 42
+    minArmAngleDelta: 24
+    shoulderPitchShare: 0.32
+    maxArmRollAngle: 18
+    armBlendFraction: 0.15
+--- !u!114 &7443924889182067117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408138150490491164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c1a2b3c4d5e6f708192a3b4c5d6e7f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackHandFireEffect
+  animationEvents: {fileID: 7443924889182067113}
+  combatHandler: {fileID: 1413618686336848245}
+  iceEffect: {fileID: 7443924889182067114}
+  clearImmediatelyOnShoot: 0
+  fireOverlayData:
+    coverage: 1
+    iceColor: {r: 1.35, g: 0.28, b: 0.04, a: 1}
+    frostColor: {r: 1.75, g: 0.62, b: 0.12, a: 1}
+    opacity: 0.88
+    frostStrength: 0.55
+    thickness: 0.004
+    smoothness: 0.25
+    lightInfluence: 0.35
+    crackStrength: 0.9
+    cracksPerMetre: 12
+    crackWidth: 0.025
+    crackColor: {r: 2.8, g: 1.15, b: 0.18, a: 1}
+    crackGlow: 3.2
+    noisePerMetre: 24
+    noiseStrength: 0.75
+    rimPower: 2.6
+    rimStrength: 0.7
+    facetStrength: 0.3
+    stylizeStrength: 0.55
+    maskTexture: {fileID: 0}
+    radius: 0.22
+    feather: 0.09
+    freezeSeconds: 0.15
+    thawSeconds: 0.4
+    holdSeconds: 0.4
+    freezeOnEnable: 0
+--- !u!114 &7443924889182067118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408138150490491164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ae855c959db4a1cab80889b7a6a0ca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmAfterImageEffect
+  animationEvents: {fileID: 7443924889182067113}
+  playerAnimationController: {fileID: 762822378625228039}
+  combatHandler: {fileID: 1413618686336848245}
+  afterImageMaterial: {fileID: 2100000, guid: d263001620d145db8066f2176f6bd389, type: 2}
+  targetRenderers: []
+  effectData:
+    intensity: 1
+    afterImagesPerSecond: 45
+    lifetimeSeconds: 0.22
+    maxAfterImages: 18
+    minArmMoveDistance: 0.02
+    scaleSpawnRateWithAttackSpeed: 1
+    emissionMode: 2
+    armScope: 0
+    armRadius: 0.13
+    maskFeather: 0.045
+    shoulderStartOffset: 0.055
+    handExtension: 0.16
+    torsoExclusion: 0.9
+    coreColor: {r: 0.22, g: 0.65, b: 1.35, a: 1}
+    rimColor: {r: 0.8, g: 1.45, b: 2.3, a: 1}
+    rimPower: 2.2
+    rimStrength: 1.25
+    opacity: 0.55
+    fadePower: 1.5
+    normalExpansion: 0.002
+    leftUpperArm: {fileID: 6772606007105860914}
+    leftLowerArm: {fileID: 0}
+    leftHand: {fileID: 7400843119588275286}
+    leftFingerTip: {fileID: 0}
+    rightUpperArm: {fileID: 2147270464195283084}
+    rightLowerArm: {fileID: 0}
+    rightHand: {fileID: 1006111427849239888}
+    rightFingerTip: {fileID: 0}
+    torsoBase: {fileID: 0}
+    torsoTop: {fileID: 0}

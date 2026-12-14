@@ -63,6 +63,7 @@ public sealed class IceSpikeSpell : ActiveSpell
             return;
 
         Vector3 areaCenter = ResolveAreaCenter(controller);
+        Debug.Log($"[{name}] Cast at {areaCenter}.", controller);
         if (eruptDelay <= 0f)
         {
             EruptAt(controller, areaCenter);
@@ -239,6 +240,7 @@ public sealed class IceSpikeSpell : ActiveSpell
         Array.Clear(overlapBuffer, 0, overlapBuffer.Length);
         hitControllers.Clear();
 
+        int hitCount = 0;
         try
         {
             for (int i = 0; i < targetsBuffer.Count; i++)
@@ -247,6 +249,7 @@ public sealed class IceSpikeSpell : ActiveSpell
                 if (!IsValidTarget(caster, target))
                     continue;
 
+                hitCount++;
                 caster.AttackController(target, new InteractionContext
                 {
                     Type = InteractionType.Attack,
@@ -254,6 +257,13 @@ public sealed class IceSpikeSpell : ActiveSpell
                     FinalValuePercentage = damagePercentage
                 });
             }
+
+            Debug.Log(
+                hitCount > 0
+                    ? $"[{name}] Hit {hitCount} target(s) at {areaCenter}."
+                    : $"[{name}] Erupted at {areaCenter} with 0 targets in range.",
+                caster
+            );
         }
         finally
         {

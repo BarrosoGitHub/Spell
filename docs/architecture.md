@@ -40,7 +40,7 @@ flowchart TD
 1. **In `Awake()`**:
    - Locates `playerController` via `"Player"` tag if unassigned.
    - Builds each enabled service group **inactive** (`SetActive(false)`), adds its components, calls explicit `Initialize(...)` methods, and then calls `SetActive(true)` so `Awake()`/`OnEnable()` run after wiring:
-     1. `Combat Services`: `EntityManager`, `EquipmentManager`, `RewardManager`
+     1. `Combat Services`: `EntityManager`, `EquipmentManager`, `RewardManager`, `CombinationManager`, `SpellCombinationInput`
      2. `Enemy Services`: `Pooler` (`enemyPools`), `ControllerSpawner`, `EnemyManager`, `EnemySetup`
      3. `Game Flow Services`: `MissionManager`
      4. `Presentation Services`: `EffectsManager`, `AudioManager`

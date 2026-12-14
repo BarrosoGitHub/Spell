@@ -10,7 +10,8 @@ public class PlayerAnimationController : MonoBehaviour
     public event Action OnStrafingEnded;
 
     private const float AttackTriggerResetDelaySeconds = 1f;
-    private const int AttackAnimationCount = 2;
+    private const float MinAttackAnimationSpeed = 0.01f;
+    private const int DefaultAttackStateCount = 3;
     private const string AttackLayerName = "Boxing Attacks";
 
     private static readonly WaitForSeconds AttackTriggerResetDelay = new WaitForSeconds(AttackTriggerResetDelaySeconds);
@@ -24,6 +25,8 @@ public class PlayerAnimationController : MonoBehaviour
     private static readonly int MovingBackward = Animator.StringToHash("MovingBackward");
     private static readonly int OnAttack = Animator.StringToHash("OnAttack");
     private static readonly int AttackIndex = Animator.StringToHash("AttackIndex");
+    private static readonly int MirrorAttack = Animator.StringToHash("MirrorAttack");
+    private static readonly int AttackSpeed = Animator.StringToHash("AttackSpeed");
     private static readonly int Strafing = Animator.StringToHash("Strafing");
     private static readonly int StrafeX = Animator.StringToHash("StrafeX");
     private static readonly int StrafeZ = Animator.StringToHash("StrafeZ");
@@ -38,7 +41,9 @@ public class PlayerAnimationController : MonoBehaviour
     private Quaternion currentTilt = Quaternion.identity;
 
     private int attackLayerIndex = -1;
-    private int nextAttackIndex;
+    private bool nextAttackIsRightHand = true;
+    private bool isAttackMirrored;
+    private float animationSpeed = 1f;
     private Coroutine attackTriggerReset;
     private bool isStrafing;
 
@@ -62,6 +67,10 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void OnEnable()
     {
+        ResetNextAttackHand();
+        IsAttackMirrored = false;
+        SyncAttackAnimationSpeed();
+
         if (animationEvents)
         {
             animationEvents.ShootStarted += HandleShootStarted;
@@ -89,9 +98,11 @@ public class PlayerAnimationController : MonoBehaviour
             animationEvents.ShootRequested -= HandleShootRequested;
         }
 
-        nextAttackIndex = 0;
+        ResetNextAttackHand();
         currentTilt = Quaternion.identity;
         lastVelocity = Vector3.zero;
+        IsAttackMirrored = false;
+        AnimationSpeed = 1f;
         ResetAttackTrigger();
         ResetStrafeState();
 
@@ -107,6 +118,26 @@ public class PlayerAnimationController : MonoBehaviour
     private void OnDestroy()
     {
         UnsubscribeStateCallbacks();
+    }
+
+    public bool IsAttackMirrored
+    {
+        get => isAttackMirrored;
+        private set
+        {
+            isAttackMirrored = value;
+            if (animator && animator.isActiveAndEnabled) animator.SetBool(MirrorAttack, value);
+        }
+    }
+
+    public float AnimationSpeed
+    {
+        get => animationSpeed;
+        private set
+        {
+            animationSpeed = value;
+            if (animator && animator.isActiveAndEnabled) animator.SetFloat(AttackSpeed, value);
+        }
     }
 
     public void SetMovingBackward(bool movingBackward)
@@ -144,6 +175,7 @@ public class PlayerAnimationController : MonoBehaviour
         animator.SetFloat(HorizontalSpeed, horizontalSpeed);
         animator.SetFloat(VerticalSpeed, velocity.y);
         UpdateStrafeFloatValues(velocity);
+        UpdateAttackAnimationSpeed();
     }
 
     private void UpdateStrafeFloatValues(Vector3 worldVelocity)
@@ -263,13 +295,60 @@ public class PlayerAnimationController : MonoBehaviour
     {
         if (!animator) return;
 
-        animator.SetInteger(AttackIndex, nextAttackIndex);
+        ResolveNextAttack(out int attackIndex, out bool mirrorAttack, out bool isRightHand);
+        if (animationEvents) animationEvents.SetActiveAttackHand(isRightHand);
+
+        animator.SetInteger(AttackIndex, attackIndex);
+        IsAttackMirrored = mirrorAttack;
+        SyncAttackAnimationSpeed();
         if (attackLayerIndex >= 0) animator.SetLayerWeight(attackLayerIndex, 1f);
         animator.SetTrigger(OnAttack);
-        nextAttackIndex = (nextAttackIndex + 1) % AttackAnimationCount;
 
         StopAttackTriggerReset();
         attackTriggerReset = StartCoroutine(ResetAttackTriggerAfterDelay());
+    }
+
+    private void ResolveNextAttack(out int attackIndex, out bool mirrorAttack, out bool isRightHand)
+    {
+        int stateCount = animationData != null && animationData.attackStateCount > 0
+            ? animationData.attackStateCount
+            : DefaultAttackStateCount;
+
+        attackIndex = UnityEngine.Random.Range(0, stateCount);
+        isRightHand = nextAttackIsRightHand;
+        nextAttackIsRightHand = !nextAttackIsRightHand;
+
+        bool mirrorRight = animationData == null || animationData.mirrorOnRightHand;
+        mirrorAttack = isRightHand == mirrorRight;
+    }
+
+    private void ResetNextAttackHand()
+    {
+        nextAttackIsRightHand = animationData == null || animationData.startAttackWithRightHand;
+    }
+
+    private void UpdateAttackAnimationSpeed()
+    {
+        float targetSpeed = ComputeAttackAnimationSpeed();
+        if (!Mathf.Approximately(animationSpeed, targetSpeed))
+            AnimationSpeed = targetSpeed;
+    }
+
+    private void SyncAttackAnimationSpeed()
+    {
+        AnimationSpeed = ComputeAttackAnimationSpeed();
+    }
+
+    private float ComputeAttackAnimationSpeed()
+    {
+        float baseSpeed = animationData != null
+            ? Mathf.Max(MinAttackAnimationSpeed, animationData.attackAnimationSpeed)
+            : 1f;
+        float attackSpeed = playerController && playerController.entity != null
+            ? Mathf.Max(MinAttackAnimationSpeed, playerController.entity.stats.EffectiveAttackSpeed)
+            : 1f;
+
+        return baseSpeed * attackSpeed;
     }
 
     private void HandleShootStarted(Transform hand)

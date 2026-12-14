@@ -8,8 +8,11 @@ public class CombatHandler : MonoBehaviour
     [SerializeField] private Weapon startingWeapon;
     [SerializeField] private AnimationEventReceiver animationEvents;
     public event Action<Controller, InteractionContext> OnAttackConfirmed;
+    public event Action<Weapon> OnWeaponEquipped;
+    public event Action<Transform, int> OnMultishotStarted;
 
     public Weapon EquippedWeapon { get; private set; }
+    public bool IsMultishotPrepared => EquippedWeapon is RangedWeapon ranged && ranged.HasPreparedMultishot;
 
     private void Start()
     {
@@ -19,7 +22,7 @@ public class CombatHandler : MonoBehaviour
 
     public void EquipWeapon(Weapon weapon)
     {
-        UnequipWeapon();
+        UnequipInternal(notify: weapon == null);
 
         if (weapon == null)
             return;
@@ -28,18 +31,25 @@ public class CombatHandler : MonoBehaviour
 
         EquippedWeapon = Instantiate(weapon, attachment, false);
         EquippedWeapon.transform.localPosition = weaponOffset;
-        if (isActiveAndEnabled) EquippedWeapon.OnAttackConfirmed += ConfirmAttack;
+        if (isActiveAndEnabled) SubscribeWeaponEvents(EquippedWeapon);
+        OnWeaponEquipped?.Invoke(EquippedWeapon);
     }
 
     public void UnequipWeapon()
     {
+        UnequipInternal(notify: true);
+    }
+
+    private void UnequipInternal(bool notify)
+    {
         if (EquippedWeapon == null)
             return;
 
-        EquippedWeapon.OnAttackConfirmed -= ConfirmAttack;
+        UnsubscribeWeaponEvents(EquippedWeapon);
         EquippedWeapon.CancelAttack();
         Destroy(EquippedWeapon.gameObject);
         EquippedWeapon = null;
+        if (notify) OnWeaponEquipped?.Invoke(null);
     }
 
     public bool TryExecuteAttack(Controller attacker, Vector3 aimPoint)
@@ -65,6 +75,29 @@ public class CombatHandler : MonoBehaviour
         OnAttackConfirmed?.Invoke(target, context);
     }
 
+    private void RelayMultishotStarted(Transform emissionOrigin, int extraShots)
+    {
+        OnMultishotStarted?.Invoke(emissionOrigin, extraShots);
+    }
+
+    private void SubscribeWeaponEvents(Weapon weapon)
+    {
+        if (weapon == null) return;
+
+        weapon.OnAttackConfirmed += ConfirmAttack;
+        if (weapon is RangedWeapon ranged)
+            ranged.OnMultishotStarted += RelayMultishotStarted;
+    }
+
+    private void UnsubscribeWeaponEvents(Weapon weapon)
+    {
+        if (weapon == null) return;
+
+        weapon.OnAttackConfirmed -= ConfirmAttack;
+        if (weapon is RangedWeapon ranged)
+            ranged.OnMultishotStarted -= RelayMultishotStarted;
+    }
+
     private void ExecutePreparedAttack(Transform emissionOrigin)
     {
         EquippedWeapon?.StartAttack(emissionOrigin);
@@ -82,7 +115,7 @@ public class CombatHandler : MonoBehaviour
             animationEvents.ShootRequested += ExecutePreparedAttack;
             animationEvents.AttackEnded += CancelPreparedAttack;
         }
-        if (EquippedWeapon != null) EquippedWeapon.OnAttackConfirmed += ConfirmAttack;
+        SubscribeWeaponEvents(EquippedWeapon);
     }
 
     private void OnDisable()
@@ -92,7 +125,7 @@ public class CombatHandler : MonoBehaviour
             animationEvents.ShootRequested -= ExecutePreparedAttack;
             animationEvents.AttackEnded -= CancelPreparedAttack;
         }
-        if (EquippedWeapon != null) EquippedWeapon.OnAttackConfirmed -= ConfirmAttack;
+        UnsubscribeWeaponEvents(EquippedWeapon);
         CancelAttack();
     }
 }

@@ -10,10 +10,12 @@ public sealed class AnimationEventReceiver : MonoBehaviour
     private const float ZeroTimeEventEpsilon = 0.0001f;
 
     public event Action<Transform> ShootStarted;
+    public event Action<Transform> ShootPreparing;
     public event Action<Transform> ShootRequested;
     public event Action AttackEnded;
 
-    private readonly Dictionary<AnimationClip, Transform> zeroTimeStartShootHands = new Dictionary<AnimationClip, Transform>();
+    private readonly Dictionary<AnimationClip, ZeroTimeStartShootEvent> zeroTimeStartShootEvents =
+        new Dictionary<AnimationClip, ZeroTimeStartShootEvent>();
     private readonly List<AnimatorClipInfo> clipInfoBuffer = new List<AnimatorClipInfo>(4);
 
     private Animator animator;
@@ -25,9 +27,17 @@ public sealed class AnimationEventReceiver : MonoBehaviour
     private float lastAttackNormalizedTime;
     private int lastStartShootFrame = -1;
     private int lastStartShootStateHash;
+    private bool hasActiveAttackHand;
+    private bool activeAttackIsRightHand;
 
     public Transform LeftHand => leftHand;
     public Transform RightHand => rightHand;
+
+    public void SetActiveAttackHand(bool isRightHand)
+    {
+        activeAttackIsRightHand = isRightHand;
+        hasActiveAttackHand = true;
+    }
 
     private void Awake()
     {
@@ -85,12 +95,14 @@ public sealed class AnimationEventReceiver : MonoBehaviour
         ResetAttackStateTracking();
         lastStartShootFrame = -1;
         lastStartShootStateHash = 0;
+        hasActiveAttackHand = false;
+        activeAttackIsRightHand = false;
         AttackEnded?.Invoke();
     }
 
     public void StartShoot(AnimationEvent animationEvent)
     {
-        if (!TryGetHandBone(animationEvent, nameof(StartShoot), out Transform hand)) return;
+        if (!TryGetHandBone(animationEvent, out Transform hand)) return;
 
         lastStartShootFrame = Time.frameCount;
         lastStartShootStateHash = animationEvent.animatorStateInfo.fullPathHash;
@@ -99,13 +111,14 @@ public sealed class AnimationEventReceiver : MonoBehaviour
 
     public void Shoot(AnimationEvent animationEvent)
     {
-        if (!TryGetHandBone(animationEvent, nameof(Shoot), out Transform hand))
+        if (!TryGetHandBone(animationEvent, out Transform hand))
         {
             if (IsCurrentAttackEvent(animationEvent))
                 AttackEnded?.Invoke();
             return;
         }
 
+        ShootPreparing?.Invoke(hand);
         ShootRequested?.Invoke(hand);
     }
 
@@ -113,29 +126,46 @@ public sealed class AnimationEventReceiver : MonoBehaviour
     {
         if (!IsCurrentAttackEvent(animationEvent)) return;
 
+        hasActiveAttackHand = false;
         AttackEnded?.Invoke();
     }
 
-    private bool TryGetHandBone(AnimationEvent animationEvent, string eventName, out Transform hand)
+    private bool TryGetHandBone(AnimationEvent animationEvent, out Transform hand)
     {
         hand = null;
         if (!IsCurrentAttackEvent(animationEvent)) return false;
 
-        string handName = animationEvent.stringParameter;
-        if (string.Equals(handName, "Right", StringComparison.OrdinalIgnoreCase))
+        hand = ResolveAttackHand(animationEvent.stringParameter);
+        return hand != null;
+    }
+
+    private Transform ResolveAttackHand(string handParameter)
+    {
+        if (!string.IsNullOrWhiteSpace(handParameter))
         {
-            hand = rightHand;
-            return true;
+            if (string.Equals(handParameter, "Right", StringComparison.OrdinalIgnoreCase))
+                return rightHand;
+
+            if (string.Equals(handParameter, "Left", StringComparison.OrdinalIgnoreCase))
+                return leftHand;
         }
 
-        if (string.Equals(handName, "Left", StringComparison.OrdinalIgnoreCase))
-        {
-            hand = leftHand;
-            return true;
-        }
+        if (hasActiveAttackHand)
+            return activeAttackIsRightHand ? rightHand : leftHand;
 
-        Debug.LogError($"{eventName} animation event must specify Right or Left.", this);
-        return false;
+        return DetectExtendedAttackHand();
+    }
+
+    private Transform DetectExtendedAttackHand()
+    {
+        if (!animator || !leftHand || !rightHand)
+            return rightHand ? rightHand : leftHand;
+
+        Vector3 rootPosition = animator.transform.position;
+        Vector3 rootForward = animator.transform.forward;
+        float rightReach = Vector3.Dot(rightHand.position - rootPosition, rootForward);
+        float leftReach = Vector3.Dot(leftHand.position - rootPosition, rootForward);
+        return leftReach > rightReach ? leftHand : rightHand;
     }
 
     private bool IsCurrentAttackEvent(AnimationEvent animationEvent)
@@ -161,16 +191,16 @@ public sealed class AnimationEventReceiver : MonoBehaviour
         AnimationClip clip = clipInfoBuffer[0].clip;
         if (!clip) return null;
 
-        if (!zeroTimeStartShootHands.TryGetValue(clip, out Transform hand))
+        if (!zeroTimeStartShootEvents.TryGetValue(clip, out ZeroTimeStartShootEvent startEvent))
         {
-            hand = FindZeroTimeStartShootHand(clip);
-            zeroTimeStartShootHands[clip] = hand;
+            startEvent = FindZeroTimeStartShootEvent(clip);
+            zeroTimeStartShootEvents[clip] = startEvent;
         }
 
-        return hand;
+        return startEvent.HasEvent ? ResolveAttackHand(startEvent.HandParameter) : null;
     }
 
-    private Transform FindZeroTimeStartShootHand(AnimationClip clip)
+    private ZeroTimeStartShootEvent FindZeroTimeStartShootEvent(AnimationClip clip)
     {
         AnimationEvent[] events = clip.events;
         for (int i = 0; i < events.Length; i++)
@@ -179,13 +209,22 @@ public sealed class AnimationEventReceiver : MonoBehaviour
             if (!string.Equals(evt.functionName, nameof(StartShoot), StringComparison.Ordinal)) continue;
             if (evt.time > ZeroTimeEventEpsilon) continue;
 
-            if (string.Equals(evt.stringParameter, "Right", StringComparison.OrdinalIgnoreCase))
-                return rightHand;
-            if (string.Equals(evt.stringParameter, "Left", StringComparison.OrdinalIgnoreCase))
-                return leftHand;
+            return new ZeroTimeStartShootEvent(true, evt.stringParameter);
         }
 
-        return null;
+        return default;
+    }
+
+    private readonly struct ZeroTimeStartShootEvent
+    {
+        public readonly bool HasEvent;
+        public readonly string HandParameter;
+
+        public ZeroTimeStartShootEvent(bool hasEvent, string handParameter)
+        {
+            HasEvent = hasEvent;
+            HandParameter = handParameter;
+        }
     }
 
     private void ResetAttackStateTracking()

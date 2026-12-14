@@ -2,9 +2,21 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum SpellDirection
+{
+    Left,
+    Down,
+    Right,
+    Up
+}
+
 public abstract class ActiveSpell : Spell
 {
     [SerializeField, Min(0f)] private float cooldown = 5f;
+
+    [SerializeField] private SpellDirection[] combination = Array.Empty<SpellDirection>();
+
+    public IReadOnlyList<SpellDirection> Combination => combination;
 
     [NonSerialized] private readonly Dictionary<Controller, float> nextCastTimes = new();
 

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: IceSpikeSpell
   m_EditorClassIdentifier: Assembly-CSharp::IceSpikeSpell
   cooldown: 5
+  combination: 00000000010000000200000003000000
   areaRadius: 2.5
   castRange: 12
   fallbackDistance: 4
@@ -21,7 +22,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   groundMask:
     serializedVersion: 2
-    m_Bits: 4294967291
+    m_Bits: 59
   eruptDelay: 0.45
   spikeDuration: 0.85
   damagePercentage: 1.5
