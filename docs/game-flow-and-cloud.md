@@ -22,7 +22,7 @@ sequenceDiagram
     Auth->>Auth: UnityServices.InitializeAsync() + SignInAnonymouslyAsync()
     Auth->>Init: InitializeAsync()
     Init->>CC: InitializePlayerData
-    CC->>CS: Provision/migrate currencies & persistentStatLevel
+    CC->>CS: Provision inventory, currencies & persistentStatLevel
     GM->>PSM: InitializeAsync(playerController)
     PSM->>CC: GetPersistentStats
     CC-->>PSM: Levels + Profile
@@ -38,8 +38,16 @@ sequenceDiagram
 - [PersistentStatManager.cs](../Assets/Scripts/Game/Managers/PersistentStatManager.cs) (defines `PlayerPersistentStatManager`) & [PersistentStatSnapshot.cs](../Assets/Scripts/Game/Managers/PersistentStatSnapshot.cs): Owns the active `PersistentStat`, computes `Stats` bonuses (`level * profileGain`), applies them to `playerController` via `EntityManager.Instance`, and triggers upgrades through [TransactionManager.cs](../Assets/Scripts/Game/Managers/TransactionManager.cs).
 - [TransactionContext.cs](../Assets/Scripts/Game/Transactions/TransactionContext.cs) & [TransactionValidation.cs](../Assets/Scripts/Game/Transactions/TransactionValidation.cs): Request/response DTOs for `"ProcessTransaction"`.
 
+### Inventory and fighting stances
+
+Cloud Code creates the protected `inventory` record on first sign-in or when an older account lacks it. Its initial value is `{"weapons":["ice","fire"],"stances":["boxing"],"spells":["iceSpike","slow"]}`. Existing records retain their owned IDs. Publish the updated `InitializePlayerData` endpoint before using the new client with a live account.
+
+`GameManager.Instance.Inventory.Owned` exposes the three read-only collections. The starter inventory is available offline while `IsLoaded` is false. The Inventory section on `Manager.prefab` maps IDs to local assets. The player starts with Ice equipped. Ownership and the current loadout are separate. Use `TryEquipWeapon("fire")`, `TryEquipStance("boxing")`, or `TryRegisterActiveSpell("iceSpike")` for ownership-checked commands. Passive spells require explicit activation. These commands do not change the protected inventory or persist a loadout.
+
+Boxing uses 1× for every multiplier. To add a style, create a **Combat → Stance** asset, give it a unique stable ID, adjust its multipliers and add it to the manager’s Stances list. Grant the ID in the protected record through trusted account provisioning. Unknown IDs remain in the account but cannot resolve to a local asset. Stances apply once after base, level and modifier values are combined. Switching stance preserves the fraction of health remaining. Animation clips continue to use the existing Boxing controller.
+
 ### Server-Side Cloud Code (`CloudCode/`)
-- [InitializePlayerData.js](../CloudCode/InitializePlayerData.js): Creates or validates protected player keys `currencies` (`{ essence: 0, aether: 0 }`) and `persistentStatLevel` (13 stat keys at `0`), migrating and cleaning up legacy keys (`persistentStats`, `persistentStatBonuses`) using optimistic write locks.
+- [InitializePlayerData.js](../CloudCode/InitializePlayerData.js): Creates or validates protected player keys `inventory`, `currencies` (`{ essence: 0, aether: 0 }`) and `persistentStatLevel` (13 stat keys at `0`), migrating and cleaning up legacy keys (`persistentStats`, `persistentStatBonuses`) using optimistic write locks.
 - [GetPersistentStats.js](../CloudCode/GetPersistentStats.js): Reads protected `persistentStatLevel` and private custom config `persistentStatRules` (`persistentStatProfile`, `persistentStatUpgradePrices`).
 - [ProcessTransaction.js](../CloudCode/ProcessTransaction.js): Validates `type === "PersistentStat"`, checks `costs[level]` against `currencies.essence`, rejects cleanly with `"MaxValueReached"` or `"InsufficientEssence"`, or atomically writes both `currencies` and `persistentStatLevel` in one `setProtectedItemBatch` using write locks (`"Accepted"`).
 - [persistentStatProfile.json](../CloudCode/persistentStatProfile.json) & [persistentStatUpgradePrices.example.json](../CloudCode/persistentStatUpgradePrices.example.json): Config payloads for the 13 persistent stat gains and Essence upgrade price curves; unit tests live in `CloudCode/Tests/`.

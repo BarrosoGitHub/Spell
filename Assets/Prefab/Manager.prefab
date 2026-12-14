@@ -69,5 +69,18 @@ MonoBehaviour:
     prefab: {fileID: 4646462174189187502, guid: aa7b3fb7b473141cfaf3c96d08ce7b22, type: 3}
     size: 5
     maxSize: 100
+  inventory:
+    weapons:
+    - id: ice
+      prefab: {fileID: 11400000, guid: e766df37ffdf40659939c3b14dd370fa, type: 3}
+    - id: fire
+      prefab: {fileID: 11400000, guid: 9c1a2b3c4d5e6f708192a3b4c5d6e7f8, type: 3}
+    stances:
+    - {fileID: 11400000, guid: 8f5aeb11cfb33f34898695289b65cafa, type: 2}
+    spells:
+    - id: iceSpike
+      spell: {fileID: 11400000, guid: 19d63e70af454182f2d76c4e50318366, type: 2}
+    - id: slow
+      spell: {fileID: 11400000, guid: 888fd590982743a8a9e7a82b35e5ef30, type: 2}
   gameState: 0
   playerController: {fileID: 0}

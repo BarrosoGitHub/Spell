@@ -66,7 +66,7 @@ flowchart TD
 ### Plain C# Logic vs MonoBehaviour Shell
 Extract rules without Unity scene dependencies into plain C# classes or ScriptableObjects so they are easy to read and unit-test:
 - Good existing examples: `Entity`, `Stats`, `StatModifier`, `Buff`, `EnemyGroup`, `PlayerSlowMotion`, `PlayerAuthentication`, `PlayerDataInitializer`, `TransactionManager`, `PersistentStatSnapshot`, `CapContourBaker`, `CombatEffectsModule`, `PlayerEffectsModule`, `ProgressionEffectsModule`.
-- Data/tunables belong in `[Serializable]` data structs/classes or `ScriptableObject` assets (`PlayerAnimationData`, `IceEffectData`, `MovementData`, `GravityData`, `HoverData`, `StatProfile`, `EquipmentDropTable`, `PlayerActionsSO`), not scattered as magic constants or loose fields on MonoBehaviours.
+- Data/tunables belong in `[Serializable]` data structs/classes or `ScriptableObject` assets (`PlayerAnimationData`, `HandEffectProfile`, `MovementData`, `GravityData`, `HoverData`, `StatProfile`, `EquipmentDropTable`, `PlayerActionsSO`), not scattered as magic constants or loose fields on MonoBehaviours.
 
 ### Modular Presentation & Feel Isolation
 Follow the `EffectsManager` + module pattern ([EffectsManager.cs](../Assets/Scripts/Presentation/Effects/EffectsManager.cs)):

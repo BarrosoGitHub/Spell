@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c1a2b3c4d5e6f708192a3b4c5d6e7f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireWeapon
+  handEffectProfile: {fileID: 11400000, guid: 5549016e35dd4178b7eade2a803f772d, type: 2}
   projectileSpeed: 80
   range: 50
 --- !u!114 &11400001

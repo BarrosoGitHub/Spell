@@ -24,6 +24,7 @@ public sealed class DamageGlow : MonoBehaviour
 
     private RendererMaterials[] cachedMaterials;
     private EntityManager entityManager;
+    private IceHitFrost iceFrost;
     private bool glowing;
     private float glowEndTime;
 
@@ -84,6 +85,20 @@ public sealed class DamageGlow : MonoBehaviour
         entityManager.OnInteraction += HandleInteraction;
     }
 
+    public void ShowIceHit(Transform bone, Vector3 contact, Material frostMaterial)
+    {
+        if (!isActiveAndEnabled || !frostMaterial || targetRenderers == null) return;
+
+        // A confirmed ice contact replaces the generic red flash for this hit.
+        RestoreMaterials();
+        if (!iceFrost)
+        {
+            iceFrost = gameObject.AddComponent<IceHitFrost>();
+            iceFrost.Initialize(targetRenderers, frostMaterial);
+        }
+        iceFrost.Show(bone, contact);
+    }
+
     private void HandleInteraction(Controller source, Controller target, InteractionContext context)
     {
         if (target != controller || context == null || context.Type != InteractionType.Attack || context.Value <= 0f)
@@ -123,6 +138,7 @@ public sealed class DamageGlow : MonoBehaviour
         if (entityManager != null)
             entityManager.OnInteraction -= HandleInteraction;
         entityManager = null;
+        if (iceFrost) iceFrost.enabled = false;
         RestoreMaterials();
     }
 

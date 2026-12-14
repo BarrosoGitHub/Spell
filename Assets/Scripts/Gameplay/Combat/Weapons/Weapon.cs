@@ -3,6 +3,9 @@ using UnityEngine;
 
 public abstract class Weapon : MonoBehaviour
 {
+    [SerializeField] private HandEffectProfile handEffectProfile;
+
+    public HandEffectProfile HandEffectProfile => handEffectProfile;
     public abstract float Range { get; }
     public event Action<Controller, InteractionContext> OnAttackConfirmed;
 

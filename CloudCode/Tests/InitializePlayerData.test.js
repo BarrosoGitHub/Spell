@@ -10,6 +10,8 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const caller = { projectId: "project", playerId: "player" };
 const currencies = { essence: 50, aether: 3 };
 
+const inventory = { weapons: ["ice", "fire"], stances: ["boxing"], spells: ["iceSpike", "slow"] };
+
 function fixture(initial = {}) {
     const records = clone(initial);
     const versions = Object.fromEntries(Object.keys(records).map(key => [key, 1]));
@@ -26,7 +28,7 @@ function fixture(initial = {}) {
         async getProtectedItems(projectId, playerId, keys) {
             assert.equal(projectId, caller.projectId);
             assert.equal(playerId, caller.playerId);
-            assert.deepEqual(Array.from(keys), ["currencies", "persistentStatLevel", "persistentStats", "persistentStatBonuses"]);
+            assert.deepEqual(Array.from(keys), ["currencies", "persistentStatLevel", "persistentStats", "persistentStatBonuses", "inventory"]);
             return { data: { results: keys.filter(key => key in records).map(key => ({
                 key, value: clone(records[key]), writeLock: String(versions[key])
             })) } };
@@ -88,6 +90,7 @@ test("new players save zero currencies and only persistentStatLevel for stats", 
     const f = fixture();
     assert.equal(await f.initialize(caller, { playerId: "victim", essence: 10000 }), true);
     assert.deepEqual(f.records(), {
+        inventory,
         currencies: { essence: 0, aether: 0 },
         persistentStatLevel: Object.fromEntries(Object.keys(profile).map(key => [key, 0]))
     });
@@ -96,7 +99,7 @@ test("new players save zero currencies and only persistentStatLevel for stats", 
 });
 
 test("returning players preserve current levels, currencies and unrelated data without writes", async () => {
-    const initial = { currencies: { ...currencies, futureCurrency: 8 }, persistentStatLevel: { maxHealth: 4, futureStat: 2 }, otherData: { value: 7 } };
+    const initial = { inventory, currencies: { ...currencies, futureCurrency: 8 }, persistentStatLevel: { maxHealth: 4, futureStat: 2 }, otherData: { value: 7 } };
     const f = fixture(initial);
     await f.initialize();
     await f.initialize();
@@ -109,7 +112,7 @@ test("migration copies purchased levels and removes both obsolete records after 
     const levels = { maxHealth: 4, baseDamage: 2, maxHealthPercentage: 3, futureStat: 9 };
     const f = fixture({ currencies, persistentStats: levels, persistentStatBonuses: { maxHealth: 999 } });
     await f.initialize();
-    assert.deepEqual(f.records(), { currencies, persistentStatLevel: levels });
+    assert.deepEqual(f.records(), { inventory, currencies, persistentStatLevel: levels });
     assert.deepEqual(f.events, ["save", "delete:persistentStats", "delete:persistentStatBonuses"]);
     assert.equal(f.writes(), 1);
     assert.equal(f.deletes(), 2);
@@ -123,15 +126,15 @@ test("a missing currency record is initialized without resetting purchased level
     for (const key of ["persistentStats", "persistentStatLevel"]) {
         const f = fixture({ [key]: levels });
         await f.initialize();
-        assert.deepEqual(f.records(), { currencies: { essence: 0, aether: 0 }, persistentStatLevel: levels });
+        assert.deepEqual(f.records(), { inventory, currencies: { essence: 0, aether: 0 }, persistentStatLevel: levels });
     }
 });
 
 test("current levels win over the valid legacy snapshot and obsolete records are cleaned", async () => {
     const current = { maxHealth: 5 };
-    const f = fixture({ currencies, persistentStatLevel: current, persistentStats: { maxHealth: 3 }, persistentStatBonuses: {} });
+    const f = fixture({ inventory, currencies, persistentStatLevel: current, persistentStats: { maxHealth: 3 }, persistentStatBonuses: {} });
     await f.initialize();
-    assert.deepEqual(f.records(), { currencies, persistentStatLevel: current });
+    assert.deepEqual(f.records(), { inventory, currencies, persistentStatLevel: current });
     assert.equal(f.writes(), 0);
     assert.equal(f.deletes(), 2);
 });
@@ -202,10 +205,10 @@ test("a lost migration response keeps legacy keys until a retry confirms current
     const f = fixture({ currencies, persistentStats: levels, persistentStatBonuses: {} });
     f.loseResponse();
     await assert.rejects(f.initialize(), /Response lost/);
-    assert.deepEqual(f.records(), { currencies, persistentStatLevel: levels, persistentStats: levels, persistentStatBonuses: {} });
+    assert.deepEqual(f.records(), { inventory, currencies, persistentStatLevel: levels, persistentStats: levels, persistentStatBonuses: {} });
     assert.equal(f.deletes(), 0);
     await f.initialize();
-    assert.deepEqual(f.records(), { currencies, persistentStatLevel: levels });
+    assert.deepEqual(f.records(), { inventory, currencies, persistentStatLevel: levels });
     assert.equal(f.writes(), 1);
 });
 
@@ -218,7 +221,7 @@ test("cleanup can resume after failure deleting either obsolete key", async () =
         assert.deepEqual(f.records().persistentStatLevel, levels);
         assert.ok(key in f.records());
         await f.initialize();
-        assert.deepEqual(f.records(), { currencies, persistentStatLevel: levels });
+        assert.deepEqual(f.records(), { inventory, currencies, persistentStatLevel: levels });
         assert.equal(f.writes(), 1);
     }
 });
@@ -240,7 +243,7 @@ test("a lost delete response can be retried after either legacy key was already 
         await assert.rejects(f.initialize(), /Delete response lost/);
         assert.equal(key in f.records(), false);
         await f.initialize();
-        assert.deepEqual(f.records(), { currencies, persistentStatLevel: levels });
+        assert.deepEqual(f.records(), { inventory, currencies, persistentStatLevel: levels });
         assert.equal(f.writes(), 1);
     }
 });
@@ -258,4 +261,32 @@ test("unauthenticated initialization fails before any write or cleanup", async (
     await assert.rejects(f.initialize({}), /Sign in/);
     assert.equal(f.writes(), 0);
     assert.equal(f.deletes(), 0);
+});
+
+test("existing accounts receive only the missing inventory once, ignoring client grants", async () => {
+    const initial = { currencies, persistentStatLevel: { defense: 5 }, extra: "kept" };
+    const f = fixture(initial);
+    await f.initialize(caller, { inventory: { weapons: ["unearned"] } });
+    await f.initialize();
+    assert.deepEqual(f.records(), { ...initial, inventory });
+    assert.equal(f.writes(), 1);
+});
+
+test("owned items and unknown IDs survive provisioning missing account data", async () => {
+    const owned = { weapons: ["future"], stances: ["boxing", "future"], spells: [], extra: 7 };
+    const f = fixture({ inventory: owned });
+    await f.initialize();
+    assert.deepEqual(f.records().inventory, owned);
+});
+
+test("malformed inventory blocks writes and legacy cleanup", async () => {
+    for (const value of [null, {}, [], { ...inventory, weapons: "ice" }, { ...inventory, spells: [3] },
+        { ...inventory, weapons: ["ice", "ice"] }, { ...inventory, stances: [" "] }]) {
+        const initial = { inventory: value, persistentStats: { range: 1 } };
+        const f = fixture(initial);
+        await assert.rejects(f.initialize(), /inventory/);
+        assert.deepEqual(f.records(), initial);
+        assert.equal(f.writes(), 0);
+        assert.equal(f.deletes(), 0);
+    }
 });

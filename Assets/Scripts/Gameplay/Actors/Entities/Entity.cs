@@ -72,6 +72,21 @@ public class Entity
         if (statModifiers.Remove(modifier)) UpdateStats();
     }
 
+    public Stance EquippedStance { get; private set; }
+
+    internal void SetStance(Stance stance)
+    {
+        if (EquippedStance == stance) return;
+
+        float previousMax = stats.MaxHealth;
+        EquippedStance = stance;
+        UpdateStats();
+
+        // Preserve the health fraction when switching styles, including at zero health.
+        if (previousMax > 0f && stats.MaxHealth != previousMax)
+            AddHealth(CurrentHealth / previousMax * stats.MaxHealth - CurrentHealth);
+    }
+
     private void UpdateStats()
     {
         stats = statProfile.CreateBaseStats().Add(statProfile.GetBonus(Level));
@@ -80,5 +95,8 @@ public class Entity
         {
             stats = stats.Add(modifier.Stats);
         }
+
+        if (EquippedStance)
+            stats = EquippedStance.Apply(stats);
     }
 }

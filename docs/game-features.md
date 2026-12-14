@@ -53,7 +53,7 @@ Verified against current C# code (not inferred from old docs):
 | **Missions (`EndlessWaves`, `MobTest`)** | Partial | `EndlessWaves` calls `GetComponent<ControllerSpawner>()` on the Mission GO where none is added; `Exterminate` and `Survival` lack completion/spawning logic. |
 | **Cloud Auth, Save & Transactions** | Implemented | `InitializePlayerData.js`, `GetPersistentStats.js`, `ProcessTransaction.js` + C# clients are complete; `PlayerPrefsPersistentStatStorage` is unused. |
 | **Level-up equipment rewards & UI** | Implemented | `EquipmentDropTable` -> `RewardManager` -> `RewardDisplay` / `RuneRewardCard` work end-to-end. |
-| **Feel feedbacks & VFX** | Implemented | `EffectsManager` + 3 modules, `IceEffect`, `DodgeIceEffect`, `DamageGlow`; `GameplayEffect.Dodge` is never fired; `AudioManager` is an incomplete stub. |
+| **Feel feedbacks & VFX** | Implemented | `EffectsManager` + 3 modules, `HandEffect` (`HandEffectProfile` SO), `DamageGlow`; `GameplayEffect.Dodge` is never fired; `AudioManager` is an incomplete stub. |
 | **Ragdoll & Foot Placement** | Implemented | 11-limb active ragdoll + `GettingUp` recovery and Humanoid `FootPlacementIK` are implemented. |
 | **Destructible chunks & NavMesh baking** | Implemented | `GridBooleanDestruction` handles mouse click destruction directly in `Update()`; 4 legacy chunk files are unused. |
 | **Networking (`ClientPlayerMovement.cs`)** | Stub | Single `NetworkBehaviour` (`Client`) toggling `controller.enabled` for `IsOwner`. |

@@ -44,7 +44,6 @@ GameObject:
   - component: {fileID: 2704533220009322641}
   - component: {fileID: 2730051286634281295}
   - component: {fileID: 57002901877243113}
-  - component: {fileID: 912345678000002}
   - component: {fileID: 1413618686336848245}
   - component: {fileID: 6146028939581774910}
   - component: {fileID: 6840123836915724011}
@@ -180,20 +179,6 @@ MonoBehaviour:
     springDamper: 10
     groundCheckDistance: 1.1
     groundCheckRadius: 0.1
---- !u!114 &912345678000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 373741526835933733}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4f04abd270d4e56a2abec9975279069, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DodgeIceEffect
-  effectAsset: {fileID: 8926484042661614527, guid: 77cb58f68de74695acd9fd7a2f9f3ddc, type: 3}
-  patchSpacing: 0.3
 --- !u!114 &1413618686336848245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1125,13 +1110,7 @@ PrefabInstance:
       addedObject: {fileID: 7443924889182067114}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7443924889182067115}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 7443924889182067116}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 7443924889182067117}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf740b00283b1411e937631663edc8a3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7443924889182067118}
@@ -1353,55 +1332,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 5408138150490491164}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4516a2c2ec34c178f878ad6563a50d9, type: 3}
+  m_Script: {fileID: 11500000, guid: f546d09f83354f75b27b65f792383314, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IceEffect
-  effectData:
-    coverage: 1
-    iceColor: {r: 0.16, g: 0.58, b: 0.85, a: 1}
-    frostColor: {r: 0.78, g: 0.94, b: 1, a: 1}
-    opacity: 0.9
-    frostStrength: 0.65
-    thickness: 0.005
-    smoothness: 0.85
-    lightInfluence: 0.45
-    crackStrength: 0.85
-    cracksPerMetre: 12
-    crackWidth: 0.025
-    crackColor: {r: 0.25, g: 1.25, b: 2, a: 1}
-    crackGlow: 2.2
-    noisePerMetre: 24
-    noiseStrength: 0.75
-    rimPower: 2.8
-    rimStrength: 0.55
-    facetStrength: 0.4
-    stylizeStrength: 0.6
-    maskTexture: {fileID: 0}
-    radius: 0.22
-    feather: 0.09
-    freezeSeconds: 0.2
-    thawSeconds: 0.5
-    holdSeconds: 0.5
-    freezeOnEnable: 0
-  iceMaterial: {fileID: 2100000, guid: 3a847cc0890fd41de8009cadb57d3194, type: 2}
-  overrideMaterialProperties: 0
-  targetRenderers: []
-  areaCenter: {fileID: 0}
---- !u!114 &7443924889182067115
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5408138150490491164}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b4e9c2a1f3d48509a6c8e21b5d7f304, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AttackHandIceEffect
+  m_EditorClassIdentifier: Assembly-CSharp::HandEffect
   animationEvents: {fileID: 7443924889182067113}
   combatHandler: {fileID: 1413618686336848245}
-  iceEffect: {fileID: 7443924889182067114}
+  defaultProfile: {fileID: 11400000, guid: a0d73974c4804cdc84155eaf087a252c, type: 2}
+  fallbackMaterial: {fileID: 2100000, guid: 3a847cc0890fd41de8009cadb57d3194, type: 2}
+  targetRenderers: []
   clearImmediatelyOnShoot: 0
 --- !u!114 &7443924889182067116
 MonoBehaviour:
@@ -1430,49 +1368,6 @@ MonoBehaviour:
     shoulderPitchShare: 0.32
     maxArmRollAngle: 18
     armBlendFraction: 0.15
---- !u!114 &7443924889182067117
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5408138150490491164}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9c1a2b3c4d5e6f708192a3b4c5d6e7f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AttackHandFireEffect
-  animationEvents: {fileID: 7443924889182067113}
-  combatHandler: {fileID: 1413618686336848245}
-  iceEffect: {fileID: 7443924889182067114}
-  clearImmediatelyOnShoot: 0
-  fireOverlayData:
-    coverage: 1
-    iceColor: {r: 1.35, g: 0.28, b: 0.04, a: 1}
-    frostColor: {r: 1.75, g: 0.62, b: 0.12, a: 1}
-    opacity: 0.88
-    frostStrength: 0.55
-    thickness: 0.004
-    smoothness: 0.25
-    lightInfluence: 0.35
-    crackStrength: 0.9
-    cracksPerMetre: 12
-    crackWidth: 0.025
-    crackColor: {r: 2.8, g: 1.15, b: 0.18, a: 1}
-    crackGlow: 3.2
-    noisePerMetre: 24
-    noiseStrength: 0.75
-    rimPower: 2.6
-    rimStrength: 0.7
-    facetStrength: 0.3
-    stylizeStrength: 0.55
-    maskTexture: {fileID: 0}
-    radius: 0.22
-    feather: 0.09
-    freezeSeconds: 0.15
-    thawSeconds: 0.4
-    holdSeconds: 0.4
-    freezeOnEnable: 0
 --- !u!114 &7443924889182067118
 MonoBehaviour:
   m_ObjectHideFlags: 0

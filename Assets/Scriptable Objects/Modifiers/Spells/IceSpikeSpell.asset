@@ -25,5 +25,5 @@ MonoBehaviour:
     m_Bits: 59
   eruptDelay: 0.45
   spikeDuration: 0.85
-  damagePercentage: 1.5
+  damagePercentage: 50
   applyOnHitEffects: 0

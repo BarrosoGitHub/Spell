@@ -5077,10 +5077,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 912345678000002, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: effectAsset
-      value: 
-      objectReference: {fileID: 8926484042661614526, guid: 77cb58f68de74695acd9fd7a2f9f3ddc, type: 3}
     - target: {fileID: 762822378625228039, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -5302,20 +5298,8 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7443924889182067114, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: areaCenter
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 7443924889182067114, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: targetRenderers.Array.size
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7443924889182067114, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: 'targetRenderers.Array.data[0]'
-      value: 
-      objectReference: {fileID: 66971842}
-    - target: {fileID: 7443924889182067115, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
-      propertyPath: m_Enabled
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7443924889182067118, guid: 3c190a89d9a66814699dba519e7c6bb9, type: 3}
       propertyPath: m_Enabled
