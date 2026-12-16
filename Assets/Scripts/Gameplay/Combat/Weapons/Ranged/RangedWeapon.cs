@@ -143,7 +143,7 @@ public abstract class RangedWeapon : Weapon
         ConfirmAttack(target, new InteractionContext
         {
             Type = InteractionType.Attack,
-            FinalValuePercentage = 1f
+            FinalValuePercentage = DamageMultiplier
         });
         return true;
     }

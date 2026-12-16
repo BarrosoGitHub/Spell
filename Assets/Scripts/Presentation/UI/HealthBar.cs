@@ -10,6 +10,7 @@ public sealed class HealthBar : MonoBehaviour
     public Controller controller;
 
     private readonly DelayedHealthBarTracker tracker = new DelayedHealthBarTracker();
+    private BuffBadgeRow badges;
     private Entity boundEntity;
     private Camera targetCamera;
     private float lastMaxHealth;
@@ -136,6 +137,11 @@ public sealed class HealthBar : MonoBehaviour
         UnbindEntity();
         boundEntity = controller.entity;
         boundEntity.OnHealthChanged += HandleHealthChanged;
+        if (controller is EnemyController enemy)
+        {
+            badges ??= new BuffBadgeRow(transform, barData);
+            badges.Bind(enemy);
+        }
     }
 
     private void UnbindEntity()
@@ -143,6 +149,7 @@ public sealed class HealthBar : MonoBehaviour
         if (boundEntity == null) return;
 
         boundEntity.OnHealthChanged -= HandleHealthChanged;
+        badges?.Unbind();
         boundEntity = null;
     }
 

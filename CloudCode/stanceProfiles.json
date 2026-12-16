@@ -1,0 +1,38 @@
+{
+  "boxing": {
+    "maxHealth": 1,
+    "damage": 1,
+    "attackSpeed": 1.1,
+    "movementSpeed": 1,
+    "defense": 1,
+    "criticalChance": 1,
+    "criticalDamage": 1,
+    "multishotChance": 1,
+    "multishotBonus": 25,
+    "range": 1
+  },
+  "muayThai": {
+    "maxHealth": 1,
+    "damage": 1,
+    "attackSpeed": 1,
+    "movementSpeed": 1,
+    "defense": 1,
+    "criticalChance": 1,
+    "criticalDamage": 1,
+    "multishotChance": 1,
+    "multishotBonus": 0,
+    "range": 1
+  },
+  "kungFu": {
+    "maxHealth": 1,
+    "damage": 1,
+    "attackSpeed": 1,
+    "movementSpeed": 1,
+    "defense": 1,
+    "criticalChance": 1,
+    "criticalDamage": 1,
+    "multishotChance": 1,
+    "multishotBonus": 0,
+    "range": 1
+  }
+}

@@ -9,6 +9,15 @@ public sealed class CloudSaveInventoryStorage : PlayerDataStorage<InventoryData>
 {
     private const string DataKey = "inventory";
 
+    public async Task<Dictionary<string, StanceProfile>> LoadStanceProfilesAsync()
+    {
+        const string key = "stanceProfiles";
+        var items = await CloudSaveService.Instance.Data.Custom.LoadAsync("stanceRules", new HashSet<string> { key });
+        if (!items.TryGetValue(key, out var item)) return null;
+
+        return item.Value.GetAs<Dictionary<string, StanceProfile>>();
+    }
+
     public override async Task<InventoryData> LoadAsync()
     {
         string playerId = GetAuthenticatedPlayerId();
@@ -19,13 +28,13 @@ public sealed class CloudSaveInventoryStorage : PlayerDataStorage<InventoryData>
         if (playerId != GetAuthenticatedPlayerId())
             throw new InvalidOperationException("The signed-in player changed while loading inventory.");
         if (!items.TryGetValue(DataKey, out var item))
-            throw new InvalidOperationException("Missing protected inventory. Publish the updated InitializePlayerData script.");
+            return null;
 
         var inventory = item.Value.GetAs<JObject>();
         return new InventoryData(
             ReadCategory(inventory, "weapons"),
             ReadCategory(inventory, "stances"),
-            ReadCategory(inventory, "spells")
+            ReadCategory(inventory, "skills")
         );
     }
 
@@ -38,6 +47,7 @@ public sealed class CloudSaveInventoryStorage : PlayerDataStorage<InventoryData>
         {
             if (item.Type != JTokenType.String)
                 throw new InvalidOperationException($"Expected a string ID at inventory.{category}.");
+
             yield return (string)item;
         }
     }

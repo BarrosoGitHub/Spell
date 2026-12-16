@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72d4d436b8a74a36b51e669569ab31b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 2ca1a9dc5f0141cca4819b346ac6a931, type: 3}
   handEffectProfile: {fileID: 11400000, guid: a0d73974c4804cdc84155eaf087a252c, type: 2}
   range: 50
   projectileSpeed: 80

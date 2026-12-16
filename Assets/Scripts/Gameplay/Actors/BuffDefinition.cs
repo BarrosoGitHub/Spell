@@ -9,6 +9,12 @@ public enum BuffType
 [CreateAssetMenu(fileName = "Buff", menuName = "Gameplay/Buff")]
 public sealed class BuffDefinition : ScriptableObject
 {
+    [SerializeField] private Sprite icon;
+    [SerializeField] private Sprite badgeIcon;
+
+    public Sprite BadgeIcon => badgeIcon != null ? badgeIcon : icon;
+    public Sprite Icon => icon;
+
     [SerializeField] private BuffType type;
     [Tooltip("Lifetime in scaled seconds. Zero expires immediately.")]
     [SerializeField, Min(0f)] private float duration = 5f;

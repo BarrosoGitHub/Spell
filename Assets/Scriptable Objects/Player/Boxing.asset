@@ -12,13 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdd9f0e0b0b775a45b5ca9e9f4349ab3, type: 3}
   m_Name: Boxing
   m_EditorClassIdentifier: Assembly-CSharp::Stance
+  icon: {fileID: 21300000, guid: 0716e758440a4880a147ce38e673630c, type: 3}
   id: boxing
   maxHealth: 1
   damage: 1
-  attackSpeed: 1
+  attackSpeed: 1.1
   movementSpeed: 1
   defense: 1
   criticalChance: 1
   criticalDamage: 1
   multishotChance: 1
+  multishotBonus: 25
   range: 1

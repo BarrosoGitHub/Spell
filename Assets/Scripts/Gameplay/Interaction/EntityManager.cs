@@ -100,6 +100,14 @@ public class EntityManager : MonoBehaviour
         controller.entity.AddStatModifier(equipment);
     }
 
+    public void AddStance(Controller controller, Stance stance)
+    {
+        if (controller == null || controller.entity == null) return;
+
+        // A null stance clears the current multipliers.
+        controller.entity.SetStance(stance);
+    }
+
     public int AddBuff(Controller controller, BuffDefinition buff)
     {
         return controller != null ? controller.AddBuff(buff) : 0;
@@ -112,10 +120,7 @@ public class EntityManager : MonoBehaviour
             return;
         }
 
-        if (spell is ActiveSpell active)
-            controller.AddActiveSpell(active);
-        else
-            spell.Enable(controller);
+        controller.AddSpell(spell);
     }
 
     private DamageResult Attack(Controller source, Controller target, InteractionContext context)

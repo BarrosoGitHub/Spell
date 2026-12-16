@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08003b22fdc644589f79364a241a944d, type: 3}
   m_Name: ShatterSpellProfile
   m_EditorClassIdentifier: Assembly-CSharp::SpellProfileAsset
+  icon: {fileID: 21300000, guid: 5125f3f36e8f4b8f8beb0f54b9d044d0, type: 3}
   data:
     id: 
     baseDamageMultiplier: 0

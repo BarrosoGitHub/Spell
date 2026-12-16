@@ -197,6 +197,11 @@ MonoBehaviour:
   trailingImage: {fileID: 6665332813144022776}
   foregroundImage: {fileID: 6665332813144022775}
   barData:
+    defaultBadge: {fileID: 21300000, guid: e846d93ac743466eb44f78b0f539ee26, type: 3}
+    badgeSize: 64
+    badgeGap: 7
+    stackFontSize: 38
+    stackOutline: 4
     followDelaySeconds: 0.45
     followSpeedPerSecond: 1.4
     backgroundColor: {r: 0.08, g: 0.08, b: 0.1, a: 0.88}

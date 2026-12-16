@@ -10,6 +10,7 @@ public class Entity
 
     public event Action<float> OnHealthChanged;
     public event Action OnEntityDied;
+    public event Action OnStatsChanged;
 
     public float CurrentHealth { get; private set; }
     public int Level { get; private set; } = 1;
@@ -87,16 +88,33 @@ public class Entity
             AddHealth(CurrentHealth / previousMax * stats.MaxHealth - CurrentHealth);
     }
 
-    private void UpdateStats()
+    public (Stats Base, Stats WithPermanent, Stats BeforeStance) GetStatBreakdown()
     {
-        stats = statProfile.CreateBaseStats().Add(statProfile.GetBonus(Level));
-
+        Stats baseline = GetLevelStats();
+        Stats permanent = baseline;
         foreach (StatModifier modifier in statModifiers)
         {
-            stats = stats.Add(modifier.Stats);
+            if (modifier is PersistentStat)
+                permanent = permanent.Add(modifier.Stats);
         }
 
-        if (EquippedStance)
-            stats = EquippedStance.Apply(stats);
+        return (baseline, permanent, ApplyModifiers(baseline));
+    }
+
+    private Stats GetLevelStats() => statProfile.CreateBaseStats().Add(statProfile.GetBonus(Level));
+
+    private Stats ApplyModifiers(Stats total)
+    {
+        foreach (StatModifier modifier in statModifiers)
+            total = total.Add(modifier.Stats);
+
+        return total;
+    }
+
+    private void UpdateStats()
+    {
+        Stats total = ApplyModifiers(GetLevelStats());
+        stats = EquippedStance ? EquippedStance.Apply(total) : total;
+        OnStatsChanged?.Invoke();
     }
 }

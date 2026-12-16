@@ -6,20 +6,29 @@ public sealed class InventoryData
 {
     public IReadOnlyList<string> Weapons { get; }
     public IReadOnlyList<string> Stances { get; }
-    public IReadOnlyList<string> Spells { get; }
+    public IReadOnlyList<string> Skills { get; }
 
-    public InventoryData(IEnumerable<string> weapons, IEnumerable<string> stances, IEnumerable<string> spells)
+    public InventoryData(IEnumerable<string> weapons, IEnumerable<string> stances, IEnumerable<string> skills)
     {
         Weapons = ReadIds(weapons, "weapons");
         Stances = ReadIds(stances, "stances");
-        Spells = ReadIds(spells, "spells");
+        Skills = ReadIds(skills, "skills");
     }
 
-    public bool HasWeapon(string id) => Weapons.Contains(id);
+    public bool HasWeapon(string id)
+    {
+        return !string.IsNullOrEmpty(id) && Weapons.Contains(id);
+    }
 
-    public bool HasStance(string id) => Stances.Contains(id);
+    public bool HasStance(string id)
+    {
+        return !string.IsNullOrEmpty(id) && Stances.Contains(id);
+    }
 
-    public bool HasSpell(string id) => Spells.Contains(id);
+    public bool HasSkill(string id)
+    {
+        return !string.IsNullOrEmpty(id) && Skills.Contains(id);
+    }
 
     private static IReadOnlyList<string> ReadIds(IEnumerable<string> items, string category)
     {
@@ -32,6 +41,7 @@ public sealed class InventoryData
         {
             if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || !unique.Add(id))
                 throw new InvalidOperationException($"Invalid or duplicate ID in inventory.{category}.");
+
             ids.Add(id);
         }
 

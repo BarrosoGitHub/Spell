@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -26,8 +27,13 @@ public class GameManager : MonoBehaviour
     [SerializeField] private EquipmentDropTable equipmentDropTable;
     [SerializeField] private List<Pooler.Pool> enemyPools = new();
 
-    [SerializeField] private InventoryManager inventory = new();
-    public InventoryManager Inventory => inventory;
+    [FormerlySerializedAs("inventory")]
+    [SerializeField] private InventoryCatalog inventoryCatalog = new();
+
+    private InventoryManager inventoryManager;
+    private EquippedManager equippedManager;
+    public InventoryManager Inventory => inventoryManager;
+    public EquippedManager Equipped => equippedManager;
 
     private PlayerPersistentStatManager persistentStatManager;
     private CurrencyManager currencyManager;
@@ -74,6 +80,7 @@ public class GameManager : MonoBehaviour
         InitializePresentationServices();
         InitializeOptimizationServices();
         InitializeDebugServices();
+        CreateCloudServices();
     }
 
     private async void Start()
@@ -83,7 +90,8 @@ public class GameManager : MonoBehaviour
 
         try
         {
-            inventory.Bind(playerController);
+            if (equippedManager != null)
+                equippedManager.Bind(playerController);
             await InitializeCloudServices();
         }
         catch (Exception exception)
@@ -113,29 +121,45 @@ public class GameManager : MonoBehaviour
     {
         if (!createGameFlowServices) return;
         GameObject services = CreateServiceGroup("Game Flow Services");
-        services.AddComponent<MissionManager>();
+        var missions = services.AddComponent<MissionManager>();
+        if (createPresentationServices)
+            services.AddComponent<MissionMenu>().Initialize(this, missions);
+        services.SetActive(true);
+    }
+
+    private void CreateCloudServices()
+    {
+        if (!createCloudServices) return;
+
+        GameObject services = CreateServiceGroup("Cloud Services");
+        var statStorage = services.AddComponent<CloudSavePersistentStatStorage>();
+        var inventoryStorage = services.AddComponent<CloudSaveInventoryStorage>();
+        var equippedStorage = services.AddComponent<CloudSaveEquippedStorage>();
+        currencyStorage = services.AddComponent<CloudSaveCurrencyStorage>();
+        currencyManager = services.AddComponent<CurrencyManager>();
+        persistentStatManager = services.AddComponent<PlayerPersistentStatManager>();
+        persistentStatManager.Initialize(statStorage);
+        inventoryManager = services.AddComponent<InventoryManager>();
+        inventoryManager.Initialize(inventoryStorage, inventoryCatalog);
+        equippedManager = services.AddComponent<EquippedManager>();
+        equippedManager.Initialize(equippedStorage, inventoryManager);
+        if (debugManager != null)
+            debugManager.Initialize(persistentStatManager, currencyStorage);
         services.SetActive(true);
     }
 
     private async Task InitializeCloudServices()
     {
         if (!createCloudServices) return;
-        GameObject services = CreateServiceGroup("Cloud Services");
-        var statStorage = services.AddComponent<CloudSavePersistentStatStorage>();
-        var inventoryStorage = services.AddComponent<CloudSaveInventoryStorage>();
-        currencyStorage = services.AddComponent<CloudSaveCurrencyStorage>();
-        currencyManager = services.AddComponent<CurrencyManager>();
-        persistentStatManager = services.AddComponent<PlayerPersistentStatManager>();
-        persistentStatManager.Initialize(statStorage);
-        if (debugManager != null)
-            debugManager.Initialize(persistentStatManager, currencyStorage);
-        services.SetActive(true);
 
         Authentication ??= new PlayerAuthentication();
         await Authentication.SignInAsync();
         if (this == null || !isActiveAndEnabled) return;
 
-        await LoadInventoryAsync(inventoryStorage);
+        await LoadInventoryAsync();
+        if (this == null || !isActiveAndEnabled) return;
+
+        await LoadEquippedAsync();
         if (this == null || !isActiveAndEnabled) return;
 
         if (playerController != null)
@@ -151,18 +175,32 @@ public class GameManager : MonoBehaviour
         currencyManager.Aether.Balance = balances.Aether.Balance;
     }
 
-    private async Task LoadInventoryAsync(CloudSaveInventoryStorage storage)
+    private async Task LoadInventoryAsync()
     {
-        string playerId = Authentication.PlayerId;
+        if (inventoryManager == null) return;
+
         try
         {
-            InventoryData owned = await storage.LoadAsync();
-            if (this != null && isActiveAndEnabled && Authentication.PlayerId == playerId)
-                inventory.Load(owned);
+            await inventoryManager.LoadInventoryAsync();
         }
         catch (Exception exception)
         {
             // A missing inventory during rollout must not block balances or purchased levels.
+            if (this != null) Debug.LogException(exception, this);
+        }
+    }
+
+    private async Task LoadEquippedAsync()
+    {
+        if (equippedManager == null) return;
+
+        try
+        {
+            await equippedManager.InitializeAsync(playerController);
+        }
+        catch (Exception exception)
+        {
+            // A missing equipped record during rollout must not block balances or purchased levels.
             if (this != null) Debug.LogException(exception, this);
         }
     }
@@ -192,7 +230,8 @@ public class GameManager : MonoBehaviour
         if (playerController != null) return;
 
         GetPlayerController();
-        inventory.Bind(playerController);
+        if (equippedManager != null)
+            equippedManager.Bind(playerController);
         if (combinations && spellInput) BindSpellServices();
     }
 

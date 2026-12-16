@@ -11,17 +11,20 @@ public class CombatHandler : MonoBehaviour
     public event Action<Weapon> OnWeaponEquipped;
     public event Action<Transform, int> OnMultishotStarted;
 
+    private bool weaponSelectionApplied;
+
     public Weapon EquippedWeapon { get; private set; }
     public bool IsMultishotPrepared => EquippedWeapon is RangedWeapon ranged && ranged.HasPreparedMultishot;
 
     private void Start()
     {
-        if (startingWeapon != null)
+        if (!weaponSelectionApplied && startingWeapon != null)
             EquipWeapon(startingWeapon);
     }
 
     public void EquipWeapon(Weapon weapon)
     {
+        weaponSelectionApplied = true;
         UnequipInternal(notify: weapon == null);
 
         if (weapon == null)
@@ -37,6 +40,7 @@ public class CombatHandler : MonoBehaviour
 
     public void UnequipWeapon()
     {
+        weaponSelectionApplied = true;
         UnequipInternal(notify: true);
     }
 

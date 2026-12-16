@@ -16,13 +16,19 @@ sequenceDiagram
     participant Init as PlayerDataInitializer
     participant CC as CloudCode JS
     participant CS as CloudSave (Protected)
+    participant Inv as InventoryManager
+    participant Eq as EquippedManager
     participant PSM as PlayerPersistentStatManager
 
     GM->>Auth: SignInAsync()
     Auth->>Auth: UnityServices.InitializeAsync() + SignInAnonymouslyAsync()
     Auth->>Init: InitializeAsync()
     Init->>CC: InitializePlayerData
-    CC->>CS: Provision inventory, currencies & persistentStatLevel
+    CC->>CS: Provision inventory, equipped, currencies & persistentStatLevel
+    GM->>Inv: LoadInventoryAsync()
+    Inv->>CS: Load protected inventory
+    GM->>Eq: InitializeAsync(playerController)
+    Eq->>CS: Load protected equipped & apply to playerController
     GM->>PSM: InitializeAsync(playerController)
     PSM->>CC: GetPersistentStats
     CC-->>PSM: Levels + Profile
@@ -33,21 +39,32 @@ sequenceDiagram
 - [PlayerAuthentication.cs](../Assets/Scripts/Game/Managers/PlayerAuthentication.cs) & [PlayerDataInitializer.cs](../Assets/Scripts/Game/Managers/PlayerDataInitializer.cs): Plain C# classes initializing Unity Services, signing in anonymously, and calling Cloud Code `"InitializePlayerData"`.
 - [PlayerDataStorage.cs](../Assets/Scripts/Game/Managers/PlayerDataStorage.cs): Abstract `MonoBehaviour` base providing `GetAuthenticatedPlayerId()`.
   - [CloudSaveCurrencyStorage.cs](../Assets/Scripts/Game/Managers/CloudSaveCurrencyStorage.cs): Loads protected Cloud Save key `"currencies"` into `CurrencyData` (`Essence` & `Aether` balances) for [CurrencyManager.cs](../Assets/Scripts/Game/Managers/CurrencyManager.cs).
+  - [CloudSaveInventoryStorage.cs](../Assets/Scripts/Game/Managers/CloudSaveInventoryStorage.cs): Loads protected Cloud Save key `"inventory"` (`weapons`, `stances`, `skills`) into [InventoryData.cs](../Assets/Scripts/Game/Managers/InventoryData.cs) for [InventoryManager.cs](../Assets/Scripts/Game/Managers/InventoryManager.cs).
+  - [CloudSaveEquippedStorage.cs](../Assets/Scripts/Game/Managers/CloudSaveEquippedStorage.cs): Loads protected Cloud Save key `"equipped"` (`weapon`, `stance`, `skills`) into [EquippedData.cs](../Assets/Scripts/Game/Managers/EquippedData.cs) and persists validated changes through Cloud Code `"SetEquipped"` for [EquippedManager.cs](../Assets/Scripts/Game/Managers/EquippedManager.cs).
   - [CloudSavePersistentStatStorage.cs](../Assets/Scripts/Game/Managers/CloudSavePersistentStatStorage.cs): Calls Cloud Code `"GetPersistentStats"` and builds `PersistentStat` via `PersistentStatSnapshot.Read(...)`.
   - [PlayerPrefsPersistentStatStorage.cs](../Assets/Scripts/Game/Managers/PlayerPrefsPersistentStatStorage.cs): Local fallback storage (`PlayerPrefs`); *currently unused by `GameManager` and does not populate `Stats` bonuses*.
 - [PersistentStatManager.cs](../Assets/Scripts/Game/Managers/PersistentStatManager.cs) (defines `PlayerPersistentStatManager`) & [PersistentStatSnapshot.cs](../Assets/Scripts/Game/Managers/PersistentStatSnapshot.cs): Owns the active `PersistentStat`, computes `Stats` bonuses (`level * profileGain`), applies them to `playerController` via `EntityManager.Instance`, and triggers upgrades through [TransactionManager.cs](../Assets/Scripts/Game/Managers/TransactionManager.cs).
 - [TransactionContext.cs](../Assets/Scripts/Game/Transactions/TransactionContext.cs) & [TransactionValidation.cs](../Assets/Scripts/Game/Transactions/TransactionValidation.cs): Request/response DTOs for `"ProcessTransaction"`.
 
-### Inventory and fighting stances
+### Mission menu
 
-Cloud Code creates the protected `inventory` record on first sign-in or when an older account lacks it. Its initial value is `{"weapons":["ice","fire"],"stances":["boxing"],"spells":["iceSpike","slow"]}`. Existing records retain their owned IDs. Publish the updated `InitializePlayerData` endpoint before using the new client with a live account.
+The game flow group creates `MissionMenu` when presentation is enabled. Start runs the selected mission once startup finishes. The menu hides during a run and returns on completion, failure or abort. Starting again resets that same mission. Inventory shows owned weapons, stances and skills. The stats table shows level-adjusted base values, weapon damage scaling, permanent upgrades, other modifiers (runes and buffs), stance bonuses and final values before target defense. Each column shows the change from the previous step, including percentage effects. Selecting a different weapon or stance previews those values without applying them. Back discards edits. Apply sends the full selection through `EquippedManager`. Starter data can be changed for the session when signed out or when both protected records are confirmed absent for the same signed-in player. A partial record or failed read does not qualify for the signed-in fallback. Restart after publishing both scripts to provision and load cloud data. Online save failures leave the selection open for retry.
 
-`GameManager.Instance.Inventory.Owned` exposes the three read-only collections. The starter inventory is available offline while `IsLoaded` is false. The Inventory section on `Manager.prefab` maps IDs to local assets. The player starts with Ice equipped. Ownership and the current loadout are separate. Use `TryEquipWeapon("fire")`, `TryEquipStance("boxing")`, or `TryRegisterActiveSpell("iceSpike")` for ownership-checked commands. Passive spells require explicit activation. These commands do not change the protected inventory or persist a loadout.
+### Inventory, Equipped Loadout & Fighting Stances
 
-Boxing uses 1× for every multiplier. To add a style, create a **Combat → Stance** asset, give it a unique stable ID, adjust its multipliers and add it to the manager’s Stances list. Grant the ID in the protected record through trusted account provisioning. Unknown IDs remain in the account but cannot resolve to a local asset. Stances apply once after base, level and modifier values are combined. Switching stance preserves the fraction of health remaining. Animation clips continue to use the existing Boxing controller.
+Store [stanceProfiles.json](../CloudCode/stanceProfiles.json) as a JSON object in Cloud Save Game Data, default access, custom item `stanceRules`, key `stanceProfiles`. The client reads profiles on inventory load, keyed by stable stance ID. Only owned, locally implemented stances can use the values. Missing profiles use the local asset. The equipped player record continues to store the stance ID. Boxing uses 1.10× attack speed and adds 25 percentage points of multishot after scaling. Muay Thai and Kung Fu have neutral entries reserved for later.
+
+Cloud Code creates the protected `inventory` and `equipped` records on first sign-in or when an older account lacks them (and migrates legacy `inventory.spells` to `inventory.skills`). Their initial values are `{"weapons":["ice","fire"],"stances":["boxing"],"skills":["iceSpike","slow"]}` and `{"weapon":"ice","stance":"boxing","skills":["iceSpike","slow"]}`. Existing records retain their owned IDs and saved selections. Publish the updated `InitializePlayerData` and new `SetEquipped` endpoints before using the updated client with a live account. In Unity Dashboard, open `SetEquipped` → Details → Script Parameters. Add one required JSON parameter named `equipped` (lowercase), save it and publish the version in the client environment. Pasting JavaScript alone can leave this table empty, causing a 422 when the script validates `params.equipped`. `InitializePlayerData` takes no parameters.
+
+`GameManager` creates separate `InventoryManager` and `EquippedManager` `MonoBehaviour`s under `Cloud Services` (exposed via `GameManager.Instance.Inventory` and `GameManager.Instance.Equipped`), alongside `CurrencyManager` and `PlayerPersistentStatManager`. `InventoryManager.Owned` exposes the owned `Weapons`, `Stances`, and `Skills` collections, and [InventoryCatalog.cs](../Assets/Scripts/Game/Managers/InventoryCatalog.cs) (serialized on `Manager.prefab`) maps IDs to local assets. Starter defaults are available offline while `IsLoaded` is false, and `EquippedManager` binds to `PlayerController` on startup and scene loads to apply the current weapon, stance, and active/passive skills.
+
+Use `EquippedManager` selection commands (`SelectWeaponAsync`, `SelectStanceAsync`, `SelectSkillAsync`, `DeselectSkillAsync`, `ToggleSkillAsync`, `SetSkillsAsync`, `SetEquippedAsync`) to change the active loadout; each validates ownership locally and persists through Cloud Code `"SetEquipped"`, which verifies ownership against protected `inventory` before updating protected `equipped`.
+
+Boxing uses 1× for every multiplier. To add a style, create a **Combat → Stance** asset, give it a unique stable ID, adjust its multipliers and add it to the catalog's Stances list. Grant the ID in the protected `inventory` record through trusted account provisioning. Unknown IDs remain in the account but cannot resolve to a local asset. Stances apply once after base, level and modifier values are combined. Switching stance preserves the fraction of health remaining. Animation clips continue to use the existing Boxing controller.
 
 ### Server-Side Cloud Code (`CloudCode/`)
-- [InitializePlayerData.js](../CloudCode/InitializePlayerData.js): Creates or validates protected player keys `inventory`, `currencies` (`{ essence: 0, aether: 0 }`) and `persistentStatLevel` (13 stat keys at `0`), migrating and cleaning up legacy keys (`persistentStats`, `persistentStatBonuses`) using optimistic write locks.
+- [InitializePlayerData.js](../CloudCode/InitializePlayerData.js): Creates or validates protected player keys `inventory`, `equipped`, `currencies` (`{ essence: 0, aether: 0 }`) and `persistentStatLevel` (13 stat keys at `0`), migrating legacy `inventory.spells` -> `inventory.skills` and cleaning up legacy stat keys (`persistentStats`, `persistentStatBonuses`) using optimistic write locks.
+- [SetEquipped.js](../CloudCode/SetEquipped.js): Validates the requested `{ weapon, stance, skills }` loadout against the player's protected `inventory` and atomically writes protected `equipped` using optimistic write locks.
 - [GetPersistentStats.js](../CloudCode/GetPersistentStats.js): Reads protected `persistentStatLevel` and private custom config `persistentStatRules` (`persistentStatProfile`, `persistentStatUpgradePrices`).
 - [ProcessTransaction.js](../CloudCode/ProcessTransaction.js): Validates `type === "PersistentStat"`, checks `costs[level]` against `currencies.essence`, rejects cleanly with `"MaxValueReached"` or `"InsufficientEssence"`, or atomically writes both `currencies` and `persistentStatLevel` in one `setProtectedItemBatch` using write locks (`"Accepted"`).
 - [persistentStatProfile.json](../CloudCode/persistentStatProfile.json) & [persistentStatUpgradePrices.example.json](../CloudCode/persistentStatUpgradePrices.example.json): Config payloads for the 13 persistent stat gains and Essence upgrade price curves; unit tests live in `CloudCode/Tests/`.

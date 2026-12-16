@@ -14,6 +14,10 @@ public sealed class SpellProfileData
 [CreateAssetMenu(fileName = "SpellProfile", menuName = "Spells/Profile")]
 public sealed class SpellProfileAsset : ScriptableObject
 {
+    [SerializeField] private Sprite icon;
+
+    public Sprite Icon => icon;
+
     [SerializeField] private SpellProfileData data = new SpellProfileData();
     public SpellProfileData Data => data;
 }

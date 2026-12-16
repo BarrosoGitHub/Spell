@@ -28,6 +28,7 @@ public sealed class CombinationManager : MonoBehaviour
         if (!player) return;
 
         player.OnSpellAdded += Register;
+        player.OnSpellRemoved += Unregister;
 
         // The player may have registered its loadout before this component enabled.
         foreach (Spell spell in player.Spells)
@@ -46,7 +47,10 @@ public sealed class CombinationManager : MonoBehaviour
     private void UnbindPlayer()
     {
         if (player != null)
+        {
             player.OnSpellAdded -= Register;
+            player.OnSpellRemoved -= Unregister;
+        }
         spells.Clear();
         ResetInput();
     }
@@ -110,6 +114,12 @@ public sealed class CombinationManager : MonoBehaviour
         }
 
         spells.Add(spell);
+    }
+
+    private void Unregister(ActiveSpell spell)
+    {
+        if (spells.Remove(spell))
+            ResetInput();
     }
 
     private static bool IsPrefix(IReadOnlyList<SpellDirection> prefix, IReadOnlyList<SpellDirection> sequence)

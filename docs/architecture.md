@@ -46,9 +46,9 @@ flowchart TD
      4. `Presentation Services`: `EffectsManager`, `AudioManager`
      5. `Optimization Services`: `OptimizationManager`
      6. `Debug Services`: `DebugManager`
+     7. `Cloud Services`: `CloudSavePersistentStatStorage`, `CloudSaveInventoryStorage`, `CloudSaveEquippedStorage`, `CloudSaveCurrencyStorage`, `CurrencyManager`, `PlayerPersistentStatManager`, `InventoryManager`, `EquippedManager`
 2. **In `Start()` (async)**:
-   - Creates `Cloud Services` (`CloudSavePersistentStatStorage`, `CloudSaveCurrencyStorage`, `CurrencyManager`, `PlayerPersistentStatManager`).
-   - Runs `PlayerAuthentication.SignInAsync()` -> `PlayerDataInitializer.InitializeAsync()` -> `PlayerPersistentStatManager.InitializeAsync(playerController)` -> `CloudSaveCurrencyStorage.LoadAsync()`.
+   - Binds `EquippedManager` to `playerController`, then runs `PlayerAuthentication.SignInAsync()` -> `PlayerDataInitializer.InitializeAsync()` -> `InventoryManager.LoadInventoryAsync()` -> `EquippedManager.InitializeAsync(playerController)` -> `PlayerPersistentStatManager.InitializeAsync(playerController)` -> `CloudSaveCurrencyStorage.LoadAsync()`.
    - Transitions `GameState` to `GameState.Playing`.
 
 ## 3. Single Responsibility & Decoupling Rules

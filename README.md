@@ -2,6 +2,25 @@
 
 A Unity 6 third-person action survival prototype featuring physics-hover locomotion, ranged ice combat, modular status effects and rune equipment, wave/arena missions, procedural voxel chunk destruction, and Unity Gaming Services (UGS) cloud persistence.
 
+## Working across PCs
+
+Install Git with Git LFS and Unity Hub with the editor listed in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt). Sign in to GitHub with an account that has access to this repository when prompted.
+
+On a new PC, run these commands from the parent folder where you want the project.
+
+```sh
+git lfs install
+git clone https://github.com/BarrosoGitHub/Spell.git
+cd Spell
+git lfs pull
+```
+
+Add the cloned Spell folder in Unity Hub. Before switching PCs, save and close Unity, review `git status`, commit your work including Unity metadata, and run `git push origin main` from main.
+
+On the receiving PC, close Unity and double-click [Update-Spell.cmd](Update-Spell.cmd) on Windows. The updater requires a clean main branch and stops if local commits are missing from GitHub. For a clean checkout on another platform or one without the updater yet, run `git pull --ff-only origin main` on main followed by `git lfs pull`. Reopen the project after the download finishes.
+
+Git syncs the project files. Cloud Code deployment and live Cloud Save data are managed separately.
+
 ## Tech Stack
 
 Verified from [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) and [manifest.json](Packages/manifest.json):

@@ -4,7 +4,7 @@ High-level overview of implemented features in **Spell**, verified directly agai
 
 ## Core Player Loop
 
-1. **Bootstrap & Cloud Login:** On launch, `GameManager` initializes scene services, signs in anonymously via Unity Authentication, provisions/validates protected Cloud Save records (`currencies` and `persistentStatLevel`), loads persistent stat bonuses onto the player, and sets `GameState.Playing`.
+1. **Bootstrap & Cloud Login:** On launch, `GameManager` initializes scene services, signs in anonymously via Unity Authentication, provisions/validates protected Cloud Save records (`inventory`, `equipped`, `currencies`, and `persistentStatLevel`), loads inventory, equipped loadout, and persistent stat bonuses onto the player, and sets `GameState.Playing`.
 2. **Arena Combat:** The player navigates using physics-hover movement, automatically acquires visible enemies in weapon range (or aims with the mouse), slows time on right-mouse hold, dodges with a sweep-tested kinematic dash, and casts ranged ice lances with multishot support.
 3. **XP, Leveling & Rune Rewards:** Defeating enemies grants XP (`target.entity.Level`). Leveling up (`Level * 2` XP) triggers `RewardManager` to present 3 weighted random `Rune` equipment choices via `RewardDisplay`; selecting a card applies permanent run stat modifiers.
 4. **Missions & Waves:** `MissionManager` defaults to `EndlessWaves`, spawning waves outside the camera frustum on reachable NavMesh triangles with a Boss every 5th wave.
@@ -48,10 +48,10 @@ Verified against current C# code (not inferred from old docs):
 | --- | --- | --- |
 | **Hover movement, slow-mo, dodge, camera** | Implemented | `Dodge.Cancel()` forces `movingState` even on death/disable; `PlayerSlowMotion` runs in `PlayerController.Update()`. |
 | **Auto-attack & mouse aiming** | Implemented | `PlayerAutoAttack` uses non-allocating queries; `IceWeapon` cooldown & multishot work. |
-| **Combat damage & Shatter spell** | Partial | Standard attack scaling (`FinalValuePercentage = 1f`), mitigation, and non-recursive `ShatterSpell` bonus hits work; `MaxHealthPerc` is unused and `Controller.spells` are not auto-enabled. |
+| **Combat damage & Shatter spell** | Partial | Standard attack scaling (`FinalValuePercentage = 1f`), mitigation, and non-recursive `ShatterSpell` bonus hits work; `MaxHealthPerc` is unused. |
 | **Enemy spawning & group AI** | Implemented | `EnemyManager` groups & throttled `NavMeshAgent` pursuit work; `EnemyController` lacks pool-reuse `OnEnable` reset; `AttackCircle` & `AttackWithCone` are unused. |
 | **Missions (`EndlessWaves`, `MobTest`)** | Partial | `EndlessWaves` calls `GetComponent<ControllerSpawner>()` on the Mission GO where none is added; `Exterminate` and `Survival` lack completion/spawning logic. |
-| **Cloud Auth, Save & Transactions** | Implemented | `InitializePlayerData.js`, `GetPersistentStats.js`, `ProcessTransaction.js` + C# clients are complete; `PlayerPrefsPersistentStatStorage` is unused. |
+| **Cloud Auth, Save & Transactions** | Implemented | `InitializePlayerData.js`, `SetEquipped.js`, `GetPersistentStats.js`, `ProcessTransaction.js` + C# clients (`InventoryManager`, `EquippedManager`, `PlayerPersistentStatManager`, `CurrencyManager`) are complete; `PlayerPrefsPersistentStatStorage` is unused. |
 | **Level-up equipment rewards & UI** | Implemented | `EquipmentDropTable` -> `RewardManager` -> `RewardDisplay` / `RuneRewardCard` work end-to-end. |
 | **Feel feedbacks & VFX** | Implemented | `EffectsManager` + 3 modules, `HandEffect` (`HandEffectProfile` SO), `DamageGlow`; `GameplayEffect.Dodge` is never fired; `AudioManager` is an incomplete stub. |
 | **Ragdoll & Foot Placement** | Implemented | 11-limb active ragdoll + `GettingUp` recovery and Humanoid `FootPlacementIK` are implemented. |

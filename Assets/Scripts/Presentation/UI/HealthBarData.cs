@@ -4,6 +4,13 @@ using UnityEngine;
 [Serializable]
 public sealed class HealthBarData
 {
+    [Header("Enemy Buffs")]
+    public Sprite defaultBadge;
+    [Min(1f)] public float badgeSize = 64f;
+    [Min(0f)] public float badgeGap = 7f;
+    [Min(1)] public int stackFontSize = 38;
+    [Min(0f)] public float stackOutline = 4f;
+
     [Header("Delayed Catch-Up")]
     [Tooltip("Seconds to wait after the most recent damage hit before the trailing bar follows down.")]
     [Min(0f)] public float followDelaySeconds = 0.45f;

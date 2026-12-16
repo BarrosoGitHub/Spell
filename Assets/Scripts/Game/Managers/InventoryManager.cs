@@ -1,119 +1,162 @@
 using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
 using UnityEngine;
 
-[Serializable]
-public sealed class InventoryManager
+public sealed class InventoryManager : MonoBehaviour
 {
-    [Serializable]
-    private sealed class WeaponEntry
+    [SerializeField] private CloudSaveInventoryStorage storage;
+    [SerializeField] private InventoryCatalog catalog = new();
+
+    public event Action<InventoryData> OnInventoryChanged;
+
+    private readonly Dictionary<string, Stance> configuredStances = new();
+    private InventoryData owned = CreateDefaultInventory();
+    private bool isLoaded;
+    private bool isPending;
+
+    internal string MissingInventoryPlayerId { get; private set; }
+    public InventoryData Owned => owned;
+    public bool IsLoaded => isLoaded;
+    public bool IsPending => isPending;
+
+    public void Initialize(CloudSaveInventoryStorage inventoryStorage, InventoryCatalog itemCatalog)
     {
-        public string id = string.Empty;
-        public Weapon prefab = null;
+        if (storage == null) storage = inventoryStorage;
+        if (itemCatalog != null) catalog = itemCatalog;
     }
 
-    [Serializable]
-    private sealed class SpellEntry
+    public async Task LoadInventoryAsync()
     {
-        public string id = string.Empty;
-        public Spell spell = null;
-    }
+        if (storage == null)
+            throw new InvalidOperationException("Assign CloudSaveInventoryStorage on InventoryManager.");
 
-    [SerializeField] private WeaponEntry[] weapons = Array.Empty<WeaponEntry>();
-    [SerializeField] private Stance[] stances = Array.Empty<Stance>();
-    [SerializeField] private SpellEntry[] spells = Array.Empty<SpellEntry>();
+        string playerId = GetAuthenticatedPlayerId();
+        MissingInventoryPlayerId = null;
+        isPending = true;
+        try
+        {
+            InventoryData loaded = await storage.LoadAsync();
+            if (this == null || !isActiveAndEnabled || !IsSameSignedInPlayer(playerId)) return;
+            if (loaded == null)
+            {
+                MissingInventoryPlayerId = playerId;
+                Debug.LogWarning("Protected inventory is missing. Publish the updated InitializePlayerData in this environment.", this);
+                return;
+            }
 
-    private PlayerController player;
-    private Stance selectedStance;
+            var profiles = await LoadProfilesAsync();
+            if (this == null || !isActiveAndEnabled || !IsSameSignedInPlayer(playerId)) return;
 
-    public InventoryData Owned { get; private set; } = new InventoryData(
-        new[] { "ice", "fire" }, new[] { "boxing" }, new[] { "iceSpike", "slow" }
-    );
-
-    public Stance EquippedStance => selectedStance;
-    public bool IsLoaded { get; private set; }
-    public event Action OnInventoryChanged;
-    public event Action<Stance> OnStanceChanged;
-
-    internal void Bind(PlayerController owner)
-    {
-        player = owner;
-        ApplyStance();
+            ConfigureStances(loaded, profiles);
+            Load(loaded);
+        }
+        finally
+        {
+            isPending = false;
+        }
     }
 
     internal void Load(InventoryData inventory)
     {
-        Owned = inventory ?? throw new ArgumentNullException(nameof(inventory));
-        IsLoaded = true;
-        ApplyStance();
-        OnInventoryChanged?.Invoke();
+        owned = inventory ?? throw new ArgumentNullException(nameof(inventory));
+        isLoaded = true;
+        OnInventoryChanged?.Invoke(owned);
     }
+
+    public bool HasWeapon(string id) => owned.HasWeapon(id);
+
+    public bool HasStance(string id) => owned.HasStance(id);
+
+    public bool HasSkill(string id) => owned.HasSkill(id);
 
     public Weapon GetOwnedWeapon(string id)
     {
-        if (!Owned.HasWeapon(id)) return null;
-        foreach (WeaponEntry entry in weapons)
-            if (entry.id == id) return entry.prefab;
+        if (!owned.HasWeapon(id) || catalog == null) return null;
 
-        return null;
+        return catalog.GetWeapon(id);
     }
 
-    public Spell GetOwnedSpell(string id)
+    public Stance GetOwnedStance(string id)
     {
-        if (!Owned.HasSpell(id)) return null;
-        foreach (SpellEntry entry in spells)
-            if (entry.id == id) return entry.spell;
+        if (!owned.HasStance(id) || catalog == null) return null;
 
-        return null;
+        return configuredStances.TryGetValue(id, out Stance stance) ? stance : catalog.GetStance(id);
     }
 
-    public bool TryEquipWeapon(string id)
+    public Spell GetOwnedSkill(string id)
     {
-        Weapon weapon = GetOwnedWeapon(id);
-        if (!weapon || !player || !player.TryGetComponent<CombatHandler>(out var combat)) return false;
+        if (!owned.HasSkill(id) || catalog == null) return null;
 
-        combat.EquipWeapon(weapon);
-        return true;
+        return catalog.GetSkill(id);
     }
 
-    public bool TryRegisterActiveSpell(string id)
+    private async Task<Dictionary<string, StanceProfile>> LoadProfilesAsync()
     {
-        if (!player || GetOwnedSpell(id) is not ActiveSpell spell) return false;
-
-        player.AddActiveSpell(spell);
-        return true;
-    }
-
-    public bool TryEquipStance(string id)
-    {
-        if (!Owned.HasStance(id)) return false;
-        foreach (Stance stance in stances)
+        try
         {
-            if (!stance || stance.Id != id) continue;
-
-            SetStance(stance);
-            return true;
+            return await storage.LoadStanceProfilesAsync();
         }
-
-        return false;
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"Using local stance settings. Cloud Save stanceRules/stanceProfiles failed: {exception.Message}", this);
+            return null;
+        }
     }
 
-    private void ApplyStance()
+    private void ConfigureStances(InventoryData inventory, Dictionary<string, StanceProfile> profiles)
     {
-        if (selectedStance && TryEquipStance(selectedStance.Id)) return;
-        if (TryEquipStance("boxing")) return;
+        ClearStances();
+        if (profiles == null || catalog == null) return;
 
-        foreach (string id in Owned.Stances)
-            if (TryEquipStance(id)) return;
+        foreach (string id in inventory.Stances)
+        {
+            Stance asset = catalog.GetStance(id);
+            if (!asset || !profiles.TryGetValue(id, out StanceProfile profile)) continue;
+            if (profile == null || !profile.IsValid())
+            {
+                Debug.LogWarning($"Invalid stance profile for {id}. Using local settings.", this);
+                continue;
+            }
 
-        SetStance(null);
+            configuredStances.Add(id, asset.CreateConfiguredCopy(profile));
+        }
     }
 
-    private void SetStance(Stance stance)
+    private void OnDestroy() => ClearStances();
+
+    private void ClearStances()
     {
-        bool changed = selectedStance != stance;
-        selectedStance = stance;
-        if (player && player.entity != null)
-            player.entity.SetStance(stance);
-        if (changed) OnStanceChanged?.Invoke(stance);
+        foreach (Stance stance in configuredStances.Values)
+            Destroy(stance);
+
+        configuredStances.Clear();
+    }
+
+    private static InventoryData CreateDefaultInventory()
+    {
+        return new InventoryData(
+            new[] { "ice", "fire" },
+            new[] { "boxing" },
+            new[] { "iceSpike", "slow" }
+        );
+    }
+
+    private static string GetAuthenticatedPlayerId()
+    {
+        if (UnityServices.State != ServicesInitializationState.Initialized ||
+            !AuthenticationService.Instance.IsSignedIn)
+            throw new InvalidOperationException("Sign in before loading inventory.");
+
+        return AuthenticationService.Instance.PlayerId;
+    }
+
+    private static bool IsSameSignedInPlayer(string playerId)
+    {
+        return UnityServices.State == ServicesInitializationState.Initialized &&
+            AuthenticationService.Instance.IsSignedIn &&
+            AuthenticationService.Instance.PlayerId == playerId;
     }
 }

@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 275d3d9155574afaa0decc2e9813f36b, type: 3}
   m_Name: SlowSpell
   m_EditorClassIdentifier: 
+  icon: {fileID: 21300000, guid: 46964af25bc54d508f1cf088584b8c98, type: 3}
   chance: 0.25
   slowBuff: {fileID: 11400000, guid: 37cd8c1da00c41ccb2906a851368e6db, type: 2}

@@ -9,13 +9,18 @@ public abstract class Controller : MonoBehaviour
     [SerializeField] private List<Spell> spells = new();
     public IReadOnlyList<Spell> Spells => spells;
     public event Action<ActiveSpell> OnSpellAdded;
+    public event Action<ActiveSpell> OnSpellRemoved;
     public event Action<Weapon, Vector3> OnTryExecuteAttack;
     public event Action<Weapon, Vector3> OnExecuteAttack;
     
     public event Action<Controller, InteractionContext> OnHit;
     public event Action<Buff> OnBuffStarted;
     public event Action<Buff> OnBuffFinished;
+    public event Action<Buff> OnBuffStackChanged;
+    public Dictionary<Buff, Sequence>.KeyCollection ActiveBuffs => buffs.Keys;
     private readonly Dictionary<Buff, Sequence> buffs = new();
+    private readonly HashSet<Spell> enabledSpells = new();
+    private readonly List<Spell> spellBuffer = new();
 
     public Action<ActionInstance> OnActionInstancePerformed;
     public Action<float, ActionInstance> OnPreparingActionInstance;
@@ -169,6 +174,7 @@ public abstract class Controller : MonoBehaviour
             if (!definition.IsStackable) return activeBuff.StackCount;
             activeBuff.AddStack();
             StartCoroutine(ResetBuffExpiry(activeBuff).ExecuteActions());
+            OnBuffStackChanged?.Invoke(activeBuff);
             return activeBuff.StackCount;
         }
 
@@ -267,28 +273,82 @@ public abstract class Controller : MonoBehaviour
         OnCancelActionInstance?.Invoke(action);
     }
 
-    public void AddActiveSpell(ActiveSpell spell)
+    public void AddActiveSpell(ActiveSpell spell) => AddSpell(spell);
+
+    public void AddSpell(Spell spell)
     {
         if (!spell || spells.Contains(spell)) return;
 
         spells.Add(spell);
         if (isActiveAndEnabled)
-            RegisterActiveSpell(spell);
+            EnableSpell(spell);
     }
 
-    private void RegisterActiveSpell(ActiveSpell spell)
+    public void RemoveSpell(Spell spell)
     {
+        if (!spell || !spells.Remove(spell)) return;
+
+        DisableSpell(spell);
+    }
+
+    public void SetSpells(IEnumerable<Spell> nextSpells)
+    {
+        spellBuffer.Clear();
+        if (nextSpells != null)
+        {
+            foreach (Spell spell in nextSpells)
+            {
+                if (spell && !spellBuffer.Contains(spell))
+                    spellBuffer.Add(spell);
+            }
+        }
+
+        for (int i = spells.Count - 1; i >= 0; i--)
+        {
+            Spell existing = spells[i];
+            if (!spellBuffer.Contains(existing))
+            {
+                DisableSpell(existing);
+                spells.RemoveAt(i);
+            }
+        }
+
+        for (int i = 0; i < spellBuffer.Count; i++)
+        {
+            Spell next = spellBuffer[i];
+            if (!spells.Contains(next))
+            {
+                spells.Add(next);
+                if (isActiveAndEnabled)
+                    EnableSpell(next);
+            }
+        }
+
+        spellBuffer.Clear();
+    }
+
+    private void EnableSpell(Spell spell)
+    {
+        if (!spell || !enabledSpells.Add(spell)) return;
+
         spell.Enable(this);
-        OnSpellAdded?.Invoke(spell);
+        if (spell is ActiveSpell active)
+            OnSpellAdded?.Invoke(active);
+    }
+
+    private void DisableSpell(Spell spell)
+    {
+        if (!spell || !enabledSpells.Remove(spell)) return;
+
+        spell.Disable(this);
+        if (spell is ActiveSpell active)
+            OnSpellRemoved?.Invoke(active);
     }
 
     protected virtual void OnEnable()
     {
-        foreach (Spell spell in spells)
-        {
-            if (spell is ActiveSpell active && active)
-                RegisterActiveSpell(active);
-        }
+        for (int i = 0; i < spells.Count; i++)
+            EnableSpell(spells[i]);
 
         if (weaponHandler != null) weaponHandler.OnAttackConfirmed += AttackController;
         if (entity != null)
@@ -299,11 +359,10 @@ public abstract class Controller : MonoBehaviour
 
     protected virtual void OnDisable()
     {
-        foreach (Spell spell in spells)
-        {
-            if (spell is ActiveSpell active && active)
-                active.Disable(this);
-        }
+        for (int i = spells.Count - 1; i >= 0; i--)
+            DisableSpell(spells[i]);
+
+        enabledSpells.Clear();
 
         ClearBuffs();
         if (weaponHandler != null) weaponHandler.OnAttackConfirmed -= AttackController;
