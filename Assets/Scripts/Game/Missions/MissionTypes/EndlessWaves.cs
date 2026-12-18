@@ -7,11 +7,7 @@ public sealed class EndlessWaves : Mission
 {
     public event System.Action<int> OnWaveStarted;
 
-    [Header("Waves")]
-    [SerializeField, Min(1)] private int enemiesPerWave = 5;
-    [SerializeField, Min(0.1f)] private float waveInterval = 10f;
-    [SerializeField, Min(0.1f)] private float spawnClearance = 2f;
-
+    public bool IsBossWave { get; private set; }
     public int CurrentWave { get; private set; }
     public int EnemiesInWave { get; private set; }
     public int EnemiesRemaining => livingEnemies.Count;
@@ -22,14 +18,15 @@ public sealed class EndlessWaves : Mission
     private readonly HashSet<Controller> livingEnemies = new();
     private ControllerSpawner spawner;
     private Controller player;
-    private EnemyGroup enemyGroup;
+    private EndlessWavesProfile profile;
+    private WaveGenerator generator;
+    private EnemyGroup[] enemyGroups;
     private Coroutine waves;
     private Camera gameplayCamera;
     private NavMeshTriangulation navigation;
     private readonly Plane[] cameraPlanes = new Plane[6];
     private NavMeshPath spawnPath;
     private Vector3[] spawnPositions;
-    private int spawnCount;
 
     protected override void Awake()
     {
@@ -50,24 +47,45 @@ public sealed class EndlessWaves : Mission
         spawner.OnControllerDespawned -= HandleEnemyDespawned;
     }
 
+    public void Initialize(EndlessWavesProfile waveProfile)
+    {
+        profile = waveProfile;
+    }
+
     public override void StartMission()
     {
         if (!isActiveAndEnabled || State != ReadyState) return;
+        if (profile == null)
+        {
+            Debug.LogError("Assign the Endless Waves profile on the Manager prefab.", this);
+            return;
+        }
+        if (!profile.TryValidate(out string error))
+        {
+            Debug.LogError(error, profile);
+            return;
+        }
+
         player = GameManager.Instance != null ? GameManager.Instance.playerController : null;
         gameplayCamera = Camera.main;
         navigation = NavMesh.CalculateTriangulation();
-        if (gameplayCamera == null || navigation.indices.Length < 3)
+        if (player == null || gameplayCamera == null || navigation.indices.Length < 3)
         {
-            Debug.LogWarning("EndlessWaves requires a MainCamera and a baked NavMesh.", this);
+            Debug.LogWarning("EndlessWaves requires a player, MainCamera and baked NavMesh.", this);
             return;
         }
-        spawnPositions = new Vector3[Mathf.Max(1, enemiesPerWave) + 2];
+        generator = new WaveGenerator(profile);
+        if (!PrepareWave(1)) return;
+
+        spawnPositions = new Vector3[profile.MaxLivingEnemies];
+        enemyGroups = new EnemyGroup[profile.Groups.Count];
         base.StartMission();
     }
 
     private void ResetProgress()
     {
         CurrentWave = 0;
+        IsBossWave = false;
         EnemiesInWave = 0;
         SurvivalTime = 0f;
     }
@@ -76,19 +94,15 @@ public sealed class EndlessWaves : Mission
     {
         enemyManager.DespawnAllEnemiesAndStopCoroutines();
         livingEnemies.Clear();
-        enemyGroup = new EnemyGroup(EnemyType.Normal, player,
-            maxNumberOfEnemies: 3, maxEngagementDistance: 15f,
-            maxNumberOfEnemiesThatCanEngageSimultaneously: 1, attackInterval: 1.5f);
-        enemyManager.AddEnemyGroup(enemyGroup);
-        enemyManager.AddEnemyGroup(new EnemyGroup(EnemyType.Mutated, player,
-            maxNumberOfEnemies: 1, maxEngagementDistance: 15f,
-            maxNumberOfEnemiesThatCanEngageSimultaneously: 1, attackInterval: 3f,
-            attackRange: AttackJump.DefaultRange));
-        enemyManager.AddEnemyGroup(new EnemyGroup(EnemyType.Boss, player,
-            maxNumberOfEnemies: 10, maxEngagementDistance: 30f,
-            maxNumberOfEnemiesThatCanEngageSimultaneously: 1, attackInterval: 3f,
-            attackRange: AttackSummonSpike.Range));
         waves = StartCoroutine(RunWaves());
+    }
+
+    private bool PrepareWave(int wave)
+    {
+        if (generator.TryGenerate(wave)) return true;
+
+        Debug.LogError($"Wave {wave} must spawn between 1 and {profile.MaxLivingEnemies} enemies. Check the group schedules and spawn curves.", profile);
+        return false;
     }
 
     private IEnumerator RunWaves()
@@ -96,47 +110,90 @@ public sealed class EndlessWaves : Mission
         var retrySpawn = new WaitForSeconds(1f);
         while (State == RunningState)
         {
-            bool bossWave = (CurrentWave + 1) % 5 == 0;
-            spawnCount = spawnPositions.Length - (bossWave ? 0 : 1);
-            // Prepare the entire batch before activating any enemies.
-            if (!TryFindSpawnPositions())
-            {
-                yield return retrySpawn;
-                continue;
-            }
+            // Reserve room for the whole wave, including its boss, before placing any enemies.
+            while (spawner.SpawnedControllers.Count > profile.MaxLivingEnemies - generator.Count)
+                yield return null;
 
-            livingEnemies.Clear();
-            CurrentWave++;
-            EnemiesInWave = spawnCount;
-            for (int i = 0; i < EnemiesInWave; i++)
+            while (!TryFindSpawnPositions(generator.Count))
+                yield return retrySpawn;
+
+            if (!SpawnWave())
             {
-                EnemyType type = i < spawnPositions.Length - 2 ? EnemyType.Normal
-                    : i == spawnPositions.Length - 2 ? EnemyType.Mutated : EnemyType.Boss;
-                Controller enemy = enemyManager.SpawnEnemy(type,
-                    spawnPositions[i], Quaternion.identity, CurrentWave);
-                if (enemy == null)
-                {
-                    Debug.LogError($"EndlessWaves could not spawn a {type} enemy. Check the enemy pool.", this);
-                    FailMission();
-                    yield break;
-                }
-                livingEnemies.Add(enemy);
+                FailMission();
+                yield break;
             }
 
             OnWaveStarted?.Invoke(CurrentWave);
+            if (State != RunningState) yield break;
 
             float elapsed = 0f;
-            while (livingEnemies.Count > 0 && elapsed < waveInterval)
+            while (livingEnemies.Count > 0 && elapsed < profile.WaveInterval)
             {
                 yield return null;
                 elapsed += Time.deltaTime;
             }
+
+            if (!PrepareWave(CurrentWave + 1))
+            {
+                FailMission();
+                yield break;
+            }
         }
     }
 
-    private bool TryFindSpawnPositions()
+    private bool SpawnWave()
+    {
+        livingEnemies.Clear();
+        CurrentWave++;
+        EnemiesInWave = generator.Count;
+        IsBossWave = generator.HasBoss;
+
+        int positionIndex = 0;
+        for (int i = 0; i < generator.Groups.Count; i++)
+        {
+            WaveGroup group = generator.Groups[i];
+            UpdateGroup(i, group);
+            for (int j = 0; j < group.SpawnCount; j++)
+            {
+                Controller enemy = enemyManager.SpawnEnemy(
+                    group.Type, spawnPositions[positionIndex], Quaternion.identity, group.Level);
+                if (enemy == null)
+                {
+                    Debug.LogError($"EndlessWaves could not spawn a {group.Type} enemy. Check the enemy pool.", this);
+                    return false;
+                }
+                livingEnemies.Add(enemy);
+                positionIndex++;
+            }
+        }
+        return true;
+    }
+
+    private void UpdateGroup(int index, WaveGroup plan)
+    {
+        EnemyGroup group = enemyGroups[index];
+        if (group == null)
+        {
+            if (plan.SpawnCount == 0) return;
+
+            EnemyGroupProgressionProfile settings = profile.Groups[index];
+            group = new EnemyGroup(plan.Type, player, plan.EngagementLimit, settings.EngagementDistance,
+                plan.SimultaneousAttackers, plan.AttackInterval, settings.AttackRange);
+            enemyGroups[index] = group;
+            enemyManager.AddEnemyGroup(group);
+            return;
+        }
+
+        // Survivors keep their spawn level and share the current group's attack cadence.
+        group.MaxNumberOfEnemies = plan.EngagementLimit;
+        group.MaxNumberOfEnemiesThatCanEngageSimultaneously = plan.SimultaneousAttackers;
+        group.AttackInterval = plan.AttackInterval;
+    }
+
+    private bool TryFindSpawnPositions(int spawnCount)
     {
         if (gameplayCamera == null || player == null) return false;
+        float spawnClearance = profile.SpawnClearance;
         GeometryUtility.CalculateFrustumPlanes(gameplayCamera, cameraPlanes);
         if (!NavMesh.SamplePosition(player.transform.position, out NavMeshHit target, 3f, NavMesh.AllAreas))
             return false;
@@ -191,6 +248,8 @@ public sealed class EndlessWaves : Mission
         waves = null;
         enemyManager.DespawnAllEnemiesAndStopCoroutines();
         livingEnemies.Clear();
-        enemyGroup = null;
+        enemyGroups = null;
+        generator = null;
+        spawnPositions = null;
     }
 }

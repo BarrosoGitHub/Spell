@@ -17,7 +17,7 @@ public sealed class InventoryCatalog
     {
         public string id = string.Empty;
         [FormerlySerializedAs("spell")]
-        public Spell skill = null;
+        public ControllerSpell skill = null;
     }
 
     [SerializeField] private WeaponEntry[] weapons = Array.Empty<WeaponEntry>();
@@ -49,7 +49,7 @@ public sealed class InventoryCatalog
         return null;
     }
 
-    public Spell GetSkill(string id)
+    public ControllerSpell GetSkill(string id)
     {
         if (string.IsNullOrEmpty(id) || skills == null) return null;
 

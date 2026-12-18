@@ -60,7 +60,7 @@ public sealed class ProgressionEffectsModule : IDisposable
     {
         if (wave <= 0 || wave == lastWave) return;
         lastWave = wave;
-        effects.Play(wave % 5 == 0 ? GameplayEffect.BossWave : GameplayEffect.Wave, player.transform.position);
+        effects.Play(waves.IsBossWave ? GameplayEffect.BossWave : GameplayEffect.Wave, player.transform.position);
     }
 
     private void OnLevelUp(Controller controller)

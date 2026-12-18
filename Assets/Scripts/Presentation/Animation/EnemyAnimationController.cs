@@ -4,70 +4,78 @@ using UnityEngine;
 [RequireComponent(typeof(AnimatorFrequency))]
 public sealed class EnemyAnimationController : MonoBehaviour
 {
+    private static readonly int HorizontalSpeed = Animator.StringToHash("HorizontalSpeed");
+    private static readonly int Pursuing = Animator.StringToHash("Pursuing");
+    private static readonly int Preparing = Animator.StringToHash("Preparing");
+    private static readonly int Executing = Animator.StringToHash("Executing");
+    private static readonly int ActionIndex = Animator.StringToHash("ActionIndex");
+    private static readonly int ActionVariationIndex = Animator.StringToHash("ActionVariationIndex");
+
     public EnemyController enemyController;
     [SerializeField] private Animator animator;
     [SerializeField] private PlayerAnimationData animationData = new();
     [Header("Locomotion")]
     [SerializeField, Min(0.1f)] private float locomotionAnimationSpeed = 1f;
     [SerializeField] private bool faceTarget;
+
     private Vector3 HeightOffset => Vector3.up * animationData.heightOffset;
     private Quaternion currentTilt = Quaternion.identity;
-    private static int HorizontalSpeed, Pursuing, Preparing, Executing, ActionIndex;
-    private static readonly int ActionVariationIndex = Animator.StringToHash("ActionVariationIndex");
 
-    public void SetActionVariation(int index)
-    {
-        animator.SetInteger(ActionVariationIndex, index);
-    }
-
-    void Awake()
+    private void Awake()
     {
         animator = GetComponent<Animator>();
-
-        HorizontalSpeed = Animator.StringToHash("HorizontalSpeed");
-        Pursuing = Animator.StringToHash("Pursuing");
-        Preparing = Animator.StringToHash("Preparing");
-        Executing = Animator.StringToHash("Executing");
-        ActionIndex = Animator.StringToHash("ActionIndex");
-
     }
 
-    void Start()
+    private void Start()
     {
         SetOnFixedUpdateState();
     }
 
-    private void SetOnFixedUpdateState()
-    {
-        enemyController.idlingState.OnFixedUpdate += () =>
-        {
-            UpdateBodyPosition(HeightOffset);
-            UpdateBodyRotation();
-        };
-
-        enemyController.pursuingState.OnFixedUpdate += () =>
-        {       
-            UpdateBodyPosition(HeightOffset);
-            UpdateBodyRotation();
-        };
-
-        enemyController.ActionInstances[0].preparing.OnFixedUpdate += () =>
-        {
-            UpdateBodyPosition(HeightOffset);
-            UpdateBodyRotation();
-        };
-        enemyController.ActionInstances[0].executing.OnFixedUpdate += () =>
-        {
-            UpdateBodyPosition(HeightOffset);
-            UpdateBodyRotation();
-        };
-
-    }
-
-    void Update()
+    private void Update()
     {
         UpdateAnimationFloatValues();
-    }   
+    }
+
+    private void OnEnable()
+    {
+        currentTilt = transform.rotation;
+        enemyController.OnActionInstancePerformed += ActionValueChanged;
+        enemyController.OnStateChanged += UpdateState;
+        if (didStart) SetOnFixedUpdateState();
+    }
+
+    private void OnDisable()
+    {
+        enemyController.OnActionInstancePerformed -= ActionValueChanged;
+        enemyController.OnStateChanged -= UpdateState;
+        if (!didStart) return;
+
+        ActionInstance primaryAction = enemyController.ActionInstances[0];
+        enemyController.idlingState.OnFixedUpdate -= UpdateBody;
+        enemyController.pursuingState.OnFixedUpdate -= UpdateBody;
+        primaryAction.preparing.OnFixedUpdate -= UpdateBody;
+        primaryAction.executing.OnFixedUpdate -= UpdateBody;
+    }
+
+    public void SetActionVariation(int index)
+    {
+        if (animator) animator.SetInteger(ActionVariationIndex, index);
+    }
+
+    private void SetOnFixedUpdateState()
+    {
+        ActionInstance primaryAction = enemyController.ActionInstances[0];
+        enemyController.idlingState.OnFixedUpdate += UpdateBody;
+        enemyController.pursuingState.OnFixedUpdate += UpdateBody;
+        primaryAction.preparing.OnFixedUpdate += UpdateBody;
+        primaryAction.executing.OnFixedUpdate += UpdateBody;
+    }
+
+    private void UpdateBody()
+    {
+        UpdateBodyPosition(HeightOffset);
+        UpdateBodyRotation();
+    }
 
     private void UpdateAnimationFloatValues()
     {
@@ -113,7 +121,7 @@ public sealed class EnemyAnimationController : MonoBehaviour
         if (velocity.sqrMagnitude > 0.01f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(velocity.normalized, Vector3.up);
-            currentTilt = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 5f);
+            currentTilt = Quaternion.Slerp(transform.rotation, targetRotation, Time.fixedDeltaTime * 5f);
             transform.rotation = currentTilt;
         }
     }
@@ -121,19 +129,6 @@ public sealed class EnemyAnimationController : MonoBehaviour
     private void ActionValueChanged(ActionInstance action)
     {
         animator.SetInteger(ActionIndex, enemyController.ActionInstances.IndexOf(action));
-    }
-
-    private void OnEnable()
-    {
-        currentTilt = transform.rotation;
-        enemyController.OnActionInstancePerformed += ActionValueChanged;
-        enemyController.OnStateChanged += UpdateState;
-    }
-
-    private void OnDisable()
-    {
-        enemyController.OnActionInstancePerformed -= ActionValueChanged;
-        enemyController.OnStateChanged -= UpdateState;
     }
 }
 

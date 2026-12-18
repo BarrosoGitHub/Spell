@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireWeapon
   icon: {fileID: 21300000, guid: 85f013c314c54a049db612a10d96a3dc, type: 3}
+  weaponSpell: {fileID: 11400000, guid: e0a31f6476684034939396de8b97f367, type: 2}
   handEffectProfile: {fileID: 11400000, guid: 5549016e35dd4178b7eade2a803f772d, type: 2}
   projectileSpeed: 80
   range: 50

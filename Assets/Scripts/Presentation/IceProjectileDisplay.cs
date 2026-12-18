@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 
-[RequireComponent(typeof(IceWeapon))]
 public sealed class IceProjectileDisplay : MonoBehaviour
 {
-    [SerializeField] private IceWeapon weapon;
+    [SerializeField] private RangedWeapon weapon;
+    [SerializeField] private Color projectileTint = Color.white;
     [SerializeField] private ParticleSystem iceLancePrefab;
     [SerializeField, Min(0.01f)] private float effectScale = 0.25f;
     [Tooltip("ParticlePack's lance points along negative X.")]
@@ -19,7 +19,7 @@ public sealed class IceProjectileDisplay : MonoBehaviour
 
     private void Awake()
     {
-        if (weapon == null) weapon = GetComponent<IceWeapon>();
+        if (weapon == null) weapon = GetComponent<RangedWeapon>();
         if (iceLancePrefab == null)
         {
             Debug.LogError("IceProjectileDisplay requires ParticlePack's IceLance prefab.", this);
@@ -34,6 +34,7 @@ public sealed class IceProjectileDisplay : MonoBehaviour
         foreach (ParticleSystem emitter in iceLance.GetComponentsInChildren<ParticleSystem>(true))
         {
             var settings = emitter.main;
+            if (projectileTint != Color.white) settings.startColor = projectileTint;
             settings.playOnAwake = false;
             settings.prewarm = false;
             settings.loop = false;

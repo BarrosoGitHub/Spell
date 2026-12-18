@@ -6,8 +6,8 @@ using System.Collections.Generic;
 public abstract class Controller : MonoBehaviour
 {
     [FormerlySerializedAs("skills")]
-    [SerializeField] private List<Spell> spells = new();
-    public IReadOnlyList<Spell> Spells => spells;
+    [SerializeField] private List<ControllerSpell> spells = new();
+    public IReadOnlyList<ControllerSpell> Spells => spells;
     public event Action<ActiveSpell> OnSpellAdded;
     public event Action<ActiveSpell> OnSpellRemoved;
     public event Action<Weapon, Vector3> OnTryExecuteAttack;
@@ -19,8 +19,8 @@ public abstract class Controller : MonoBehaviour
     public event Action<Buff> OnBuffStackChanged;
     public Dictionary<Buff, Sequence>.KeyCollection ActiveBuffs => buffs.Keys;
     private readonly Dictionary<Buff, Sequence> buffs = new();
-    private readonly HashSet<Spell> enabledSpells = new();
-    private readonly List<Spell> spellBuffer = new();
+    private readonly HashSet<ControllerSpell> enabledSpells = new();
+    private readonly List<ControllerSpell> spellBuffer = new();
 
     public Action<ActionInstance> OnActionInstancePerformed;
     public Action<float, ActionInstance> OnPreparingActionInstance;
@@ -161,38 +161,63 @@ public abstract class Controller : MonoBehaviour
         }
 
         if (result.Type == InteractionType.Attack && result.ApplyOnHitEffects)
+        {
+            if (ctx.WeaponSpell != null)
+                ctx.WeaponSpell.TryApply(this, other);
             OnHit?.Invoke(other, result);
+        }
     }
 
     public int AddBuff(BuffDefinition definition)
     {
+        return AddBuff(definition, false)?.StackCount ?? 0;
+    }
+
+    // Independent stacks own their own timers and share one badge.
+    internal Buff AddBuff(BuffDefinition definition, bool independentExpiry)
+    {
         if (definition == null || !isActiveAndEnabled || entity == null ||
-            entity.CurrentHealth <= 0f) return 0;
+            entity.CurrentHealth <= 0f) return null;
         foreach (Buff activeBuff in buffs.Keys)
         {
             if (activeBuff.Definition != definition) continue;
-            if (!definition.IsStackable) return activeBuff.StackCount;
+            if (!definition.IsStackable) return activeBuff;
             activeBuff.AddStack();
-            StartCoroutine(ResetBuffExpiry(activeBuff).ExecuteActions());
+            if (!independentExpiry) StartCoroutine(ResetBuffExpiry(activeBuff).ExecuteActions());
             OnBuffStackChanged?.Invoke(activeBuff);
-            return activeBuff.StackCount;
+            return activeBuff;
         }
 
         Buff buff = new Buff(definition);
-        Sequence expiry = ResetBuffExpiry(buff);
+        Sequence expiry = independentExpiry ? null : ResetBuffExpiry(buff);
+        if (independentExpiry) buffs.Add(buff, null);
         entity.AddStatModifier(buff);
         OnBuffStarted?.Invoke(buff);
 
         // A start listener can remove or replace this activation.
-        if (buffs.TryGetValue(buff, out Sequence current) && current == expiry)
+        if (expiry != null && buffs.TryGetValue(buff, out Sequence current) && current == expiry)
             StartCoroutine(expiry.ExecuteActions());
 
-        return buff.StackCount;
+        return buff;
+    }
+
+    internal bool HasBuff(Buff buff) => buffs.ContainsKey(buff);
+
+    internal void ExpireStack(Buff buff)
+    {
+        if (!buffs.ContainsKey(buff)) return;
+        if (buff.StackCount == 1)
+            RemoveBuff(buff);
+        else
+        {
+            buff.RemoveStack();
+            OnBuffStackChanged?.Invoke(buff);
+        }
     }
 
     private Sequence ResetBuffExpiry(Buff buff)
     {
-        if (buffs.TryGetValue(buff, out Sequence previous)) previous.Cancel();
+        if (buffs.TryGetValue(buff, out Sequence previous)) previous?.Cancel();
         Sequence expiry = new Sequence()
             .AppendInterval(buff.Duration)
             .AppendCallback(() => RemoveBuff(buff));
@@ -204,7 +229,7 @@ public abstract class Controller : MonoBehaviour
     {
         if (ReferenceEquals(buff, null) || !buffs.Remove(buff, out Sequence expiry)) return;
 
-        expiry.Cancel();
+        expiry?.Cancel();
         entity.RemoveStatModifier(buff);
         OnBuffFinished?.Invoke(buff);
     }
@@ -275,7 +300,7 @@ public abstract class Controller : MonoBehaviour
 
     public void AddActiveSpell(ActiveSpell spell) => AddSpell(spell);
 
-    public void AddSpell(Spell spell)
+    public void AddSpell(ControllerSpell spell)
     {
         if (!spell || spells.Contains(spell)) return;
 
@@ -284,19 +309,19 @@ public abstract class Controller : MonoBehaviour
             EnableSpell(spell);
     }
 
-    public void RemoveSpell(Spell spell)
+    public void RemoveSpell(ControllerSpell spell)
     {
         if (!spell || !spells.Remove(spell)) return;
 
         DisableSpell(spell);
     }
 
-    public void SetSpells(IEnumerable<Spell> nextSpells)
+    public void SetSpells(IEnumerable<ControllerSpell> nextSpells)
     {
         spellBuffer.Clear();
         if (nextSpells != null)
         {
-            foreach (Spell spell in nextSpells)
+            foreach (ControllerSpell spell in nextSpells)
             {
                 if (spell && !spellBuffer.Contains(spell))
                     spellBuffer.Add(spell);
@@ -305,7 +330,7 @@ public abstract class Controller : MonoBehaviour
 
         for (int i = spells.Count - 1; i >= 0; i--)
         {
-            Spell existing = spells[i];
+            ControllerSpell existing = spells[i];
             if (!spellBuffer.Contains(existing))
             {
                 DisableSpell(existing);
@@ -315,7 +340,7 @@ public abstract class Controller : MonoBehaviour
 
         for (int i = 0; i < spellBuffer.Count; i++)
         {
-            Spell next = spellBuffer[i];
+            ControllerSpell next = spellBuffer[i];
             if (!spells.Contains(next))
             {
                 spells.Add(next);
@@ -327,7 +352,7 @@ public abstract class Controller : MonoBehaviour
         spellBuffer.Clear();
     }
 
-    private void EnableSpell(Spell spell)
+    private void EnableSpell(ControllerSpell spell)
     {
         if (!spell || !enabledSpells.Add(spell)) return;
 
@@ -336,7 +361,7 @@ public abstract class Controller : MonoBehaviour
             OnSpellAdded?.Invoke(active);
     }
 
-    private void DisableSpell(Spell spell)
+    private void DisableSpell(ControllerSpell spell)
     {
         if (!spell || !enabledSpells.Remove(spell)) return;
 

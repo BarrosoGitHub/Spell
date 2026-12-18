@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 public static class NatureArenaBuilder
 {
-    private const string ScenePath = "Assets/Scenes/Nature Square Arena.unity";
+    internal const string ScenePath = "Assets/Scenes/Nature Square Arena.unity";
     private const string OutputPath = "Assets/Maps/NatureSquareArena";
     private const string PackPath = "Assets/Polytope Studio/Lowpoly_Environments";
     private const int GroundLayer = 3;

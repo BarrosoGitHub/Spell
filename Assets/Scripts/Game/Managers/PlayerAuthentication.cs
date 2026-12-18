@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
@@ -8,10 +9,24 @@ public sealed class PlayerAuthentication
     private Task signInTask;
     private string initializedPlayerId;
 
-    public bool IsSignedIn => UnityServices.State == ServicesInitializationState.Initialized &&
+    internal static bool HasSignedInPlayer => UnityServices.State == ServicesInitializationState.Initialized &&
         AuthenticationService.Instance.IsSignedIn;
 
+    public bool IsSignedIn => HasSignedInPlayer;
+
     public string PlayerId => IsSignedIn ? AuthenticationService.Instance.PlayerId : null;
+
+    internal static string RequirePlayerId(string errorMessage)
+    {
+        if (!HasSignedInPlayer) throw new InvalidOperationException(errorMessage);
+
+        return AuthenticationService.Instance.PlayerId;
+    }
+
+    internal static bool IsCurrentPlayer(string playerId)
+    {
+        return HasSignedInPlayer && AuthenticationService.Instance.PlayerId == playerId;
+    }
 
     public Task SignInAsync()
     {

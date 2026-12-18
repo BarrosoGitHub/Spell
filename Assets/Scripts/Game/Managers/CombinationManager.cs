@@ -31,7 +31,7 @@ public sealed class CombinationManager : MonoBehaviour
         player.OnSpellRemoved += Unregister;
 
         // The player may have registered its loadout before this component enabled.
-        foreach (Spell spell in player.Spells)
+        foreach (ControllerSpell spell in player.Spells)
         {
             if (spell is ActiveSpell active && active)
                 Register(active);

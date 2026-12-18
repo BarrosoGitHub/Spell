@@ -7,7 +7,7 @@ public class AudioManager : MonoBehaviour
     public SoundGroup[] soundGroups = System.Array.Empty<SoundGroup>();
     public Sound[] sounds = System.Array.Empty<Sound>();
 
-    void Awake()
+    private void Awake()
     {
         foreach (var sound in sounds)
         {
@@ -20,7 +20,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    void Start()
+    private void Start()
     {
 
     }

@@ -15,7 +15,7 @@ public class EnemyManager : MonoBehaviour
     private readonly Dictionary<EnemyController, EnemyGroup> memberships = new();
     private EntityManager entityManager;
 
-    void Awake()
+    private void Awake()
     {
         controllerSpawner = GetComponent<ControllerSpawner>();
     }

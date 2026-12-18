@@ -10,7 +10,7 @@ public enum SpellDirection
     Up
 }
 
-public abstract class ActiveSpell : Spell
+public abstract class ActiveSpell : ControllerSpell
 {
     [SerializeField, Min(0f)] private float cooldown = 5f;
 

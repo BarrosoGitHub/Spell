@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.Services.Authentication;
-using Unity.Services.Core;
 using UnityEngine;
 
 public sealed class EquippedManager : MonoBehaviour
@@ -13,9 +11,9 @@ public sealed class EquippedManager : MonoBehaviour
     public event Action<EquippedData> OnEquippedChanged;
     public event Action<Weapon> OnWeaponChanged;
     public event Action<Stance> OnStanceChanged;
-    public event Action<IReadOnlyList<Spell>> OnSkillsChanged;
+    public event Action<IReadOnlyList<ControllerSpell>> OnSkillsChanged;
 
-    private readonly List<Spell> equippedSkills = new();
+    private readonly List<ControllerSpell> equippedSkills = new();
     private EquippedData equipped = EquippedData.CreateDefault();
     private Weapon equippedWeaponPrefab;
     private Stance equippedStance;
@@ -31,16 +29,15 @@ public sealed class EquippedManager : MonoBehaviour
     public EquippedData Equipped => equipped;
     public Weapon EquippedWeaponPrefab => equippedWeaponPrefab;
     public Stance EquippedStance => equippedStance;
-    public IReadOnlyList<Spell> EquippedSkills => equippedSkills;
+    public IReadOnlyList<ControllerSpell> EquippedSkills => equippedSkills;
     public bool IsLoaded => isLoaded;
     public bool IsPending => isPending;
 
     public bool CanEquipOffline => !isLoaded && !isPending && inventory != null &&
         !inventory.IsLoaded && !inventory.IsPending &&
-        (UnityServices.State != ServicesInitializationState.Initialized ||
-            !AuthenticationService.Instance.IsSignedIn ||
+        (!PlayerAuthentication.HasSignedInPlayer ||
             (missingEquippedPlayerId != null && inventory.MissingInventoryPlayerId == missingEquippedPlayerId &&
-                IsSameSignedInPlayer(missingEquippedPlayerId)));
+                PlayerAuthentication.IsCurrentPlayer(missingEquippedPlayerId)));
 
     private void OnEnable()
     {
@@ -87,12 +84,12 @@ public sealed class EquippedManager : MonoBehaviour
         if (storage == null)
             throw new InvalidOperationException("Assign CloudSaveEquippedStorage on EquippedManager.");
 
-        string playerId = GetAuthenticatedPlayerId();
+        string playerId = PlayerAuthentication.RequirePlayerId("Sign in before updating equipped items.");
         int version = stateVersion;
         missingEquippedPlayerId = null;
         EquippedData loaded = await storage.LoadAsync();
         if (this == null || !isActiveAndEnabled || stateVersion != version ||
-            !IsSameSignedInPlayer(playerId)) return;
+            !PlayerAuthentication.IsCurrentPlayer(playerId)) return;
 
         if (loaded == null)
         {
@@ -203,12 +200,12 @@ public sealed class EquippedManager : MonoBehaviour
             return true;
         }
 
-        string playerId = GetAuthenticatedPlayerId();
+        string playerId = PlayerAuthentication.RequirePlayerId("Sign in before updating equipped items.");
         isPending = true;
         try
         {
             EquippedSaveResult result = await storage.SaveAsync(next);
-            if (this == null || !isActiveAndEnabled || !IsSameSignedInPlayer(playerId))
+            if (this == null || !isActiveAndEnabled || !PlayerAuthentication.IsCurrentPlayer(playerId))
                 return false;
 
             if (!result.Validated)
@@ -283,14 +280,14 @@ public sealed class EquippedManager : MonoBehaviour
         if (notifyEquippedChanged) OnEquippedChanged?.Invoke(equipped);
     }
 
-    private List<Spell> ResolveSkills()
+    private List<ControllerSpell> ResolveSkills()
     {
-        var resolved = new List<Spell>(equipped.Skills.Count);
+        var resolved = new List<ControllerSpell>(equipped.Skills.Count);
         if (inventory == null) return resolved;
 
         for (int i = 0; i < equipped.Skills.Count; i++)
         {
-            Spell skill = inventory.GetOwnedSkill(equipped.Skills[i]);
+            ControllerSpell skill = inventory.GetOwnedSkill(equipped.Skills[i]);
             if (skill != null && !resolved.Contains(skill))
                 resolved.Add(skill);
         }
@@ -298,7 +295,7 @@ public sealed class EquippedManager : MonoBehaviour
         return resolved;
     }
 
-    private void ApplyToPlayer(Weapon weaponPrefab, Stance stance, IReadOnlyList<Spell> skills)
+    private void ApplyToPlayer(Weapon weaponPrefab, Stance stance, IReadOnlyList<ControllerSpell> skills)
     {
         if (!player) return;
 
@@ -343,7 +340,7 @@ public sealed class EquippedManager : MonoBehaviour
     private bool IsValidOptionalOwnedWeapon(string id)
     {
         if (id == null) return true;
-        if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || inventory == null) return false;
+        if (!ItemIds.IsValid(id) || inventory == null) return false;
 
         return inventory.GetOwnedWeapon(id) != null;
     }
@@ -351,19 +348,19 @@ public sealed class EquippedManager : MonoBehaviour
     private bool IsValidOptionalOwnedStance(string id)
     {
         if (id == null) return true;
-        if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || inventory == null) return false;
+        if (!ItemIds.IsValid(id) || inventory == null) return false;
 
         return inventory.GetOwnedStance(id) != null;
     }
 
     private bool IsValidOwnedSkill(string id)
     {
-        if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || inventory == null) return false;
+        if (!ItemIds.IsValid(id) || inventory == null) return false;
 
         return inventory.GetOwnedSkill(id) != null;
     }
 
-    private static bool AreSpellListsEqual(IReadOnlyList<Spell> current, IReadOnlyList<Spell> next)
+    private static bool AreSpellListsEqual(IReadOnlyList<ControllerSpell> current, IReadOnlyList<ControllerSpell> next)
     {
         if (current.Count != next.Count) return false;
 
@@ -373,21 +370,5 @@ public sealed class EquippedManager : MonoBehaviour
         }
 
         return true;
-    }
-
-    private static string GetAuthenticatedPlayerId()
-    {
-        if (UnityServices.State != ServicesInitializationState.Initialized ||
-            !AuthenticationService.Instance.IsSignedIn)
-            throw new InvalidOperationException("Sign in before updating equipped items.");
-
-        return AuthenticationService.Instance.PlayerId;
-    }
-
-    private static bool IsSameSignedInPlayer(string playerId)
-    {
-        return UnityServices.State == ServicesInitializationState.Initialized &&
-            AuthenticationService.Instance.IsSignedIn &&
-            AuthenticationService.Instance.PlayerId == playerId;
     }
 }

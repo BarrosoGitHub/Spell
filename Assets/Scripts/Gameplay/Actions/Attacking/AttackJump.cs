@@ -26,9 +26,7 @@ public sealed class AttackJump : AttackDirectional
 
     public override void Preparing()
     {
-        controller.navMeshAgent.isStopped = true;
-        controller.navMeshAgent.velocity = Vector3.zero;
-        controller.navMeshAgent.updateRotation = false;
+        EnemyAttackMovement.Stop(controller);
         elapsed = 0f;
         hitTarget = false;
     }

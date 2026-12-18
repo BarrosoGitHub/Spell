@@ -12,6 +12,22 @@ internal sealed partial class MissionMenuView
     private const float ListWidth = 600f;
     private const float ListHeight = 380f;
 
+    private static readonly (string Name, string Concept)[] PlannedWeapons =
+    {
+        ("Lightning", "Arc between enemies"),
+        ("Poison", "Stack lingering damage"),
+        ("Water", "Push foes back with waves")
+    };
+
+    private static readonly (string Name, string Concept)[] PlannedStances =
+    {
+        ("Muay Thai", "Knees and elbow strikes"),
+        ("Karate", "Precise counterstrikes"),
+        ("Kung Fu", "Flowing strike chains"),
+        ("Taekwondo", "Long-range kicks"),
+        ("Capoeira", "Evasive spinning kicks")
+    };
+
     private static readonly Color Ink = new Color32(16, 26, 39, 252);
     private static readonly Color Tile = new Color32(36, 51, 69, 255);
     private static readonly Color Mint = new Color32(96, 226, 206, 255);
@@ -128,9 +144,9 @@ internal sealed partial class MissionMenuView
 
         offset = 0f;
         CreateSection("WEAPON", owned.Owned.Weapons, id => owned.GetOwnedWeapon(id)?.Icon,
-            id => weapon == id, id => weapon = weapon == id ? null : id);
+            id => weapon == id, id => weapon = weapon == id ? null : id, PlannedWeapons);
         CreateSection("STANCE", owned.Owned.Stances, id => owned.GetOwnedStance(id)?.Icon,
-            id => stance == id, id => stance = stance == id ? null : id, "Muay Thai", "Kung Fu");
+            id => stance == id, id => stance = stance == id ? null : id, PlannedStances);
         CreateSection("SKILLS", owned.Owned.Skills, id => owned.GetOwnedSkill(id)?.Icon,
             skills.Contains, ToggleSkill);
         content.sizeDelta = new Vector2(ListWidth, offset);
@@ -158,7 +174,7 @@ internal sealed partial class MissionMenuView
         System.Func<string, Sprite> icon,
         System.Predicate<string> selected,
         System.Action<string> toggle,
-        params string[] upcoming
+        params (string Name, string Concept)[] upcoming
     )
     {
         Label(content, title, ListWidth / 2f, -offset - 14f, ListWidth, 28, 16, Mint, TextAnchor.MiddleLeft);
@@ -184,16 +200,17 @@ internal sealed partial class MissionMenuView
         offset += Mathf.Max(1, (cardCount + 1) / 2) * RowHeight;
     }
 
-    private void CreateUpcomingCard(string title, float x, float y)
+    private void CreateUpcomingCard((string Name, string Concept) item, float x, float y)
     {
-        RectTransform card = Panel(content, title, x, y, CardWidth, CardHeight, Tile);
+        RectTransform card = Panel(content, item.Name, x, y, CardWidth, CardHeight, Tile);
         CanvasGroup group = card.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0.6f;
         group.interactable = false;
         group.blocksRaycasts = false;
-        Panel(card, "Icon", -106, 0, 50, 50, Ink);
-        Label(card, title, 36, 11, 208, 30, 20, Color.white, TextAnchor.MiddleLeft);
-        Label(card, "Coming soon", 36, -14, 208, 24, 15, Muted, TextAnchor.MiddleLeft);
+        Label(card, item.Name, -36, 12, 190, 28, 20, Color.white, TextAnchor.MiddleLeft);
+        RectTransform badge = Panel(card, "Status", 96, 12, 76, 22, Ink);
+        Label(badge, "Planned", 0, 0, 72, 22, 14, Muted);
+        Label(card, item.Concept, 0, -14, 262, 24, 15, Muted, TextAnchor.MiddleLeft);
     }
 
     private void CreateCard(string id, float x, float y, Sprite icon, System.Func<bool> selected, UnityAction toggle)

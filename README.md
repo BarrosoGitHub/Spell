@@ -57,6 +57,8 @@ Verified from [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt) and [mani
 
 Build settings ([EditorBuildSettings.asset](ProjectSettings/EditorBuildSettings.asset)) include [SampleScene.unity](Assets/Scenes/SampleScene.unity) and the Starter Assets `Playground.unity`. Project scenes under `Assets/Scenes/`:
 
+For a Windows test, use **Tools → Build → Windows Arena Test**. The command builds only Nature Square Arena. The shared first scene has an unresolved player prefab. See [test steps and known issues](docs/arena-test.md) and the [Unity Fellowship application brief](docs/unity-fellowship.md).
+
 - `SampleScene.unity` — Primary development scene (enabled in build settings).
 - `Nature Square Arena.unity` — 64x64 m woodland arena generated/configured via `NatureArenaBuilder`, `ArenaLightingBaker`, and `ArenaEffectsSetup`.
 - `Cliffstone Basin.unity` — Arena environment scene.

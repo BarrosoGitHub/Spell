@@ -17,11 +17,17 @@ public sealed class MissionManager : MonoBehaviour
     public MissionResult LastResult { get; private set; }
 
     private PlayerController subscribedPlayer;
+    private EndlessWavesProfile endlessWavesProfile;
 
     private void Start()
     {
         if (selectedMission == null)
             SelectMission(typeof(EndlessWaves));
+    }
+
+    public void Initialize(EndlessWavesProfile profile)
+    {
+        endlessWavesProfile = profile;
     }
 
     public bool SelectMission(int index)
@@ -50,6 +56,8 @@ public sealed class MissionManager : MonoBehaviour
         GameObject missionObject = new GameObject(missionType.Name + " Mission");
         missionObject.transform.SetParent(transform, false);
         selectedMission = (Mission)missionObject.AddComponent(missionType);
+        if (selectedMission is EndlessWaves waves)
+            waves.Initialize(endlessWavesProfile);
         selectedMission.OnStateChanged += HandleMissionChangedState;
         OnMissionSelected?.Invoke(selectedMission);
         return true;
@@ -65,10 +73,17 @@ public sealed class MissionManager : MonoBehaviour
         }
 
         UnsubscribeFromPlayer();
-        subscribedPlayer = GameManager.Instance.playerController;
-        if (subscribedPlayer != null)
-            subscribedPlayer.OnControllerDied += OnPlayerDied;
+        PlayerController player = GameManager.Instance.playerController;
+        if (player == null || player.entity == null) return false;
+
+        subscribedPlayer = player;
+        subscribedPlayer.OnControllerDied += OnPlayerDied;
         selectedMission.StartMission();
+        if (selectedMission.State != selectedMission.RunningState)
+        {
+            UnsubscribeFromPlayer();
+            return false;
+        }
 
         //This needs better way
         subscribedPlayer.entity.AddHealth(300);

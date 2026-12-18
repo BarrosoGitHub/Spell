@@ -12,7 +12,7 @@ public sealed class EquippedData
     {
         Weapon = ReadOptionalId(weapon, "weapon");
         Stance = ReadOptionalId(stance, "stance");
-        Skills = ReadSkillIds(skills);
+        Skills = ItemIds.ReadUnique(skills, "equipped.skills");
     }
 
     public static EquippedData CreateDefault()
@@ -59,27 +59,9 @@ public sealed class EquippedData
     private static string ReadOptionalId(string id, string field)
     {
         if (id == null) return null;
-        if (string.IsNullOrWhiteSpace(id) || id != id.Trim())
+        if (!ItemIds.IsValid(id))
             throw new InvalidOperationException($"Invalid ID in equipped.{field}.");
 
         return id;
-    }
-
-    private static IReadOnlyList<string> ReadSkillIds(IEnumerable<string> items)
-    {
-        if (items == null)
-            throw new InvalidOperationException("Missing equipped.skills.");
-
-        var ids = new List<string>();
-        var unique = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string id in items)
-        {
-            if (string.IsNullOrWhiteSpace(id) || id != id.Trim() || !unique.Add(id))
-                throw new InvalidOperationException("Invalid or duplicate ID in equipped.skills.");
-
-            ids.Add(id);
-        }
-
-        return ids.AsReadOnly();
     }
 }

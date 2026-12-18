@@ -238,14 +238,14 @@ public class GridBooleanDestruction : MonoBehaviour
         }
     }
 
-    void OnValidate()
+    private void OnValidate()
     {
         removeSize = Mathf.Max(1, removeSize);
         if (removeSize % 2 == 0)
             removeSize++;
     }
 
-    void Awake()
+    private void Awake()
     {
         sourceMF = GetComponent<MeshFilter>();
         sourceMR = GetComponent<MeshRenderer>();
@@ -293,7 +293,7 @@ public class GridBooleanDestruction : MonoBehaviour
         ReleaseSourceBakeData();
     }
 
-    void Update()
+    private void Update()
     {
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame)
             return;

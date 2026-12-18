@@ -24,6 +24,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private bool createDebugServices = true;
 
     [Header("Service Settings")]
+    [SerializeField] private EndlessWavesProfile endlessWavesProfile;
     [SerializeField] private EquipmentDropTable equipmentDropTable;
     [SerializeField] private List<Pooler.Pool> enemyPools = new();
 
@@ -122,6 +123,7 @@ public class GameManager : MonoBehaviour
         if (!createGameFlowServices) return;
         GameObject services = CreateServiceGroup("Game Flow Services");
         var missions = services.AddComponent<MissionManager>();
+        missions.Initialize(endlessWavesProfile);
         if (createPresentationServices)
             services.AddComponent<MissionMenu>().Initialize(this, missions);
         services.SetActive(true);

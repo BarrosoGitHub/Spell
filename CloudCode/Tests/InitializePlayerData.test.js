@@ -10,7 +10,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const caller = { projectId: "project", playerId: "player" };
 const currencies = { essence: 50, aether: 3 };
 
-const inventory = { weapons: ["ice", "fire"], stances: ["boxing"], skills: ["iceSpike", "slow"] };
+const inventory = { weapons: ["ice", "fire", "earth"], stances: ["boxing"], skills: ["iceSpike", "slow"] };
 const equipped = { weapon: "ice", stance: "boxing", skills: ["iceSpike", "slow"] };
 
 function fixture(initial = {}) {
@@ -100,6 +100,17 @@ test("new players save zero currencies and only persistentStatLevel for stats", 
     assert.equal(f.deletes(), 0);
 });
 
+test("grant Earth once to previous starter owners and preserve their selection", async () => {
+    const owned = { ...inventory, weapons: ["fire", "future", "ice"], extra: 7 };
+    const selected = { ...equipped, weapon: "fire" };
+    const f = fixture({ inventory: owned, equipped: selected, currencies, persistentStatLevel: {} });
+    await f.initialize();
+    await f.initialize();
+    assert.deepEqual(f.records().inventory, { ...owned, weapons: [...owned.weapons, "earth"] });
+    assert.deepEqual(f.records().equipped, selected);
+    assert.equal(f.writes(), 1);
+});
+
 test("returning players preserve current levels, currencies and unrelated data without writes", async () => {
     const initial = { inventory, equipped, currencies: { ...currencies, futureCurrency: 8 }, persistentStatLevel: { maxHealth: 4, futureStat: 2 }, otherData: { value: 7 } };
     const f = fixture(initial);
@@ -108,6 +119,28 @@ test("returning players preserve current levels, currencies and unrelated data w
     assert.deepEqual(f.records(), initial);
     assert.equal(f.writes(), 0);
     assert.equal(f.deletes(), 0);
+});
+
+test("initialization keeps protected currency limits and ignores client balances", async () => {
+    for (const balance of [0, 42, 2147483647]) {
+        const balances = { essence: balance, aether: 2147483647 - balance };
+        const f = fixture({ currencies: balances, persistentStatLevel: {}, inventory, equipped });
+        await f.initialize(caller, { playerId: "other", currencies: { essence: 5, aether: 7 } });
+        assert.deepEqual(f.records().currencies, balances);
+        assert.equal(f.writes(), 0);
+    }
+});
+
+test("invalid balances prevent provisioning or migration of either currency", async () => {
+    for (const key of ["essence", "aether"]) {
+        for (const value of [null, -1, 1.5, "42", 2147483648]) {
+            const initial = { currencies: { ...currencies, [key]: value }, persistentStats: { maxHealth: 2 } };
+            const f = fixture(initial);
+            await assert.rejects(f.initialize(), error => error.message.includes("currencies." + key));
+            assert.deepEqual(f.records(), initial);
+            assert.deepEqual(f.events, []);
+        }
+    }
 });
 
 test("migration copies purchased levels and removes both obsolete records after saving", async () => {

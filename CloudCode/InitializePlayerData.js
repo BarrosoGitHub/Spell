@@ -62,9 +62,12 @@ function validateInventory(value) {
 function migrateInventory(value) {
     const hasSkills = Object.prototype.hasOwnProperty.call(value, "skills");
     const hasSpells = Object.prototype.hasOwnProperty.call(value, "spells");
-    if (!hasSpells) return { migrated: false, value };
+    const grantEarth = value.weapons.includes("ice") && value.weapons.includes("fire") &&
+        !value.weapons.includes("earth");
+    if (!hasSpells && !grantEarth) return { migrated: false, value };
 
     const next = { ...value };
+    if (grantEarth) next.weapons = [...value.weapons, "earth"];
     if (!hasSkills) next.skills = value.spells;
     delete next.spells;
     return { migrated: true, value: next };
@@ -82,7 +85,7 @@ function validateEquipped(value) {
 
 function createDefaultInventory() {
     return {
-        weapons: ["ice", "fire"],
+        weapons: ["ice", "fire", "earth"],
         stances: ["boxing"],
         skills: [...DEFAULT_STARTER_SKILLS]
     };

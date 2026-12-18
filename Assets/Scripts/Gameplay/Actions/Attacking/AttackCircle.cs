@@ -17,9 +17,7 @@ public class AttackCircle : ActionInstance
 
     public override void Preparing()
     {
-        controller.navMeshAgent.isStopped = true;
-        controller.navMeshAgent.velocity = Vector3.zero;
-        controller.navMeshAgent.updateRotation = false;
+        EnemyAttackMovement.Stop(controller);
     }
 
     public override void Executing()
@@ -30,20 +28,7 @@ public class AttackCircle : ActionInstance
 
     public override void Complete()
     {
-        if (controller.navMeshAgent.enabled && controller.navMeshAgent.isOnNavMesh)
-        {
-            controller.navMeshAgent.isStopped = false;
-            controller.navMeshAgent.updateRotation = true;
-        }
-
-        if (controller.Target != null)
-        {
-            controller.State = controller.pursuingState;
-        }
-        else
-        {
-            controller.State = controller.idlingState;
-        }
+        EnemyAttackMovement.Resume(controller);
     }
 
     public override void Cancel()

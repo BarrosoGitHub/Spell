@@ -51,6 +51,7 @@ MonoBehaviour:
   createPresentationServices: 1
   createOptimizationServices: 1
   createDebugServices: 1
+  endlessWavesProfile: {fileID: 11400000, guid: c7bd03e19b4f4f4fb36e60c1c647de44, type: 2}
   equipmentDropTable: {fileID: 11400000, guid: d2e861b5cf7649fa842613b84ea6644d, type: 2}
   enemyPools:
   - tag: Normal
@@ -75,6 +76,8 @@ MonoBehaviour:
       prefab: {fileID: 11400000, guid: e766df37ffdf40659939c3b14dd370fa, type: 3}
     - id: fire
       prefab: {fileID: 11400000, guid: 9c1a2b3c4d5e6f708192a3b4c5d6e7f8, type: 3}
+    - id: earth
+      prefab: {fileID: 11400000, guid: 940aca4396094df2890497ba3d2a06a9, type: 3}
     stances:
     - {fileID: 11400000, guid: 8f5aeb11cfb33f34898695289b65cafa, type: 2}
     skills:

@@ -5,6 +5,7 @@ public sealed class Buff : StatModifier
     public float Duration => Definition.Duration;
     public int StackCount { get; private set; } = 1;
 
+    internal void RemoveStack() => StackCount--;
     internal void AddStack() => StackCount++;
 
     public Buff(BuffDefinition definition)

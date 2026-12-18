@@ -36,7 +36,7 @@ sequenceDiagram
 ```
 
 ### Client Components (`Assets/Scripts/Game/`)
-- [PlayerAuthentication.cs](../Assets/Scripts/Game/Managers/PlayerAuthentication.cs) & [PlayerDataInitializer.cs](../Assets/Scripts/Game/Managers/PlayerDataInitializer.cs): Plain C# classes initializing Unity Services, signing in anonymously, and calling Cloud Code `"InitializePlayerData"`.
+- [PlayerAuthentication.cs](../Assets/Scripts/Game/Managers/PlayerAuthentication.cs) & [PlayerDataInitializer.cs](../Assets/Scripts/Game/Managers/PlayerDataInitializer.cs): Plain C# classes initializing Unity Services, signing in anonymously, and calling Cloud Code `"InitializePlayerData"`. Inventory, equipment and storage share sign-in checks through `PlayerAuthentication`. [ItemIds](../Assets/Scripts/Game/Managers/ItemIds.cs) validates inventory and loadout identifiers.
 - [PlayerDataStorage.cs](../Assets/Scripts/Game/Managers/PlayerDataStorage.cs): Abstract `MonoBehaviour` base providing `GetAuthenticatedPlayerId()`.
   - [CloudSaveCurrencyStorage.cs](../Assets/Scripts/Game/Managers/CloudSaveCurrencyStorage.cs): Loads protected Cloud Save key `"currencies"` into `CurrencyData` (`Essence` & `Aether` balances) for [CurrencyManager.cs](../Assets/Scripts/Game/Managers/CurrencyManager.cs).
   - [CloudSaveInventoryStorage.cs](../Assets/Scripts/Game/Managers/CloudSaveInventoryStorage.cs): Loads protected Cloud Save key `"inventory"` (`weapons`, `stances`, `skills`) into [InventoryData.cs](../Assets/Scripts/Game/Managers/InventoryData.cs) for [InventoryManager.cs](../Assets/Scripts/Game/Managers/InventoryManager.cs).
@@ -48,13 +48,15 @@ sequenceDiagram
 
 ### Mission menu
 
+The inventory shows Lightning, Poison and Water as planned weapons, and Muay Thai, Karate, Kung Fu, Taekwondo and Capoeira as planned stances. These dimmed cards are display-only. They never enter the loadout, stat preview or cloud save. Ice, Fire, Earth and Boxing remain available through the existing catalog.
+
 The game flow group creates `MissionMenu` when presentation is enabled. Start runs the selected mission once startup finishes. The menu hides during a run and returns on completion, failure or abort. Starting again resets that same mission. Inventory shows owned weapons, stances and skills. The stats table shows level-adjusted base values, weapon damage scaling, permanent upgrades, other modifiers (runes and buffs), stance bonuses and final values before target defense. Each column shows the change from the previous step, including percentage effects. Selecting a different weapon or stance previews those values without applying them. Back discards edits. Apply sends the full selection through `EquippedManager`. Starter data can be changed for the session when signed out or when both protected records are confirmed absent for the same signed-in player. A partial record or failed read does not qualify for the signed-in fallback. Restart after publishing both scripts to provision and load cloud data. Online save failures leave the selection open for retry.
 
 ### Inventory, Equipped Loadout & Fighting Stances
 
 Store [stanceProfiles.json](../CloudCode/stanceProfiles.json) as a JSON object in Cloud Save Game Data, default access, custom item `stanceRules`, key `stanceProfiles`. The client reads profiles on inventory load, keyed by stable stance ID. Only owned, locally implemented stances can use the values. Missing profiles use the local asset. The equipped player record continues to store the stance ID. Boxing uses 1.10× attack speed and adds 25 percentage points of multishot after scaling. Muay Thai and Kung Fu have neutral entries reserved for later.
 
-Cloud Code creates the protected `inventory` and `equipped` records on first sign-in or when an older account lacks them (and migrates legacy `inventory.spells` to `inventory.skills`). Their initial values are `{"weapons":["ice","fire"],"stances":["boxing"],"skills":["iceSpike","slow"]}` and `{"weapon":"ice","stance":"boxing","skills":["iceSpike","slow"]}`. Existing records retain their owned IDs and saved selections. Publish the updated `InitializePlayerData` and new `SetEquipped` endpoints before using the updated client with a live account. In Unity Dashboard, open `SetEquipped` → Details → Script Parameters. Add one required JSON parameter named `equipped` (lowercase), save it and publish the version in the client environment. Pasting JavaScript alone can leave this table empty, causing a 422 when the script validates `params.equipped`. `InitializePlayerData` takes no parameters.
+Cloud Code creates the protected `inventory` and `equipped` records on first sign-in or when an older account lacks them (and migrates legacy `inventory.spells` to `inventory.skills`). Their initial values are `{"weapons":["ice","fire","earth"],"stances":["boxing"],"skills":["iceSpike","slow"]}` and `{"weapon":"ice","stance":"boxing","skills":["iceSpike","slow"]}`. Players owning both Ice and Fire receive Earth on initialization. Existing records retain their owned IDs and saved selections. Publish the updated `InitializePlayerData` and new `SetEquipped` endpoints before using the updated client with a live account. In Unity Dashboard, open `SetEquipped` → Details → Script Parameters. Add one required JSON parameter named `equipped` (lowercase), save it and publish the version in the client environment. Pasting JavaScript alone can leave this table empty, causing a 422 when the script validates `params.equipped`. `InitializePlayerData` takes no parameters.
 
 `GameManager` creates separate `InventoryManager` and `EquippedManager` `MonoBehaviour`s under `Cloud Services` (exposed via `GameManager.Instance.Inventory` and `GameManager.Instance.Equipped`), alongside `CurrencyManager` and `PlayerPersistentStatManager`. `InventoryManager.Owned` exposes the owned `Weapons`, `Stances`, and `Skills` collections, and [InventoryCatalog.cs](../Assets/Scripts/Game/Managers/InventoryCatalog.cs) (serialized on `Manager.prefab`) maps IDs to local assets. Starter defaults are available offline while `IsLoaded` is false, and `EquippedManager` binds to `PlayerController` on startup and scene loads to apply the current weapon, stance, and active/passive skills.
 
@@ -95,9 +97,30 @@ stateDiagram-v2
 
 | Mission | File | Implemented Behavior |
 | --- | --- | --- |
-| `EndlessWaves` | [EndlessWaves.cs](../Assets/Scripts/Game/Missions/MissionTypes/EndlessWaves.cs) | Spawns escalating waves (`enemiesPerWave = 5`, Boss every 5th wave) on reachable NavMesh triangles outside camera frustum; advances on wave clear or `waveInterval` (`10 s`). *Bug: calls `GetComponent<ControllerSpawner>()` on the Mission GO where none is attached.* |
+| `EndlessWaves` | [EndlessWaves.cs](../Assets/Scripts/Game/Missions/MissionTypes/EndlessWaves.cs) | Uses the [wave profiles](#tuning-endless-waves) to spawn groups on reachable NavMesh triangles outside the camera frustum. Clearing the latest wave early skips the rest of the timer. |
 | `MobTest` | [MobTest.cs](../Assets/Scripts/Game/Missions/MissionTypes/MobTest.cs) | Manual debug/test spawner supporting `mobType`, `level`, `summonCount`, `spawnDistance`, and `combatGroups` ([MobTestEditor.cs](../Assets/Scripts/Game/Missions/Editor/MobTestEditor.cs)). |
 | `Exterminate` | [Exterminate.cs](../Assets/Scripts/Game/Missions/MissionTypes/Exterminate.cs) | Spawns 5 `Normal` enemies near `Vector3.zero` on start; *lacks kill tracking or completion trigger*. |
 | `Survival` | [Survival.cs](../Assets/Scripts/Game/Missions/MissionTypes/Survival.cs) | Tracks `SurvivalTime` while running; *lacks enemy spawning and completion logic*. |
+
+### Tuning Endless Waves
+
+Select [EndlessWavesProfile.asset](../Assets/Scriptable%20Objects/Missions/EndlessWaves/EndlessWavesProfile.asset) in the Project window. Change **Wave number** in the Inspector preview to check the roster, levels, attack cadence and remaining capacity without starting a mission. The [Manager prefab](../Assets/Prefab/Manager.prefab) passes this profile to each new Endless Waves mission. To try a separate difficulty, duplicate the profile and the group assets you want to change, update the group references, then assign the new profile on Manager.
+
+Each [group asset](../Assets/Scriptable%20Objects/Missions/EndlessWaves/) has a first wave and a repeat interval in waves. Set those to 4 and 2 to spawn Tanks on waves 4, 6, 8 and so on. The horizontal axis on all five curves is the absolute wave number, starting at 1. Counts, levels and limits round to integers. Attack interval is in scaled seconds. The shipped curves hold their last value after the final key. To extend progression beyond wave 30, add later keys.
+
+| Wave | Normal | Mutated | Tank | Boss | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5 | 0 | 0 | 0 | 5 |
+| 2 | 6 | 1 | 0 | 0 | 7 |
+| 4 | 8 | 2 | 1 | 0 | 11 |
+| 5 | 9 | 2 | 0 | 1 | 12 |
+| 10 | 14 | 4 | 2 | 1 | 21 |
+| 15 | 19 | 6 | 0 | 2 | 27 |
+| 20 | 24 | 8 | 4 | 2 | 38 |
+| 30 | 30 | 10 | 5 | 3 | 48 |
+
+[WaveGenerator](../Assets/Scripts/Game/Missions/Waves/WaveGenerator.cs) evaluates the same rules in the preview and during play. Use one profile per enemy type and keep at least one spawn on every wave. An empty or oversized wave gives a configuration error. The mission waits for enough free slots to spawn the full batch. For example, wave 30 waits until at most 16 older enemies remain under the default cap of 64. The mission interval is 10 scaled seconds and the spawn clearance is 2 world units.
+
+The engagement limit controls how many enemies of a type can follow the player. Simultaneous attackers control how many of those followers can start an attack each cycle. Survivors keep their spawn level and use the latest group settings. Existing enemy stat profiles handle level scaling. Boss feedback follows actual boss spawns. Edit group assignments and capacity between runs.
 
 Editor inspection for `MissionManager` is provided by [MissionEditor.cs](../Assets/Scripts/Game/Missions/Editor/MissionEditor.cs) (`MissionManagerEditor`).

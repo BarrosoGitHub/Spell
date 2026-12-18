@@ -113,7 +113,7 @@ public class EntityManager : MonoBehaviour
         return controller != null ? controller.AddBuff(buff) : 0;
     }
 
-    public void AddSpell(Controller controller, Spell spell)
+    public void AddSpell(Controller controller, ControllerSpell spell)
     {
         if (controller == null || spell == null)
         {
@@ -143,18 +143,34 @@ public class EntityManager : MonoBehaviour
         };
     }
 
-    //needs fixing, dies multiple times when attacked with health 0
+    internal void ApplyBurnDamage(Controller source, Controller target, float damage)
+    {
+        if (source == null || source.entity == null || target.entity.CurrentHealth <= 0f) return;
+        ApplyHealthLoss(source, target, damage);
+        OnInteraction?.Invoke(source, target, new InteractionContext
+        {
+            Source = source,
+            Type = InteractionType.Attack,
+            Value = damage,
+            ApplyOnHitEffects = false
+        });
+    }
+
     private float ApplyDamage(Controller source, Controller target, float amount)
     {
         float mitigated = target.entity.stats.MitigateDamage(amount);
-        float healthResult = target.entity.AddHealth(-mitigated);
+        ApplyHealthLoss(source, target, mitigated);
+        return mitigated;
+    }
+
+    private void ApplyHealthLoss(Controller source, Controller target, float damage)
+    {
+        float healthResult = target.entity.AddHealth(-damage);
 
         if (healthResult <= 0f)
         {
             ControllerDied(source, target);
         }
-
-        return mitigated;
     }
 
     private void ControllerDied(Controller source, Controller target)

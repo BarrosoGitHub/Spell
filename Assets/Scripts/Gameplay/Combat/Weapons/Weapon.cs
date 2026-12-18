@@ -5,6 +5,9 @@ public abstract class Weapon : MonoBehaviour
 {
     [SerializeField] private Sprite icon;
 
+    [SerializeField] private WeaponSpell weaponSpell;
+
+    public WeaponSpell WeaponSpell => weaponSpell;
     public Sprite Icon => icon;
 
     [SerializeField] private HandEffectProfile handEffectProfile;
@@ -16,6 +19,7 @@ public abstract class Weapon : MonoBehaviour
 
     protected void ConfirmAttack(Controller target, InteractionContext context)
     {
+        context.WeaponSpell = weaponSpell;
         OnAttackConfirmed?.Invoke(target, context);
     }
 

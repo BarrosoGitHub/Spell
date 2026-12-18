@@ -1,8 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using Unity.Services.Authentication;
-using Unity.Services.Core;
 using UnityEngine;
 
 public sealed class InventoryManager : MonoBehaviour
@@ -33,13 +31,13 @@ public sealed class InventoryManager : MonoBehaviour
         if (storage == null)
             throw new InvalidOperationException("Assign CloudSaveInventoryStorage on InventoryManager.");
 
-        string playerId = GetAuthenticatedPlayerId();
+        string playerId = PlayerAuthentication.RequirePlayerId("Sign in before loading inventory.");
         MissingInventoryPlayerId = null;
         isPending = true;
         try
         {
             InventoryData loaded = await storage.LoadAsync();
-            if (this == null || !isActiveAndEnabled || !IsSameSignedInPlayer(playerId)) return;
+            if (this == null || !isActiveAndEnabled || !PlayerAuthentication.IsCurrentPlayer(playerId)) return;
             if (loaded == null)
             {
                 MissingInventoryPlayerId = playerId;
@@ -48,7 +46,7 @@ public sealed class InventoryManager : MonoBehaviour
             }
 
             var profiles = await LoadProfilesAsync();
-            if (this == null || !isActiveAndEnabled || !IsSameSignedInPlayer(playerId)) return;
+            if (this == null || !isActiveAndEnabled || !PlayerAuthentication.IsCurrentPlayer(playerId)) return;
 
             ConfigureStances(loaded, profiles);
             Load(loaded);
@@ -86,7 +84,7 @@ public sealed class InventoryManager : MonoBehaviour
         return configuredStances.TryGetValue(id, out Stance stance) ? stance : catalog.GetStance(id);
     }
 
-    public Spell GetOwnedSkill(string id)
+    public ControllerSpell GetOwnedSkill(string id)
     {
         if (!owned.HasSkill(id) || catalog == null) return null;
 
@@ -142,21 +140,5 @@ public sealed class InventoryManager : MonoBehaviour
             new[] { "boxing" },
             new[] { "iceSpike", "slow" }
         );
-    }
-
-    private static string GetAuthenticatedPlayerId()
-    {
-        if (UnityServices.State != ServicesInitializationState.Initialized ||
-            !AuthenticationService.Instance.IsSignedIn)
-            throw new InvalidOperationException("Sign in before loading inventory.");
-
-        return AuthenticationService.Instance.PlayerId;
-    }
-
-    private static bool IsSameSignedInPlayer(string playerId)
-    {
-        return UnityServices.State == ServicesInitializationState.Initialized &&
-            AuthenticationService.Instance.IsSignedIn &&
-            AuthenticationService.Instance.PlayerId == playerId;
     }
 }

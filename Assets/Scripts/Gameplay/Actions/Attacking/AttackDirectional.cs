@@ -22,19 +22,8 @@ public class AttackDirectional : ActionInstance
 
     public override void Preparing()
     {
-        controller.navMeshAgent.isStopped = true;
-        controller.navMeshAgent.velocity = Vector3.zero;
-        controller.navMeshAgent.updateRotation = false;
-
-        if (controller.Target != null)
-        {
-            Vector3 direction = (controller.Target.transform.position - controller.transform.position).normalized;
-            direction.y = 0;
-            if (direction != Vector3.zero)
-            {
-                controller.transform.rotation = Quaternion.LookRotation(direction);
-            }
-        }
+        EnemyAttackMovement.Stop(controller);
+        EnemyAttackMovement.FaceTarget(controller);
     }
 
     public override void Executing()
@@ -45,20 +34,7 @@ public class AttackDirectional : ActionInstance
 
     public override void Complete()
     {
-        if (controller.navMeshAgent.enabled && controller.navMeshAgent.isOnNavMesh)
-        {
-            controller.navMeshAgent.isStopped = false;
-            controller.navMeshAgent.updateRotation = true;
-        }
-
-        if (controller.Target != null)
-        {
-            controller.State = controller.pursuingState;
-        }
-        else
-        {
-            controller.State = controller.idlingState;
-        }
+        EnemyAttackMovement.Resume(controller);
     }
 
     public override void Cancel()

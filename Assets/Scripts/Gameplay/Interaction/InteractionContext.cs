@@ -6,6 +6,7 @@ public enum InteractionType
 
 public class InteractionContext
 {
+    internal WeaponSpell WeaponSpell { get; set; }
     public Controller Source { get; set; }
     public InteractionType Type { get; set; }
     public float Value { get; set; }
